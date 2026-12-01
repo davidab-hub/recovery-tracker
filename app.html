@@ -137,8 +137,9 @@
     </div>
     <div id="frames"></div>
     <div id="noAccess" class="hidden">
-      <h2>You don't have access yet</h2>
-      <p>Your login doesn't have a team yet. Ask your manager to give you access.</p>
+      <h2 id="naTitle">You don't have access yet</h2>
+      <p id="naText">Your login doesn't have a team yet. Ask your manager to give you access.</p>
+      <button class="big-btn hidden" type="button" id="naRetry" style="margin-top:0">Try again</button>
       <button class="big-btn" type="button" id="naOut" style="margin-top:0">Sign out</button>
     </div>
   </div>
@@ -290,6 +291,19 @@
       ]);
     }
 
+
+    // Role check that survives a weak connection: it tries again (1, 2, 4 s) and never reports "no access"
+    // just because the server could not be reached (it throws instead, so the page can say "check your internet").
+    async function fetchRoles() {
+      for (let i = 0; i < 4; i++) {
+        const r = await db.rpc('my_roles');
+        if (!r.error && Array.isArray(r.data)) return r.data;
+        const o = await db.rpc('my_role');
+        if (!o.error) return o.data ? [o.data] : [];
+        if (i < 3) await new Promise((res) => setTimeout(res, 1000 * 2 ** i));
+      }
+      throw new Error('Could not reach the server');
+    }
     async function showFor(session) {
       $('splash').classList.add('hidden');
       me = session?.user || null;
@@ -297,9 +311,14 @@
       if (!session) { $('app').classList.add('hidden'); $('login').classList.remove('hidden'); return; }
       $('login').classList.add('hidden'); $('app').classList.remove('hidden');
       // A person can have several roles (QC + Recovery + Police …): they get every section of every role
-      let rr = await db.rpc('my_roles');
-      if (rr.error) { const o = await db.rpc('my_role'); rr = { data: o.data ? [o.data] : [] }; }
-      roles = rr.data || []; role = roles.includes('admin') ? 'admin' : (roles[0] || null);
+      let offline = false;
+      try { roles = await fetchRoles(); } catch { roles = []; offline = true; }
+      role = roles.includes('admin') ? 'admin' : (roles[0] || null);
+      // weak or no internet: say so (and offer Try again) instead of "You don't have access"
+      $('naTitle').textContent = offline ? 'No internet connection' : "You don't have access yet";
+      $('naText').textContent = offline ? "Couldn't reach the Bounce server to check your access. Check your internet, then tap Try again. You are still signed in." : "Your login doesn't have a team yet. Ask your manager to give you access.";
+      $('naRetry').classList.toggle('hidden', !offline); $('naOut').classList.toggle('hidden', offline);
+      $('naRetry').onclick = () => showFor(session);
       // also: needs ALL of these ticks (e.g. QC Dashboard = Manager + QC)
       mine = SECTIONS.filter(s => s.roles.some(r => roles.includes(r)) || (s.also && s.also.every(r => roles.includes(r))));
       $('noAccess').classList.toggle('hidden', mine.length > 0); $('frames').classList.toggle('hidden', !mine.length);

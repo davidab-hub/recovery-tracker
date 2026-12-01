@@ -386,7 +386,7 @@
         if (!DEMO) {
           const { data: { session } } = await db.auth.getSession();
           if (!session) { $('gate').innerHTML = 'Please <a href="app.html">sign in</a> first.'; $('gate').classList.remove('hidden'); return; }
-          const r = await db.rpc('my_roles'); const rs = r.data || [];
+          const r = await db.rpc('my_roles'); if (r.error) throw new Error('No internet connection. Check your internet and refresh.'); const rs = r.data || [];
           if (!rs.includes('admin') && !rs.includes('recovery')) { $('gate').textContent = 'This page is for the Recovery team.'; $('gate').classList.remove('hidden'); return; }
           isAdmin = rs.includes('admin');
         }

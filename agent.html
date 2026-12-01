@@ -394,6 +394,18 @@
     const GOOGLE_MAPS_KEY = '';
     const AGENT_DOMAIN = 'agent.bounce.invalid';   // phone numbers are turned into a private login ID (no email is ever sent)
     const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    // Role check that survives a weak connection: it tries again (1, 2, 4 s) and never reports "no access"
+    // just because the server could not be reached (it throws instead, so the page can say "check your internet").
+    async function fetchRoles() {
+      for (let i = 0; i < 4; i++) {
+        const r = await db.rpc('my_roles');
+        if (!r.error && Array.isArray(r.data)) return r.data;
+        const o = await db.rpc('my_role');
+        if (!o.error) return o.data ? [o.data] : [];
+        if (i < 3) await new Promise((res) => setTimeout(res, 1000 * 2 ** i));
+      }
+      throw new Error('Could not reach the server');
+    }
     const $ = (id) => document.getElementById(id);
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
@@ -1394,8 +1406,10 @@
         if (ag) agents = ag.data || [];
         if (myRole === null) {   // several roles per person: use the strongest one for this page
           let r = r0;
-          if (r.error) { const o = await db.rpc('my_role'); r = { data: o.data ? [o.data] : [] }; }
-          const rs = r.data || []; myRoles = rs; myRole = ['admin', 'recovery', 'manager', 'agent'].find(x => rs.includes(x)) || rs[0] || '';
+          if (r.error) { const o = await db.rpc('my_role'); r = o.error ? null : { data: o.data ? [o.data] : [] }; }
+          let rolesFailed = false;
+          if (!r) { try { r = { data: await fetchRoles() }; } catch { r = { data: [] }; rolesFailed = true; } }   // weak internet: try again
+          const rs = r.data || []; myRoles = rs; myRole = rolesFailed ? null : ['admin', 'recovery', 'manager', 'agent'].find(x => rs.includes(x)) || rs[0] || '';   // null = check again on the next load
           addWebHome(rs);
           // Installed as the old "Recovery bikes" app but this person also has Recovery / Manager / Police / QC access:
           // open the full Bounce app instead, so they get the dashboard and tracker tiles too

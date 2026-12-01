@@ -747,8 +747,16 @@
       $('login').classList.add('hidden');
       me = session.user; myName = String(me.user_metadata?.name || me.email || '').trim();
       // Access is per person: the admin ticks "Police page" (and separately "KYC access") on the Admin page
-      const [{ data: r }, { data: k }, { data: ok }] = await Promise.all([db.rpc('my_role'), db.rpc('can_see_kyc'), db.rpc('can_use_police')]);
+      let res;
+      for (let i = 0; i < 4; i++) {   // weak internet: try again (1, 2, 4 s) before deciding anything
+        res = await Promise.all([db.rpc('my_role'), db.rpc('can_see_kyc'), db.rpc('can_use_police')]);
+        if (!res[2].error) break; if (i < 3) await new Promise((x) => setTimeout(x, 1000 * 2 ** i));
+      }
+      const [{ data: r }, { data: k }, { data: ok, error: okErr }] = res;
       role = r; canKyc = !!k;
+      $('noAccess').querySelector('h2').textContent = okErr ? 'No internet connection' : 'No access';
+      $('noAccess').querySelector('p').innerHTML = okErr ? 'Couldn\'t reach the server to check your access. Check your internet and refresh. You are still signed in.'
+        : 'You don\'t have access to the Police team page yet. Ask the admin to give you <b>Police team</b> access.';
       if (!ok) { $('app').classList.add('hidden'); $('noAccess').classList.remove('hidden'); return; }
       $('app').classList.remove('hidden');
       if (!booted) { booted = true; BACK.start({ tab: 'cases' }); }

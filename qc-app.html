@@ -362,8 +362,9 @@
         <button type="button" class="qbadge hidden" id="qBadge"></button>
         <div class="qlist hidden" id="qList"></div>
         <div class="panel hidden" id="noAccess" style="text-align:center">
-          <h3 style="margin:0 0 8px">You don't have access yet</h3>
-          <p class="note">Your login doesn't have the QC team role. Ask your manager to give you access.</p>
+          <h3 style="margin:0 0 8px" id="naTitle">You don't have access yet</h3>
+          <p class="note" id="naText">Your login doesn't have the QC team role. Ask your manager to give you access.</p>
+          <button type="button" class="btn hidden" id="naRetry">Try again</button>
           <button type="button" class="btn btn-light" id="naOut">Sign out</button>
         </div>
     <form id="qcForm" class="hidden" autocomplete="off">
@@ -1381,15 +1382,29 @@
     $('lPin').addEventListener('input', (e) => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 6); });
     $('naOut').addEventListener('click', () => db.auth.signOut());
 
+    // Role check that survives a weak connection: it tries again (1, 2, 4 s) and never reports "no access"
+    // just because the server could not be reached (it throws instead, so the page can say "check your internet").
+    async function fetchRoles() {
+      for (let i = 0; i < 4; i++) {
+        const r = await db.rpc('my_roles');
+        if (!r.error && Array.isArray(r.data)) return r.data;
+        const o = await db.rpc('my_role');
+        if (!o.error) return o.data ? [o.data] : [];
+        if (i < 3) await new Promise((res) => setTimeout(res, 1000 * 2 ** i));
+      }
+      throw new Error('Could not reach the server');
+    }
     async function showFor(s) {
       $('splash').classList.add('hidden');
       session = s; me = s?.user || null;
       if (!s) { $('app').classList.add('hidden'); $('login').classList.remove('hidden'); $('pMine').innerHTML = ''; return; }
       if (tab !== START_TAB) showTab(START_TAB);   // open straight on the tab that was open before the refresh (no flash of the QC Form)
       $('login').classList.add('hidden'); $('app').classList.remove('hidden');
-      let rr = await db.rpc('my_roles');   // several roles per person
-      if (rr.error) { const o = await db.rpc('my_role'); rr = { data: o.data ? [o.data] : [] }; }
-      const myRoles = rr.data || []; myRole = myRoles.includes('admin') ? 'admin' : myRoles.includes('qc') ? 'qc' : (myRoles[0] || null);
+      let myRoles = [], offline = false;   // several roles per person
+      try { myRoles = await fetchRoles(); } catch { offline = true; }
+      $('naTitle').textContent = offline ? 'No internet connection' : "You don't have access yet";
+      $('naText').textContent = offline ? "Couldn't reach the server to check your access. Check your internet, then tap Try again." : "Your login doesn't have the QC team role. Ask your manager to give you access.";
+      $('naRetry').classList.toggle('hidden', !offline); $('naRetry').onclick = () => location.reload(); myRole = myRoles.includes('admin') ? 'admin' : myRoles.includes('qc') ? 'qc' : (myRoles[0] || null);
       addWebHome(myRoles);
       const allowed = myRole === 'qc' || myRole === 'admin';
       $('noAccess').classList.toggle('hidden', allowed);

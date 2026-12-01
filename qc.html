@@ -914,6 +914,19 @@
     const ROLE_HOME = { manager: 'dashboard.html', qc: 'qc.html', recovery: 'dashboard.html', agent: 'agent.html', mfr: 'agent.html' };
     let myRoleCache = { uid: null, roles: [] };
     // Shows only the menu links this person may use. Returns true if they may use THIS page.
+
+    // Role check that survives a weak connection: it tries again (1, 2, 4 s) and never reports "no access"
+    // just because the server could not be reached (it throws instead, so the page can say "check your internet").
+    async function fetchRoles() {
+      for (let i = 0; i < 4; i++) {
+        const r = await db.rpc('my_roles');
+        if (!r.error && Array.isArray(r.data)) return r.data;
+        const o = await db.rpc('my_role');
+        if (!o.error) return o.data ? [o.data] : [];
+        if (i < 3) await new Promise((res) => setTimeout(res, 1000 * 2 ** i));
+      }
+      throw new Error('Could not reach the server');
+    }
     async function applyRoles(session) {
       const here = (location.pathname.split('/').pop() || 'dashboard.html');
       const links = document.querySelectorAll('.side .nav a, .tabs-top a, .newqc-btn');
@@ -921,9 +934,8 @@
       if (!session) { links.forEach(a => a.classList.remove('hidden')); adminLink && adminLink.classList.add('hidden'); showNoAccess(false); return false; }
       let roles = myRoleCache.roles;
       if (myRoleCache.uid !== session.user.id) {   // a person can have several roles (QC + Recovery + Police …)
-        let r = await db.rpc('my_roles');
-        if (r.error) { const o = await db.rpc('my_role'); r = { data: o.data ? [o.data] : [] }; }
-        roles = r.data || []; myRoleCache = { uid: session.user.id, roles };
+        try { roles = await fetchRoles(); myRoleCache = { uid: session.user.id, roles }; }
+        catch { showNoAccess(false); return true; }   // no internet: don't say "no access" (the data won't load either, and the page says so)
       }
       const can = (page) => (PAGE_ROLES[page] || []).some(x => roles.includes(x));
       links.forEach(a => { a.classList.toggle('hidden', !can(a.getAttribute('href'))); });
