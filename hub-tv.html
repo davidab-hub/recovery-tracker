@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hub Board</title>
+<style>
+  :root { --u: min(1vw, 1.78vh); --bg:#0a1222; --card:#111c31; --line:#1f2d47; --text:#e8eef8; --mut:#8495b3; --green:#22c55e; --red:#f87171; --amber:#f5b942; --blue:#38bdf8; --violet:#8b7cf6; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--bg); color: var(--text); font-family: "Inter", system-ui, "Segoe UI", Roboto, Arial, sans-serif; overflow: hidden; }
+  .hidden { display: none !important; }
+  #board { height: 100vh; padding: calc(var(--u)*1.2); display: grid; gap: calc(var(--u)*1); grid-template-columns: repeat(12, 1fr); grid-template-rows: auto 1.3fr 0.68fr 1fr; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: calc(var(--u)*1); padding: calc(var(--u)*.9) calc(var(--u)*1.2); overflow: hidden; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+  .hd { grid-column: 1 / -1; display: flex; align-items: baseline; justify-content: space-between; padding: 0 calc(var(--u)*.3); }
+  .hd h1 { margin: 0; font-size: calc(var(--u)*3); letter-spacing: -.02em; }
+  .hd .sub { color: var(--mut); font-size: calc(var(--u)*1.5); margin-left: calc(var(--u)*1.2); font-weight: 500; }
+  .hd .r { text-align: right; font-size: calc(var(--u)*1.5); color: var(--mut); }
+  .hd .r b { color: var(--text); font-size: calc(var(--u)*2.2); }
+  .pick { background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 8px; font: inherit; font-size: calc(var(--u)*1.3); padding: calc(var(--u)*.3) calc(var(--u)*.6); margin-left: calc(var(--u)*1.2); vertical-align: middle; }
+  @media (max-height: 800px) { .bars { gap: 0 !important; } .bar, .bar b { font-size: calc(var(--u)*1) !important; } .bar i { height: calc(var(--u)*.7) !important; } .chip b { font-size: calc(var(--u)*1.8) !important; } .chip span { display: none; } .big { font-size: calc(var(--u)*5) !important; } }
+  .stale { color: var(--red) !important; font-weight: 700; }
+  .t { font-size: calc(var(--u)*1.05); color: var(--mut); text-transform: uppercase; letter-spacing: .05em; white-space: nowrap; font-weight: 700; margin-bottom: calc(var(--u)*.4); }
+  .big { font-size: calc(var(--u)*6.4); font-weight: 800; line-height: 1; letter-spacing: -.03em; }
+  .mid { font-size: calc(var(--u)*4.2); font-weight: 800; line-height: 1; letter-spacing: -.02em; }
+  .unit { font-size: calc(var(--u)*1.2); color: var(--mut); font-weight: 500; }
+  .chips { display: flex; gap: calc(var(--u)*.8); margin-top: auto; padding-top: calc(var(--u)*.4); }
+  .chip { flex: 1; background: var(--bg); border-radius: calc(var(--u)*.7); padding: calc(var(--u)*.35) calc(var(--u)*.6); text-align: center; }
+  .chip b { display: block; font-size: calc(var(--u)*2.4); line-height: 1.1; }
+  .chip span { font-size: calc(var(--u)*1.1); color: var(--mut); }
+  .c3 { grid-column: span 3; } .c4 { grid-column: span 4; } .c2 { grid-column: span 2; } .c5 { grid-column: span 5; } .c7 { grid-column: span 7; } .c1 { grid-column: span 1; }
+  .row3 { display: grid; grid-column: 1 / -1; grid-template-columns: repeat(8, 1fr); gap: calc(var(--u)*1); }
+  .green { color: var(--green); } .red { color: var(--red); } .amber { color: var(--amber); } .blue { color: var(--blue); } .violet { color: var(--violet); }
+  .bars { display: flex; flex-direction: column; gap: calc(var(--u)*.45); margin-top: auto; }
+  .bar { display: grid; grid-template-columns: calc(var(--u)*5.6) 1fr calc(var(--u)*2.6); align-items: center; gap: calc(var(--u)*.7); font-size: calc(var(--u)*1.2); color: var(--mut); }
+  .bar i { display: block; height: calc(var(--u)*1.1); border-radius: 99px; background: var(--blue); min-width: 2px; }
+  .bar b { color: var(--text); text-align: right; font-size: calc(var(--u)*1.4); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u)*1); height: 100%; }
+  .kv { display: flex; flex-direction: column; justify-content: center; }
+  .kv .mid { margin-top: calc(var(--u)*.1); font-size: calc(var(--u)*3.4); }
+  .na { color: var(--mut); font-weight: 600; }
+  table { width: 100%; border-collapse: collapse; font-size: calc(var(--u)*1.4); }
+  td:first-child { white-space: nowrap; }
+  td, th { padding: calc(var(--u)*.25) calc(var(--u)*.4); text-align: right; border-bottom: 1px solid var(--line); }
+  th:first-child, td:first-child { text-align: left; } th { color: var(--mut); font-weight: 600; font-size: calc(var(--u)*1.05); white-space: nowrap; text-transform: uppercase; }
+  .note { color: var(--mut); font-size: calc(var(--u)*1.1); margin-top: auto; padding-top: calc(var(--u)*.5); }
+  #login { position: fixed; inset: 0; display: grid; place-items: center; background: var(--bg); }
+  #login form { background: var(--card); border: 1px solid var(--line); padding: 28px; border-radius: 14px; width: min(92vw, 380px); display: grid; gap: 12px; }
+  #login input, #login button { font: inherit; padding: 12px; border-radius: 9px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font-size: 16px; }
+  #login button { background: var(--blue); color: #04121f; font-weight: 700; cursor: pointer; border: 0; }
+  #msg { color: var(--red); min-height: 1.2em; font-size: 14px; }
+  .demo { position: fixed; right: 10px; bottom: 6px; background: #f5b942; color: #1a1200; font-weight: 800; font-size: 12px; padding: 3px 9px; border-radius: 99px; z-index: 9; }
+</style>
+</head>
+<body>
+<div id="login" class="hidden">
+  <form id="lf">
+    <b style="font-size:20px">Hub Board sign-in</b>
+    <input id="idv" placeholder="Phone number or email" autocomplete="username">
+    <input id="pw" type="password" placeholder="PIN or password" autocomplete="current-password">
+    <button type="submit">Sign in</button><div id="msg"></div>
+  </form>
+</div>
+<div id="board" class="hidden"></div>
+<div id="demoTag" class="demo hidden">PREVIEW with real numbers from 21 Dec, 1:20 pm (deployments, staff and visibility: RR Nagar only)</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+const DEMO = /[?&]demo/.test(location.search) || !/^https?:$/.test(location.protocol);
+let HUB = DEMO ? (new URLSearchParams(location.search).get('hub') || 'RR Nagar') : (new URLSearchParams(location.search).get('hub') || '');
+const SUPABASE_URL = 'https://ibsgrnuefzarnxguyfpn.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imlic2dybnVlZnphcm54Z3V5ZnBuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1NzQzMzksImV4cCI6MjEwODE1MDMzOX0.XImDA-444nhb0pLpbx4K6Jn5fsROhG9usviEFX5ATEU';
+const DEMO_DATA = { rows: [], manual: { ops_exec: '1', technicians: '4', parts_vis: '90%', offers_vis: '', physical: '' }, jc: [], synced_at: '2026-12-21T07:50:00Z', hubs: [] };
+const SEG = [['low_speed', 'Low Speed'], ['high_speed', 'High Speed'], ['high_speed_pro', 'HS Pro']];
+const AGE = ['0 days', '1-2 days', '3-4 days', '5-7 days', 'above 7 days'];
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const nowD = () => DEMO ? new Date('2026-12-21T13:20:00+05:30') : new Date();
+const opDay = (d) => new Date(d.getTime() + 330 * 60000 - 7 * 3600000).toISOString().slice(0, 10);
+const addDay = (s, n) => { const t = new Date(s + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
+let D = null;
+
+function render() {
+  const rows = D.rows.filter((r) => !HUB || r.hub_name === HUB), m = (DEMO && HUB !== 'RR Nagar') ? {} : (D.manual || {});
+  const today = opDay(nowD()), tomorrow = addDay(today, 1);
+  const calToday = new Date(nowD().getTime() + 330 * 60000).toISOString().slice(0, 10), calTmr = addDay(calToday, 1);
+  const sum = (f) => rows.filter(f).reduce((a, r) => a + r.n, 0);
+  const seg = (f) => Object.fromEntries(SEG.map(([k]) => [k, sum((r) => r.speed_segment === k && f(r))]));
+  const stat = (name) => { const s = seg((r) => r.metric === 'status' && r.detail === name); return { s, tot: sum((r) => r.metric === 'status' && r.detail === name) }; };
+  const rfd = stat('RFD'), oos = stat('OOS');
+  const typeToday = (t) => sum((r) => r.metric === 'oos_type' && r.detail === t && r.day === today);
+  const dep = sum((r) => r.metric === 'deployed' && r.day === today), sub = typeToday('Rider Submission');
+  const net = dep - sub;
+  const hasSvc = rows.some((r) => r.metric === 'service_7d'), svc = sum((r) => r.metric === 'service_7d' && r.day === today);
+  const pre = seg((r) => r.metric === 'prebooking' && r.day === calTmr), preP = seg((r) => r.metric === 'prebooking' && r.day === calTmr && /^payment confirmed/.test(r.detail));
+  const preTot = sum((r) => r.metric === 'prebooking' && r.day === calToday), preTotP = sum((r) => r.metric === 'prebooking' && r.day === calToday && /^payment confirmed/.test(r.detail));
+  const age = AGE.map((a) => [a, sum((r) => r.metric === 'oos_age' && r.detail === a)]), maxAge = Math.max(1, ...age.map((a) => a[1]));
+  const tmrTxt = new Date(calTmr + 'T00:00:00Z').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+  const chips = (o) => `<div class="chips">${SEG.map(([k, l]) => `<div class="chip"><b>${o.s[k]}</b><span>${l}</span></div>`).join('')}</div>`;
+  const val = (v) => (v === undefined || v === null || v === '') ? '<span class="na">—</span>' : esc(v);
+  const sys = rfd.tot + oos.tot, phys = m.physical === '' || m.physical == null ? null : Number(m.physical);
+  const small = (t, v, cls, note) => `<div class="card"><div class="t">${t}</div><div class="mid ${cls || ''}">${v}</div>${note ? `<div class="note">${note}</div>` : ''}</div>`;
+  const hubs = (D.hubs || []).slice().sort();
+  const hubPick = hubs.length > 1 ? `<select class="pick" id="hubSel">${hubs.map((h) => `<option ${h === HUB ? 'selected' : ''}>${esc(h)}</option>`).join('')}</select>` : '';
+  const stale = D.synced_at && (Date.now() - new Date(D.synced_at).getTime() > 45 * 60000) && !DEMO;
+  const d = nowD(), dateTxt = d.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' });
+  const upd = D.synced_at ? new Date(D.synced_at).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }) : '—';
+  $('board').innerHTML = `
+  <div class="hd"><div><h1 style="display:inline">${esc(HUB)}</h1>${hubPick}<span class="sub">${dateTxt}</span></div>
+    <div class="r"><b id="clk"></b><br><span class="${stale ? 'stale' : ''}">${stale ? 'DATA IS OLD · ' : ''}Updated ${upd}</span></div></div>
+
+  <div class="card c3"><div class="t">RFD · ready to deploy</div><div class="big green">${rfd.tot}</div>${chips(rfd)}</div>
+  <div class="card c4"><div class="t">OOS · out of service</div>
+    <div style="display:flex;gap:calc(var(--u)*2);align-items:flex-end"><div class="big red">${oos.tot}</div>
+      <div class="bars" style="flex:1;margin-top:0">${age.map(([a, n], i) => `<div class="bar"><span>${a.replace('above', '>')}</span><div><i style="width:${Math.round(100 * n / maxAge)}%;background:${i === 4 ? 'var(--red)' : i === 3 ? 'var(--amber)' : 'var(--blue)'}"></i></div><b>${n}</b></div>`).join('')}</div></div>
+    ${chips(oos)}</div>
+  <div class="card c2"><div class="t">Available today</div><div class="two" style="grid-template-columns:1fr"><div class="kv"><span class="unit">Ops exec</span><div class="mid">${val(m.ops_exec)}</div></div><div class="kv"><span class="unit">Technicians</span><div class="mid">${val(m.technicians)}</div></div></div></div>
+  <div class="card c3"><div class="t">Visibility</div><div class="two" style="grid-template-columns:1fr"><div class="kv"><span class="unit">Parts (MSL)</span><div class="mid">${val(m.parts_vis)}</div></div><div class="kv"><span class="unit">Offers</span><div class="mid">${val(m.offers_vis)}</div></div></div></div>
+
+  <div class="row3">
+    ${small('Deployment', (DEMO && HUB !== 'RR Nagar') ? '<span class="na">—</span>' : dep, 'blue', 'bikes handed to riders today')}
+    ${small('Submission', sub, '', 'rider submissions today')}
+    ${(DEMO && HUB !== 'RR Nagar') ? small('Net Dep', '<span class="na">—</span>', '', 'deployment − submission') : small('Net Dep', (net > 0 ? '+' : '') + net, net >= 0 ? 'green' : 'red', 'deployment − submission')}
+    <div class="card"><div class="t">Prebook today</div><div class="mid violet">${preTot}</div><div class="note">${preTotP} paid · ${preTot - preTotP} unpaid</div></div>
+    ${small('Service', hasSvc ? svc : '<span class="na">—</span>', hasSvc && svc ? 'amber' : '', 'back within 7 days of deployment')}
+    ${small('R. Repair', typeToday('Running Repair'), '', 'running repairs today')}
+    ${small('Exchange', typeToday('Bike Exchange'), '', 'bike exchanges today')}
+    ${small('Recovery', typeToday('Recovery'), '', 'recovered bikes into OOS today')}
+  </div>
+
+  <div class="card c5"><div class="t">Runway · ${tmrTxt}</div>
+    <table><thead><tr><th></th><th>Ready</th><th>Prebooked</th><th>Paid</th><th>Spare</th></tr></thead><tbody>
+    ${SEG.map(([k, l]) => `<tr><td>${l}</td><td>${rfd.s[k]}</td><td>${pre[k]}</td><td>${preP[k]}</td><td class="${rfd.s[k] - pre[k] < 0 ? 'red' : 'green'}"><b>${rfd.s[k] - pre[k]}</b></td></tr>`).join('')}</tbody></table>
+    <div class="note">Spare = ready minus prebooked</div></div>
+  <div class="card c3"><div class="t">EOD fleet audit</div><div class="two"><div class="kv"><span class="unit">System</span><div class="mid">${sys}</div></div><div class="kv"><span class="unit">Physical</span><div class="mid">${phys === null ? '<span class="na">—</span>' : phys}</div></div></div>
+    ${phys === null ? '<div class="note">System = RFD + OOS · physical is entered at day end</div>' : `<div class="note ${phys === sys ? 'green' : 'red'}">${phys === sys ? 'Matches' : (phys - sys > 0 ? '+' : '') + (phys - sys) + ' vs system'}</div>`}</div>
+  <div class="card c4"><div class="t">Technician productivity</div>
+    ${D.jc && D.jc.length ? `<table><thead><tr><th>Technician</th><th>Cards</th></tr></thead><tbody>${D.jc.slice(0, 6).map((j) => `<tr><td>${esc(j.technician)}</td><td><b>${j.cards}</b></td></tr>`).join('')}</tbody></table>` : '<div class="note" style="margin:auto 0">Job cards per technician, once connected to the app data.</div>'}</div>`;
+  tick();
+  const sel = $('hubSel');
+  if (sel) sel.onchange = () => { HUB = sel.value; const u = new URL(location.href); u.searchParams.set('hub', HUB); history.replaceState(null, '', u); if (DEMO) render(); else window.__load(); };
+}
+function tick() { const e = $('clk'); if (e) e.textContent = nowD().toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }); }
+
+async function start() {
+  if (DEMO) { $('demoTag').classList.remove('hidden'); D = DEMO_DATA; $('board').classList.remove('hidden'); render(); return; }
+  const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  const load = async () => {
+    const { data, error } = await db.rpc('hub_board', { p_hub: HUB || null });
+    if (error) { $('board').classList.add('hidden'); $('login').classList.remove('hidden'); $('msg').textContent = error.message; return; }
+    D = data; $('login').classList.add('hidden'); $('board').classList.remove('hidden');
+    if (!HUB) { const h = D.hubs || []; if (h.length === 1) HUB = h[0]; else { D.rows = []; HUB = h[0] || ''; } }
+    render();
+  };
+  window.__load = load;
+  $('lf').onsubmit = async (e) => {
+    e.preventDefault(); $('msg').textContent = '';
+    const idv = $('idv').value.trim(), digits = idv.replace(/\D/g, ''), pw = $('pw').value, phone = !idv.includes('@') && digits.length >= 10;
+    const { error } = await db.auth.signInWithPassword(phone ? { email: digits.slice(-10) + '@agent.bounce.invalid', password: /^\d{6}$/.test(pw.trim()) ? `Bnc!${pw.trim()}#rA` : pw } : { email: idv, password: pw });
+    if (error) $('msg').textContent = error.message; else load();
+  };
+  const { data: s } = await db.auth.getSession();
+  if (s.session) load(); else $('login').classList.remove('hidden');
+  setInterval(() => { if (!$('board').classList.contains('hidden')) load(); }, 5 * 60 * 1000);
+  try { await navigator.wakeLock?.request('screen'); } catch (e) {}
+}
+setInterval(tick, 30000);
+start();
+</script>
+</body>
+</html>
