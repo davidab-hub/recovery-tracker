@@ -319,6 +319,8 @@ function render() {
   const age = AGE.map((a) => [a, sum((r) => r.metric === 'oos_age' && r.detail === a)]), maxAge = Math.max(1, ...age.map((a) => a[1]));
   const tmrTxt = new Date(tomorrow + 'T00:00:00Z').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'UTC' });
   const val = (v) => (v === undefined || v === null || v === '') ? '<span class="na">—</span>' : esc(v);
+  const techAuto = rows.filter((r) => r.metric === 'technicians' && r.day === today), techN = techAuto.reduce((a, r) => a + r.n, 0);
+  const techShown = (m.technicians !== undefined && m.technicians !== null && m.technicians !== '') ? m.technicians : (techAuto.length ? techN : '');
   const sys = rfd.tot + oos.tot, phys = (m.physical === '' || m.physical == null) ? null : Number(m.physical);
   const chips = (o) => `<div class="chips">${SEG.map(([k, l]) => `<div class="chip"><b>${o.s[k]}</b><span>${l}</span></div>`).join('')}</div>`;
   const kpi = (label, v, k, sub, cls) => `<div class="card" style="--k:${k}"><div class="label">${label}</div><div class="value ${cls || ''}">${v}</div><div class="sub">${sub}</div></div>`;
@@ -348,7 +350,7 @@ function render() {
       <div class="split"><div class="value xl bad">${oos.tot}</div>
         <div class="bars">${age.map(([a, n], i) => `<div class="bar"><span>${a.replace('above', '>')}</span><div><i style="width:${Math.round(100 * n / maxAge)}%;background:${i === 4 ? 'var(--pink)' : i === 3 ? 'var(--amber)' : 'var(--sky)'}"></i></div><b>${n}</b></div>`).join('')}</div></div>
       ${chips(oos)}</div>
-    <div class="card c2" style="--k:var(--indigo)"><div class="label">Available today</div><div class="pair" style="grid-template-columns:1fr"><div><span>Ops exec</span><div class="value">${val(m.ops_exec)}</div></div><div><span>Technicians</span><div class="value">${val(m.technicians)}</div></div></div></div>
+    <div class="card c2" style="--k:var(--indigo)"><div class="label">Available today</div><div class="pair" style="grid-template-columns:1fr"><div><span>Ops exec</span><div class="value">${val(m.ops_exec)}</div></div><div><span>Technicians servicing today</span><div class="value">${val(techShown)}</div></div></div></div>
     <div class="card c2" style="--k:var(--sky)"><div class="label">Visibility</div><div class="pair" style="grid-template-columns:1fr"><div><span>Parts (MSL)</span><div class="value">${val(m.parts_vis)}</div></div><div><span>Offers</span><div class="value">${val(m.offers_vis)}</div></div></div></div>
 
     <div class="kpis">
