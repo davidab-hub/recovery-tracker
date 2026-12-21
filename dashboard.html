@@ -278,6 +278,7 @@
       <a href="dashboard.html" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Recovery Dashboard</a>
       <a href="qc.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>QC Dashboard</a>
       <a href="qc-new.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v3h6V3M12 10v6M9 13h6"/></svg>QC App</a>
+      <a href="hub-productivity.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M7 12l3-3 3 2 4-4"/></svg>Bounce Hub Productivity</a>
       <a href="tracker.html" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.3-7-11a7 7 0 0 1 14 0c0 4.7-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Recovery Tracker</a>
           <a href="agent.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg>Recovery App</a>
           <a href="areas.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.3-7-11a7 7 0 0 1 14 0c0 4.7-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Agents &amp; areas</a>
@@ -294,6 +295,7 @@
     <nav class="tabs-top">
       <a href="dashboard.html" class="active">Recovery Dashboard</a>
       <a href="qc.html">QC Dashboard</a>
+      <a href="hub-productivity.html">Bounce Hub Productivity</a>
     </nav>
     <h1 class="page-title" id="pageTitle">Recovery Dashboard</h1>
     <p class="page-sub" id="pageSub">From Metabase, refreshed every 30 minutes · only Own truck / Porter transport comes from the recovery sheet</p>
@@ -501,9 +503,6 @@
           <tbody></tbody>
         </table>
       </div>
-    </section>
-    <section class="panel" data-tab="hubprod" style="padding:0;overflow:hidden;background:transparent;border:0;box-shadow:none">
-      <iframe id="hpFrame" data-src="hub-productivity.html?embed=1" title="Bounce Hub Productivity" style="width:100%;height:calc(100vh - 190px);min-height:720px;border:0;border-radius:16px;background:transparent"></iframe>
     </section>
     <section class="panel" data-tab="police">
       <h3>Police station &amp; FIR bikes <span class="note" id="polCount" style="font-weight:500"></span></h3>
@@ -1045,7 +1044,7 @@
     let lastUid;
     db.auth.onAuthStateChange((_ev, session) => { const id = session?.user?.id || null; if (id === lastUid) return; lastUid = id; setTimeout(() => showFor(session), 0); });
     // ---- Roles: who can see which page (the database enforces the same rules) ----
-    const PAGE_ROLES = { 'dashboard.html': ['admin', 'recovery'], 'dashboard-new.html': ['admin', 'recovery'], 'tracker.html': ['admin', 'recovery'], 'qc.html': ['admin', 'qc'], 'qc-new.html': ['admin', 'qc'], 'admin.html': ['admin'], 'agent.html': ['admin', 'agent', 'recovery', 'mfr'], 'areas.html': ['admin', 'recovery'] };
+    const PAGE_ROLES = { 'dashboard.html': ['admin', 'recovery'], 'dashboard-new.html': ['admin', 'recovery'], 'tracker.html': ['admin', 'recovery'], 'qc.html': ['admin', 'qc'], 'hub-productivity.html': ['admin'], 'qc-new.html': ['admin', 'qc'], 'admin.html': ['admin'], 'agent.html': ['admin', 'agent', 'recovery', 'mfr'], 'areas.html': ['admin', 'recovery'] };
     const ROLE_HOME = { manager: 'dashboard.html', qc: 'qc.html', recovery: 'dashboard.html', agent: 'agent.html', mfr: 'agent.html' };
     let myRoleCache = { uid: null, roles: [] };
     // Shows only the menu links this person may use. Returns true if they may use THIS page.
@@ -1102,7 +1101,7 @@
     (function () {
       const $ = (id) => document.getElementById(id), main = document.querySelector('main');
       const TABS = [['overview', 'Overview'], ['flow', 'Inflow & outflow'], ['move', 'Transport & outcomes'], ['agents', 'Agents'], ['mfr', 'MFR & fleet'],
-        ['app', 'Calls & follow-ups'], ['hubs', 'Hubs'], ['police', 'Police & FIR'], ['missing', 'Missing bikes'], ['hubprod', 'Bounce Hub Productivity']];
+        ['app', 'Calls & follow-ups'], ['hubs', 'Hubs'], ['police', 'Police & FIR'], ['missing', 'Missing bikes']];
       let cur = 'overview'; try { cur = sessionStorage.getItem('rt-tab') || 'overview'; } catch (e) {}
       if (!TABS.some(t => t[0] === cur)) cur = 'overview';
       const nav = $('stabs');
@@ -1111,17 +1110,8 @@
         cur = k; try { sessionStorage.setItem('rt-tab', k); } catch (e) {}
         nav.querySelectorAll('[data-go]').forEach(b => b.classList.toggle('on', b.dataset.go === k));
         document.querySelectorAll('#dash [data-tab]').forEach(el => { el.hidden = !el.dataset.tab.split(' ').includes(k); });
-        if (k === 'hubprod') { const f = $('hpFrame'); if (f && !f.getAttribute('src')) f.setAttribute('src', f.dataset.src); }   // loads the first time the tab is opened
         window.dispatchEvent(new Event('resize'));   // charts that were hidden size themselves now
       }
-      // Bounce Hub Productivity is for admins only (the data function refuses everyone else anyway)
-      const hpBtn = nav.querySelector('[data-go="hubprod"]');
-      const gateHub = () => {
-        let admin = false; try { admin = !!(myRoleCache && myRoleCache.roles && myRoleCache.roles.includes('admin')); } catch (e) {}
-        if (hpBtn) hpBtn.style.display = admin ? '' : 'none';
-        if (!admin && cur === 'hubprod') show('overview');
-      };
-      setInterval(gateHub, 1500);
       nav.addEventListener('click', (e) => { const b = e.target.closest('[data-go]'); if (b) { show(b.dataset.go); nav.scrollIntoView({ block: 'nearest' }); } });
       document.addEventListener('click', (e) => { const b = e.target.closest('[data-goto]'); if (b) { show(b.dataset.goto); window.scrollTo({ top: nav.offsetTop - 80, behavior: 'smooth' }); } });
       show(cur);

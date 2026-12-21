@@ -29,6 +29,37 @@ body { font-family:"Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial,
 .na { color:var(--muted); font-weight:600; opacity:.7; }
 .page { max-width:1560px; margin:0 auto; padding:10px 28px 36px; }
 
+html.embed 
+/* ---- app shell (same sidebar + top tabs as the Recovery and QC dashboards) ---- */
+:root { --brand:#e3262b; --navy-2:#13294b; --side-text:#9fb2d0; }
+.app { display:flex; min-height:100vh; } .content { flex:1; min-width:0; }
+main { max-width:1560px; margin:0 auto; padding:8px 28px 40px; }
+.side { width:232px; flex-shrink:0; background:linear-gradient(180deg,var(--navy),#08142a); color:#fff; display:flex; flex-direction:column; position:sticky; top:0; height:100vh; z-index:30; }
+.brandrow { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:14px; border-bottom:1px solid rgba(255,255,255,.06); }
+.logo { width:38px; height:38px; border-radius:12px; background:var(--brand); color:#fff; display:flex; align-items:center; justify-content:center; font-size:8px; font-weight:800; overflow:hidden; flex-shrink:0; }
+.logo img { width:100%; height:100%; object-fit:cover; }
+.brandname { font-size:14.5px; font-weight:800; letter-spacing:-.01em; color:#fff; } .brandname span { opacity:.7; font-weight:600; }
+.navsec { padding:14px 0 6px 18px; font-size:10.5px; font-weight:700; letter-spacing:.14em; color:#5f7397; }
+.nav a { display:flex; align-items:center; gap:10px; margin:2px 10px; padding:9px 12px; color:var(--side-text); text-decoration:none; font-size:13.5px; border-radius:10px; }
+.nav a:hover { background:rgba(255,255,255,.06); color:#fff; }
+.nav a.active { background:linear-gradient(90deg,rgba(59,130,246,.35),rgba(59,130,246,.08)); color:#fff; font-weight:700; box-shadow:inset 3px 0 0 #60a5fa; }
+.nav svg { width:16px; height:16px; flex-shrink:0; }
+.side .foot { margin-top:auto; border-top:1px solid rgba(255,255,255,.06); padding:12px 14px; font-size:12px; color:var(--side-text); }
+.side .foot .live { display:flex; align-items:center; gap:8px; } .side .foot .live i { width:8px; height:8px; border-radius:50%; background:#60a5fa; box-shadow:0 0 0 4px rgba(96,165,250,.2); display:inline-block; }
+.menu-btn { display:none; }
+.tabs-top { display:flex; gap:6px; margin:10px 0 6px; flex-wrap:wrap; }
+.tabs-top a { padding:7px 14px; font-size:13px; font-weight:600; color:var(--text-2); text-decoration:none; border-radius:999px; }
+.tabs-top a.active { background:var(--card); color:var(--text); box-shadow:var(--shadow); }
+.content .page { padding:0 0 36px; max-width:none; }
+@media (max-width:900px) {
+  .app { flex-direction:column; } .side { width:100%; height:auto; position:sticky; top:0; }
+  .side .foot, .navsec { display:none; } .side .nav { display:none; padding-bottom:8px; } .side.open .nav { display:block; }
+  .menu-btn { display:inline-block; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.14); color:#fff; border-radius:10px; padding:6px 10px; font-size:18px; }
+  main { padding:6px 14px 32px; }
+}
+html.embed .side, html.embed .tabs-top, html.tv .side, html.tv .tabs-top { display:none !important; }
+html.embed main { padding:0; } html.tv .app { display:block; } html.tv main { padding:0; max-width:none; } html.tv .content .page { padding:.9rem 1.1rem; }
+
 /* ---- hero (same look as the Recovery Dashboard) ---- */
 .hero { position:relative; overflow:hidden; border-radius:22px; padding:20px 24px; margin:6px 0 14px; color:#fff;
   background:radial-gradient(1200px 300px at 85% -40%, rgba(96,165,250,.45), transparent 60%), radial-gradient(600px 240px at 0% 120%, rgba(98,80,214,.35), transparent 60%), linear-gradient(120deg,#0b1b33,#13305c);
@@ -138,6 +169,21 @@ html.tv table { font-size:1.2rem; } html.tv th { font-size:.8rem; } html.tv td, 
 </style>
 </head>
 <body>
+<div class="app">
+ <aside class="side" id="side">
+  <div class="brandrow"><div style="display:flex;align-items:center;gap:12px"><div class="logo"><img src="logo.png" alt="Bounce" onerror="this.parentNode.textContent='BOUNCE DAILY'"></div><div class="brandname">Bounce <span>Recovery Info</span></div></div><button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu">&#9776;</button></div>
+  <nav class="nav"><div class="navsec">ANALYTICS</div>
+   <a href="dashboard.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Recovery Dashboard</a>
+   <a href="qc.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>QC Dashboard</a>
+   <a href="qc-new.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v3h6V3M12 10v6M9 13h6"/></svg>QC App</a>
+   <a href="hub-productivity.html" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M7 12l3-3 3 2 4-4"/></svg>Bounce Hub Productivity</a>
+   <a href="agent.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg>Recovery App</a>
+   <a href="areas.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.3-7-11a7 7 0 0 1 14 0c0 4.7-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Agents &amp; areas</a>
+  </nav>
+  <div class="foot"><div class="live"><i></i>Live &middot; Supabase</div></div>
+ </aside>
+ <div class="content"><main>
+  <nav class="tabs-top"><a href="dashboard.html">Recovery Dashboard</a><a href="qc.html">QC Dashboard</a><a href="hub-productivity.html" class="active">Bounce Hub Productivity</a></nav>
 <div id="login" class="hidden">
   <form id="lf">
     <h2>Hub Board sign-in</h2>
@@ -147,6 +193,8 @@ html.tv table { font-size:1.2rem; } html.tv th { font-size:.8rem; } html.tv td, 
   </form>
 </div>
 <div id="board" class="page hidden"></div>
+ </main></div>
+</div>
 <div id="demoTag" class="demo hidden">PREVIEW with real numbers from 21 Dec, 1:20 pm</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -242,6 +290,7 @@ function render() {
   const thm = $('thm');
   if (thm) thm.onclick = () => { const d = document.documentElement.getAttribute('data-theme') !== 'dark'; document.documentElement.setAttribute('data-theme', d ? 'dark' : 'light'); try { localStorage.setItem('rt-theme', d ? 'dark' : 'light'); } catch (e) {} thm.textContent = d ? '☀' : '☾'; };
 }
+document.addEventListener('click', (e) => { if (e.target.id === 'menuBtn') document.getElementById('side').classList.toggle('open'); });
 function tick() { const e = $('clk'); if (e) e.textContent = nowD().toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }); }
 
 async function start() {
