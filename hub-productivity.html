@@ -109,7 +109,7 @@ html.tv .fulldata, html.tv #tvBtn { display:none !important; }
 
 /* ---- cards ---- */
 .cards { display:grid; grid-template-columns:repeat(12, minmax(0,1fr)); gap:12px; }
-.kpis { grid-column:1 / -1; display:grid; grid-template-columns:repeat(8, minmax(0,1fr)); gap:12px; }
+.kpis { grid-column:1 / -1; display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); gap:12px; }
 .card { position:relative; overflow:hidden; background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:14px 16px 12px; box-shadow:var(--shadow); min-width:0; display:flex; flex-direction:column; }
 .card::before { content:""; position:absolute; inset:0 0 auto 0; height:3px; background:var(--k, var(--blue)); }
 .label { font-size:.68rem; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; }
@@ -257,10 +257,10 @@ function modelTable(today, tomorrow) {
   const noDep = DEMO && HUB !== 'RR Nagar';
   return SEG.map(([k, l]) => {
     const rfd = sm(k, (r) => r.metric === 'status' && r.detail === 'RFD'), oos = sm(k, (r) => r.metric === 'status' && r.detail === 'OOS');
-    const dep = sm(k, (r) => r.metric === 'deployed' && r.day === today), sub = sm(k, (r) => r.metric === 'oos_type' && r.detail === 'Rider Submission' && r.day === today);
+    const dep = sm(k, (r) => r.metric === 'deployed' && r.day === today), sub = sm(k, (r) => r.metric === 'oos_type' && r.detail === 'Rider Submission');
     const pT = sm(k, (r) => r.metric === 'prebooking' && r.day === today), pM = sm(k, (r) => r.metric === 'prebooking' && r.day === tomorrow), pMp = sm(k, (r) => r.metric === 'prebooking' && r.day === tomorrow && paid.test(r.detail));
     const age = AGE.map((a) => sm(k, (r) => r.metric === 'oos_age' && r.detail === a));
-    const typ = TYPES.map((t) => sm(k, (r) => r.metric === 'oos_type' && r.detail === t && r.day === today));
+    const typ = TYPES.map((t) => sm(k, (r) => r.metric === 'oos_type' && r.detail === t));
     return { k, l, rfd, oos, dep: noDep ? null : dep, sub, net: noDep ? null : dep - sub, pT, pM, pMp, spare: rfd - pM, age, typ };
   });
 }
@@ -309,7 +309,8 @@ function render() {
   const seg = (f) => Object.fromEntries(SEG.map(([k]) => [k, sum((r) => r.speed_segment === k && f(r))]));
   const stat = (name) => ({ s: seg((r) => r.metric === 'status' && r.detail === name), tot: sum((r) => r.metric === 'status' && r.detail === name) });
   const rfd = stat('RFD'), oos = stat('OOS');
-  const typeToday = (t) => sum((r) => r.metric === 'oos_type' && r.detail === t && r.day === today);
+  const typeToday = (t) => sum((r) => r.metric === 'oos_type' && r.detail === t);
+  const fleet = sum((r) => r.metric === 'status'), pdi = stat('pdi').tot, hasMfr = rows.some((r) => r.metric === 'mfr'), mfr = sum((r) => r.metric === 'mfr');
   const noDep = DEMO && HUB !== 'RR Nagar';
   const dep = sum((r) => r.metric === 'deployed' && r.day === today), sub = typeToday('Rider Submission'), net = dep - sub;
   const hasSvc = rows.some((r) => r.metric === 'service_7d'), svc = sum((r) => r.metric === 'service_7d' && r.day === today);
@@ -334,9 +335,10 @@ function render() {
   <header class="hero">
     <div class="hrow">
       <div><div class="eyebrow">Bounce Hub Productivity</div><div class="hubline"><h1>${esc(HUB)}</h1>${hubPick}</div><span class="sub">${dateTxt}</span></div>
-      <div class="hact">${TV ? '<span class="clk" id="clk"></span>' : ''}${TV ? '' : '<button class="tbtn" id="tvBtn" type="button" style="font-size:.8rem;font-weight:600">📺 Connect to TV</button>'}<span class="synced ${stale ? 'old' : ''}"><i></i>${stale ? 'Data is old · ' : ''}Updated ${upd}</span>${TV ? '' : `<button class="tbtn" id="thm" aria-label="Light or dark">${dark ? '☀' : '☾'}</button>`}</div>
+      <div class="hact">${TV ? `<span class="clk" id="fleetTv" style="font-size:1.5rem">Total fleet ${fleet}</span><span class="clk" id="clk"></span>` : ''}${TV ? '' : '<button class="tbtn" id="tvBtn" type="button" style="font-size:.8rem;font-weight:600">📺 Connect to TV</button>'}<span class="synced ${stale ? 'old' : ''}"><i></i>${stale ? 'Data is old · ' : ''}Updated ${upd}</span>${TV ? '' : `<button class="tbtn" id="thm" aria-label="Light or dark">${dark ? '☀' : '☾'}</button>`}</div>
     </div>
     <div class="glance">
+      <div><b>${fleet}</b><span>Total fleet</span></div>
       <div><b>${rfd.tot}</b><span>Ready (RFD)</span></div>
       <div><b>${oos.tot}</b><span>Out of service</span></div>
       <div><b>${noDep ? '—' : dep}</b><span>Deployed today</span></div>
@@ -355,13 +357,15 @@ function render() {
 
     <div class="kpis">
       ${kpi('Deployment', noDep ? '<span class="na">—</span>' : dep, 'var(--sky)', 'handed to riders today')}
-      ${kpi('Submission', sub, 'var(--slate)', 'rider submissions today')}
+      ${kpi('Submission', sub, 'var(--slate)', 'rider submissions · bikes now OOS')}
       ${noDep ? kpi('Net Deployment', '<span class="na">—</span>', 'var(--blue)', 'deployment − submission') : kpi('Net Deployment', (net > 0 ? '+' : '') + net, net >= 0 ? 'var(--blue)' : 'var(--pink)', 'deployment − submission', net >= 0 ? 'good' : 'bad')}
       ${kpi('Prebooking Today', preTot, 'var(--violet)', `${preTotP} paid · ${preTot - preTotP} unpaid`)}
       ${kpi('Service', hasSvc ? svc : '<span class="na">—</span>', 'var(--amber)', 'back within 7 days')}
-      ${kpi('Running Repair', typeToday('Running Repair'), 'var(--slate)', 'running repairs today')}
-      ${kpi('Exchange', typeToday('Bike Exchange'), 'var(--violet)', 'bike exchanges today')}
-      ${kpi('Recovery', typeToday('Recovery'), 'var(--indigo)', 'recovered into OOS today')}
+      ${kpi('Running Repair', typeToday('Running Repair'), 'var(--slate)', 'bikes now OOS')}
+      ${kpi('Exchange', typeToday('Bike Exchange'), 'var(--violet)', 'bikes now OOS')}
+      ${kpi('Recovery', typeToday('Recovery'), 'var(--indigo)', 'bikes now OOS')}
+      ${kpi('MFR', hasMfr ? mfr : '<span class="na">—</span>', 'var(--pink)', 'marked for recovery, no case yet')}
+      ${kpi('PDI', pdi, 'var(--sky)', 'pre-delivery inspection')}
     </div>
 
     <div class="card c5" style="--k:var(--violet)"><div class="label">Runway · ${tmrTxt}</div>
