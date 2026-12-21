@@ -83,7 +83,7 @@ let D = null;
 function render() {
   const rows = D.rows.filter((r) => !HUB || r.hub_name === HUB), m = (DEMO && HUB !== 'RR Nagar') ? {} : (D.manual || {});
   const today = opDay(nowD()), tomorrow = addDay(today, 1);
-  const calToday = new Date(nowD().getTime() + 330 * 60000).toISOString().slice(0, 10), calTmr = addDay(calToday, 1);
+  const calToday = today, calTmr = tomorrow;
   const sum = (f) => rows.filter(f).reduce((a, r) => a + r.n, 0);
   const seg = (f) => Object.fromEntries(SEG.map(([k]) => [k, sum((r) => r.speed_segment === k && f(r))]));
   const stat = (name) => { const s = seg((r) => r.metric === 'status' && r.detail === name); return { s, tot: sum((r) => r.metric === 'status' && r.detail === name) }; };
