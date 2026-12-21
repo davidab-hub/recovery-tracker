@@ -257,10 +257,10 @@ function modelTable(today, tomorrow) {
   const noDep = DEMO && HUB !== 'RR Nagar';
   return SEG.map(([k, l]) => {
     const rfd = sm(k, (r) => r.metric === 'status' && r.detail === 'RFD'), oos = sm(k, (r) => r.metric === 'status' && r.detail === 'OOS');
-    const dep = sm(k, (r) => r.metric === 'deployed' && r.day === today), sub = sm(k, (r) => r.metric === 'oos_type' && r.detail === 'Rider Submission');
+    const dep = sm(k, (r) => r.metric === 'deployed' && r.day === today), sub = sm(k, (r) => r.metric === 'oos_type' && r.detail === 'Rider Submission' && r.day === today);
     const pT = sm(k, (r) => r.metric === 'prebooking' && r.day === today), pM = sm(k, (r) => r.metric === 'prebooking' && r.day === tomorrow), pMp = sm(k, (r) => r.metric === 'prebooking' && r.day === tomorrow && paid.test(r.detail));
     const age = AGE.map((a) => sm(k, (r) => r.metric === 'oos_age' && r.detail === a));
-    const typ = TYPES.map((t) => sm(k, (r) => r.metric === 'oos_type' && r.detail === t));
+    const typ = TYPES.map((t) => sm(k, (r) => r.metric === 'oos_type' && r.detail === t && r.day === today));
     return { k, l, rfd, oos, dep: noDep ? null : dep, sub, net: noDep ? null : dep - sub, pT, pM, pMp, spare: rfd - pM, age, typ };
   });
 }
@@ -309,7 +309,7 @@ function render() {
   const seg = (f) => Object.fromEntries(SEG.map(([k]) => [k, sum((r) => r.speed_segment === k && f(r))]));
   const stat = (name) => ({ s: seg((r) => r.metric === 'status' && r.detail === name), tot: sum((r) => r.metric === 'status' && r.detail === name) });
   const rfd = stat('RFD'), oos = stat('OOS');
-  const typeToday = (t) => sum((r) => r.metric === 'oos_type' && r.detail === t);
+  const typeToday = (t) => sum((r) => r.metric === 'oos_type' && r.detail === t && r.day === today);
   const fleet = sum((r) => r.metric === 'status'), pdi = stat('pdi').tot, hasMfr = rows.some((r) => r.metric === 'mfr'), mfr = sum((r) => r.metric === 'mfr');
   const noDep = DEMO && HUB !== 'RR Nagar';
   const dep = sum((r) => r.metric === 'deployed' && r.day === today), sub = typeToday('Rider Submission'), net = dep - sub;
@@ -357,13 +357,13 @@ function render() {
 
     <div class="kpis">
       ${kpi('Deployment', noDep ? '<span class="na">—</span>' : dep, 'var(--sky)', 'handed to riders today')}
-      ${kpi('Submission', sub, 'var(--slate)', 'rider submissions · bikes now OOS')}
+      ${kpi('Submission', sub, 'var(--slate)', 'bikes submitted by riders today')}
       ${noDep ? kpi('Net Deployment', '<span class="na">—</span>', 'var(--blue)', 'deployment − submission') : kpi('Net Deployment', (net > 0 ? '+' : '') + net, net >= 0 ? 'var(--blue)' : 'var(--pink)', 'deployment − submission', net >= 0 ? 'good' : 'bad')}
       ${kpi('Prebooking Today', preTot, 'var(--violet)', `${preTotP} paid · ${preTot - preTotP} unpaid`)}
       ${kpi('Service', hasSvc ? svc : '<span class="na">—</span>', 'var(--amber)', 'back within 7 days')}
-      ${kpi('Running Repair', typeToday('Running Repair'), 'var(--slate)', 'bikes now OOS')}
-      ${kpi('Exchange', typeToday('Bike Exchange'), 'var(--violet)', 'bikes now OOS')}
-      ${kpi('Recovery', typeToday('Recovery'), 'var(--indigo)', 'bikes now OOS')}
+      ${kpi('Running Repair', typeToday('Running Repair'), 'var(--slate)', 'went OOS today')}
+      ${kpi('Exchange', typeToday('Bike Exchange'), 'var(--violet)', 'went OOS today')}
+      ${kpi('Recovery', typeToday('Recovery'), 'var(--indigo)', 'went OOS today')}
       ${kpi('MFR', hasMfr ? mfr : '<span class="na">—</span>', 'var(--pink)', 'marked for recovery, no case yet')}
       ${kpi('PDI', pdi, 'var(--sky)', 'pre-delivery inspection')}
     </div>
