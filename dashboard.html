@@ -502,6 +502,9 @@
         </table>
       </div>
     </section>
+    <section class="panel" data-tab="hubprod" style="padding:0;overflow:hidden;background:transparent;border:0;box-shadow:none">
+      <iframe id="hpFrame" data-src="hub-productivity.html?embed=1" title="Bounce Hub Productivity" style="width:100%;height:calc(100vh - 190px);min-height:720px;border:0;border-radius:16px;background:transparent"></iframe>
+    </section>
     <section class="panel" data-tab="police">
       <h3>Police station &amp; FIR bikes <span class="note" id="polCount" style="font-weight:500"></span></h3>
       <p class="note">From the team police sheet (synced every 10 minutes) · bike status, hub and dates from Metabase · follows City and Hub</p>
@@ -1099,7 +1102,7 @@
     (function () {
       const $ = (id) => document.getElementById(id), main = document.querySelector('main');
       const TABS = [['overview', 'Overview'], ['flow', 'Inflow & outflow'], ['move', 'Transport & outcomes'], ['agents', 'Agents'], ['mfr', 'MFR & fleet'],
-        ['app', 'Calls & follow-ups'], ['hubs', 'Hubs'], ['police', 'Police & FIR'], ['missing', 'Missing bikes']];
+        ['app', 'Calls & follow-ups'], ['hubs', 'Hubs'], ['police', 'Police & FIR'], ['missing', 'Missing bikes'], ['hubprod', 'Bounce Hub Productivity']];
       let cur = 'overview'; try { cur = sessionStorage.getItem('rt-tab') || 'overview'; } catch (e) {}
       if (!TABS.some(t => t[0] === cur)) cur = 'overview';
       const nav = $('stabs');
@@ -1108,8 +1111,17 @@
         cur = k; try { sessionStorage.setItem('rt-tab', k); } catch (e) {}
         nav.querySelectorAll('[data-go]').forEach(b => b.classList.toggle('on', b.dataset.go === k));
         document.querySelectorAll('#dash [data-tab]').forEach(el => { el.hidden = !el.dataset.tab.split(' ').includes(k); });
+        if (k === 'hubprod') { const f = $('hpFrame'); if (f && !f.getAttribute('src')) f.setAttribute('src', f.dataset.src); }   // loads the first time the tab is opened
         window.dispatchEvent(new Event('resize'));   // charts that were hidden size themselves now
       }
+      // Bounce Hub Productivity is for admins only (the data function refuses everyone else anyway)
+      const hpBtn = nav.querySelector('[data-go="hubprod"]');
+      const gateHub = () => {
+        let admin = false; try { admin = !!(myRoleCache && myRoleCache.roles && myRoleCache.roles.includes('admin')); } catch (e) {}
+        if (hpBtn) hpBtn.style.display = admin ? '' : 'none';
+        if (!admin && cur === 'hubprod') show('overview');
+      };
+      setInterval(gateHub, 1500);
       nav.addEventListener('click', (e) => { const b = e.target.closest('[data-go]'); if (b) { show(b.dataset.go); nav.scrollIntoView({ block: 'nearest' }); } });
       document.addEventListener('click', (e) => { const b = e.target.closest('[data-goto]'); if (b) { show(b.dataset.goto); window.scrollTo({ top: nav.offsetTop - 80, behavior: 'smooth' }); } });
       show(cur);
