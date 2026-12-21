@@ -60,6 +60,32 @@ main { max-width:1560px; margin:0 auto; padding:8px 28px 40px; }
 html.embed .side, html.embed .tabs-top, html.tv .side, html.tv .tabs-top { display:none !important; }
 html.embed main { padding:0; } html.tv .app { display:block; } html.tv main { padding:0; max-width:none; } html.tv .content .page { padding:.9rem 1.1rem; }
 
+
+/* ---- full data (not shown on the TV) ---- */
+html.tv .fulldata, html.tv #tvBtn { display:none !important; }
+.fulldata { margin-top:18px; }
+.fdh { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin:6px 2px 10px; }
+.fdh h2 { margin:0; font-size:1.05rem; font-weight:800; letter-spacing:-.01em; } .fdh span { color:var(--muted); font-size:.78rem; }
+.fdgrid { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:12px; margin-bottom:12px; }
+.hb { display:grid; grid-template-columns:7.2rem 1fr; align-items:center; gap:8px; font-size:.76rem; padding:3px 0; cursor:pointer; }
+.hb:hover .hn { color:var(--blue); } .hn { font-weight:600; color:var(--text-2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.hb.sel .hn { color:var(--blue); font-weight:800; }
+.stk { display:flex; height:.78rem; border-radius:99px; overflow:hidden; background:var(--soft); } .stk i { display:block; height:100%; }
+.hb .tot { display:flex; align-items:center; gap:8px; } .hb .tot b { font-variant-numeric:tabular-nums; font-size:.74rem; min-width:1.6rem; text-align:right; }
+.lg { display:flex; gap:12px; flex-wrap:wrap; font-size:.7rem; color:var(--muted); margin-top:6px; } .lg i { display:inline-block; width:9px; height:9px; border-radius:3px; margin-right:5px; }
+.btn { font:600 .78rem inherit; font-family:inherit; border:1px solid var(--border); background:var(--card); color:var(--text); padding:7px 12px; border-radius:10px; cursor:pointer; }
+.btn:hover { background:var(--soft); }
+#fdTable tbody tr { cursor:pointer; } #fdTable tbody tr:hover td { background:var(--soft); } #fdTable tr.sel td { background:var(--soft); font-weight:700; } #fdTable tfoot td { font-weight:800; border-top:2px solid var(--border); border-bottom:0; }
+@media (max-width:1180px) { .fdgrid { grid-template-columns:1fr; } }
+/* ---- connect to TV ---- */
+#tvModal { position:fixed; inset:0; background:rgba(8,16,34,.55); display:none; align-items:center; justify-content:center; padding:16px; z-index:60; }
+#tvModal.on { display:flex; }
+#tvModal .box { background:var(--card); color:var(--text); border:1px solid var(--border); border-radius:20px; padding:22px; width:min(100%,520px); box-shadow:0 30px 60px -20px rgba(0,0,0,.5); }
+#tvModal h3 { margin:0 0 4px; font-size:1.15rem; font-weight:800; } #tvModal p { margin:0 0 12px; color:var(--muted); font-size:.85rem; }
+#tvModal .urlrow { display:flex; gap:8px; } #tvModal input { flex:1; min-width:0; font:inherit; font-size:.82rem; padding:10px 12px; border-radius:10px; border:1px solid var(--border); background:var(--input); color:var(--text); }
+#tvModal ol { margin:14px 0 0; padding-left:1.2rem; font-size:.84rem; color:var(--text-2); line-height:1.6; }
+#tvModal .row { display:flex; gap:8px; margin-top:14px; justify-content:flex-end; }
+
 /* ---- hero (same look as the Recovery Dashboard) ---- */
 .hero { position:relative; overflow:hidden; border-radius:22px; padding:20px 24px; margin:6px 0 14px; color:#fff;
   background:radial-gradient(1200px 300px at 85% -40%, rgba(96,165,250,.45), transparent 60%), radial-gradient(600px 240px at 0% 120%, rgba(98,80,214,.35), transparent 60%), linear-gradient(120deg,#0b1b33,#13305c);
@@ -195,6 +221,15 @@ html.tv table { font-size:1.2rem; } html.tv th { font-size:.8rem; } html.tv td, 
 <div id="board" class="page hidden"></div>
  </main></div>
 </div>
+<div id="tvModal"><div class="box" role="dialog" aria-label="Connect to TV">
+  <h3>Connect <span id="tvHubName"></span> to a TV</h3>
+  <p>The TV shows only the dashboard: no tables, no charts, no menu.</p>
+  <div class="urlrow"><input id="tvUrl" readonly><button class="btn" id="tvCopy" type="button">Copy</button></div>
+  <ol><li>Open the browser on the TV (TV Bro or Fully Kiosk) and go to this address.</li>
+      <li>Sign in once with this hub's TV login. The TV stays signed in.</li>
+      <li>Turn off the TV's screensaver and sleep. The numbers refresh every 5 minutes.</li></ol>
+  <div class="row"><a class="btn" id="tvOpen" target="_blank" rel="noopener" style="text-decoration:none">Preview as TV</a><button class="btn" id="tvClose" type="button">Close</button></div>
+</div></div>
 <div id="demoTag" class="demo hidden">PREVIEW with real numbers from 21 Dec, 1:20 pm</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -213,6 +248,59 @@ const nowD = () => DEMO ? new Date('2026-12-21T13:20:00+05:30') : new Date();
 const opDay = (d) => new Date(d.getTime() + 330 * 60000 - 7 * 3600000).toISOString().slice(0, 10);
 const addDay = (s, n) => { const t = new Date(s + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
 let D = null;
+
+const TYPES = ['Rider Submission', 'Running Repair', 'Bike Exchange', 'Recovery'];
+const TYPE_LBL = { 'Rider Submission': 'Submission', 'Running Repair': 'Running Repair', 'Bike Exchange': 'Exchange', 'Recovery': 'Recovery' };
+function modelTable(today, tomorrow) {
+  const rows = D.rows.filter((r) => !HUB || r.hub_name === HUB), paid = /^payment confirmed/;
+  const sm = (k, f) => rows.filter((r) => r.speed_segment === k && f(r)).reduce((a, r) => a + r.n, 0);
+  const noDep = DEMO && HUB !== 'RR Nagar';
+  return SEG.map(([k, l]) => {
+    const rfd = sm(k, (r) => r.metric === 'status' && r.detail === 'RFD'), oos = sm(k, (r) => r.metric === 'status' && r.detail === 'OOS');
+    const dep = sm(k, (r) => r.metric === 'deployed' && r.day === today), sub = sm(k, (r) => r.metric === 'oos_type' && r.detail === 'Rider Submission' && r.day === today);
+    const pT = sm(k, (r) => r.metric === 'prebooking' && r.day === today), pM = sm(k, (r) => r.metric === 'prebooking' && r.day === tomorrow), pMp = sm(k, (r) => r.metric === 'prebooking' && r.day === tomorrow && paid.test(r.detail));
+    const age = AGE.map((a) => sm(k, (r) => r.metric === 'oos_age' && r.detail === a));
+    const typ = TYPES.map((t) => sm(k, (r) => r.metric === 'oos_type' && r.detail === t && r.day === today));
+    return { k, l, rfd, oos, dep: noDep ? null : dep, sub, net: noDep ? null : dep - sub, pT, pM, pMp, spare: rfd - pM, age, typ };
+  });
+}
+const dash = (v) => v === null || v === undefined ? '<span class="na">—</span>' : v;
+function fullData(today, tomorrow) {
+  const m = modelTable(today, tomorrow), T = (f) => m.reduce((a, x) => a + (f(x) || 0), 0), anyDep = m.some((x) => x.dep !== null);
+  const mx = Math.max(1, ...m.map((x) => x.rfd + x.oos)), mxa = Math.max(1, ...m.map((x) => x.age.reduce((a, b) => a + b, 0)));
+  const ageCol = ['var(--sky)', '#7dd3fc', '#a5b4fc', 'var(--amber)', 'var(--pink)'], typCol = ['var(--slate)', 'var(--amber)', 'var(--violet)', 'var(--indigo)'];
+  const seg = (v, mm, c) => `<i style="width:${100 * v / mm}%;background:${c}"></i>`;
+  const mrow = (x, inner, num) => `<div class="hb" style="grid-template-columns:5.2rem 1fr"><span class="hn">${x.l}</span><span class="tot"><span class="stk" style="flex:1">${inner}</span><b>${num}</b></span></div>`;
+  const ch1 = m.map((x) => mrow(x, seg(x.rfd, mx, 'var(--blue)') + seg(x.oos, mx, 'var(--pink)'), `${x.rfd}/${x.oos}`)).join('');
+  const ch2 = m.map((x) => mrow(x, x.age.map((v, i) => seg(v, mxa, ageCol[i])).join(''), x.age.reduce((a, b) => a + b, 0))).join('');
+  const typTot = TYPES.map((t, i) => T((x) => x.typ[i])), mxt = Math.max(1, ...typTot);
+  const ch3 = TYPES.map((t, i) => `<div class="hb" style="grid-template-columns:6.2rem 1fr"><span class="hn">${TYPE_LBL[t]}</span><span class="tot"><span class="stk" style="flex:1">${seg(typTot[i], mxt, typCol[i])}</span><b>${typTot[i]}</b></span></div>`).join('');
+  const tr1 = m.map((x) => `<tr><td>${x.l}</td><td>${x.rfd}</td><td>${x.oos}</td><td>${x.rfd + x.oos}</td><td>${dash(x.dep)}</td><td>${x.sub}</td><td>${dash(x.net)}</td><td>${x.pT}</td><td>${x.pM}</td><td>${x.pMp}</td><td class="sp"><b class="${x.spare < 0 ? 'bad' : 'good'}">${x.spare}</b></td></tr>`).join('');
+  const tr2 = m.map((x) => `<tr><td>${x.l}</td>${x.age.map((v) => `<td>${v}</td>`).join('')}<td><b>${x.age.reduce((a, b) => a + b, 0)}</b></td></tr>`).join('');
+  const tr3 = m.map((x) => `<tr><td>${x.l}</td>${x.typ.map((v) => `<td>${v}</td>`).join('')}<td><b>${x.typ.reduce((a, b) => a + b, 0)}</b></td></tr>`).join('');
+  const tf = (arr) => `<tfoot><tr><td>Total</td>${arr.map((v) => `<td>${v}</td>`).join('')}</tr></tfoot>`;
+  return `<section class="fulldata">
+    <div class="fdh"><h2>${esc(HUB)} · full data</h2><span>Only this hub · pick another hub at the top</span><button class="btn" id="csvBtn" type="button">Download CSV</button></div>
+    <div class="fdgrid">
+      <div class="card" style="--k:var(--blue)"><div class="label">RFD / OOS by model</div><div style="margin-top:8px">${ch1}</div><div class="lg"><span><i style="background:var(--blue)"></i>RFD</span><span><i style="background:var(--pink)"></i>OOS</span></div></div>
+      <div class="card" style="--k:var(--pink)"><div class="label">OOS ageing by model</div><div style="margin-top:8px">${ch2}</div><div class="lg">${AGE.map((a, i) => `<span><i style="background:${ageCol[i]}"></i>${a.replace('above', '>')}</span>`).join('')}</div></div>
+      <div class="card" style="--k:var(--violet)"><div class="label">Bikes that went OOS today, by type</div><div style="margin-top:8px">${ch3}</div></div>
+    </div>
+    <div class="card" style="--k:var(--indigo);margin-bottom:12px"><div class="label">By model · today</div><div class="tblwrap"><table><thead><tr><th>Model</th><th>RFD</th><th>OOS</th><th>Total</th><th>Deployment</th><th>Submission</th><th>Net Deployment</th><th>Prebooking today</th><th>Prebooking tomorrow</th><th>Tomorrow paid</th><th>Spare tomorrow</th></tr></thead><tbody>${tr1}</tbody>
+      <tfoot><tr><td>Total</td><td>${T((x) => x.rfd)}</td><td>${T((x) => x.oos)}</td><td>${T((x) => x.rfd + x.oos)}</td><td>${anyDep ? T((x) => x.dep) : '—'}</td><td>${T((x) => x.sub)}</td><td>${anyDep ? T((x) => x.net) : '—'}</td><td>${T((x) => x.pT)}</td><td>${T((x) => x.pM)}</td><td>${T((x) => x.pMp)}</td><td>${T((x) => x.spare)}</td></tr></tfoot></table></div></div>
+    <div class="fdgrid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+      <div class="card" style="--k:var(--pink)"><div class="label">OOS ageing · bikes by days out of service</div><div class="tblwrap"><table><thead><tr><th>Model</th>${AGE.map((a) => `<th>${a.replace('above', '>')}</th>`).join('')}<th>Total</th></tr></thead><tbody>${tr2}</tbody>${tf(['', '', '', '', ''].map((_, i) => T((x) => x.age[i])).concat([T((x) => x.age.reduce((a, b) => a + b, 0))]))}</table></div></div>
+      <div class="card" style="--k:var(--violet)"><div class="label">Why bikes went OOS today</div><div class="tblwrap"><table><thead><tr><th>Model</th>${TYPES.map((t) => `<th>${TYPE_LBL[t]}</th>`).join('')}<th>Total</th></tr></thead><tbody>${tr3}</tbody>${tf(TYPES.map((t, i) => T((x) => x.typ[i])).concat([T((x) => x.typ.reduce((a, b) => a + b, 0))]))}</table></div></div>
+    </div>
+  </section>`;
+}
+function csvDownload() {
+  const today = opDay(nowD()), tomorrow = addDay(today, 1), m = modelTable(today, tomorrow);
+  const head = ['Hub', 'Model', 'RFD', 'OOS', 'Deployment', 'Submission', 'Net Deployment', 'Prebooking today', 'Prebooking tomorrow', 'Tomorrow paid', 'Spare tomorrow'].concat(AGE.map((a) => 'OOS ' + a));
+  const lines = [head].concat(m.map((x) => [HUB, x.l, x.rfd, x.oos, x.dep ?? '', x.sub, x.net ?? '', x.pT, x.pM, x.pMp, x.spare].concat(x.age)));
+  const blob = new Blob([lines.map((l) => l.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n')], { type: 'text/csv' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `hub-productivity-${HUB.replace(/\W+/g, '-')}-${today}.csv`; a.click();
+}
 
 function render() {
   const rows = D.rows.filter((r) => !HUB || r.hub_name === HUB), m = (DEMO && HUB !== 'RR Nagar') ? {} : (D.manual || {});
@@ -244,7 +332,7 @@ function render() {
   <header class="hero">
     <div class="hrow">
       <div><div class="eyebrow">Bounce Hub Productivity</div><div class="hubline"><h1>${esc(HUB)}</h1>${hubPick}</div><span class="sub">${dateTxt}</span></div>
-      <div class="hact">${TV ? '<span class="clk" id="clk"></span>' : ''}<span class="synced ${stale ? 'old' : ''}"><i></i>${stale ? 'Data is old · ' : ''}Updated ${upd}</span>${TV ? '' : `<button class="tbtn" id="thm" aria-label="Light or dark">${dark ? '☀' : '☾'}</button>`}</div>
+      <div class="hact">${TV ? '<span class="clk" id="clk"></span>' : ''}${TV ? '' : '<button class="tbtn" id="tvBtn" type="button" style="font-size:.8rem;font-weight:600">📺 Connect to TV</button>'}<span class="synced ${stale ? 'old' : ''}"><i></i>${stale ? 'Data is old · ' : ''}Updated ${upd}</span>${TV ? '' : `<button class="tbtn" id="thm" aria-label="Light or dark">${dark ? '☀' : '☾'}</button>`}</div>
     </div>
     <div class="glance">
       <div><b>${rfd.tot}</b><span>Ready (RFD)</span></div>
@@ -283,14 +371,24 @@ function render() {
       <div class="sub">${phys === null ? 'System = RFD + OOS · physical is entered at day end' : (phys === sys ? 'Matches the system' : `${phys - sys > 0 ? '+' : ''}${phys - sys} vs system`)}</div></div>
     <div class="card c4" style="--k:var(--indigo)"><div class="label">Technician productivity · job cards today</div>
       ${D.jc && D.jc.length ? `<div class="tblwrap"><table><thead><tr><th>Technician</th><th>Cards</th></tr></thead><tbody>${D.jc.slice(0, 6).map((j) => `<tr><td>${esc(j.technician)}</td><td><b>${j.cards}</b></td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">No job cards yet for this hub today.</div>'}</div>
-  </div>`;
+  </div>${TV ? '' : fullData(today, tomorrow)}`;
   tick();
+  const cb = $('csvBtn'); if (cb) cb.onclick = csvDownload;
+  const tb = $('tvBtn'); if (tb) tb.onclick = openTv;
   const sel = $('hubSel');
   if (sel) sel.onchange = () => { HUB = sel.value; const u = new URL(location.href); u.searchParams.set('hub', HUB); history.replaceState(null, '', u); if (DEMO) render(); else window.__load(); };
   const thm = $('thm');
   if (thm) thm.onclick = () => { const d = document.documentElement.getAttribute('data-theme') !== 'dark'; document.documentElement.setAttribute('data-theme', d ? 'dark' : 'light'); try { localStorage.setItem('rt-theme', d ? 'dark' : 'light'); } catch (e) {} thm.textContent = d ? '☀' : '☾'; };
 }
 document.addEventListener('click', (e) => { if (e.target.id === 'menuBtn') document.getElementById('side').classList.toggle('open'); });
+function openTv() {
+  const u = new URL('hub-tv.html', location.href); u.search = ''; u.hash = ''; u.searchParams.set('hub', HUB);
+  $('tvHubName').textContent = HUB; $('tvUrl').value = u.href; $('tvOpen').href = u.href; $('tvModal').classList.add('on');
+}
+$('tvClose').onclick = () => $('tvModal').classList.remove('on');
+$('tvModal').addEventListener('click', (e) => { if (e.target.id === 'tvModal') $('tvModal').classList.remove('on'); });
+$('tvCopy').onclick = async () => { const i = $('tvUrl'); i.select(); try { await navigator.clipboard.writeText(i.value); } catch (e) { document.execCommand('copy'); } $('tvCopy').textContent = 'Copied'; setTimeout(() => { $('tvCopy').textContent = 'Copy'; }, 1500); };
+
 function tick() { const e = $('clk'); if (e) e.textContent = nowD().toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }); }
 
 async function start() {
