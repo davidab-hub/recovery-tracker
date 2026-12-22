@@ -264,6 +264,22 @@ html.tv .hero { padding:.45rem 1.4rem; margin-bottom:.7rem; } html.tv .cards { g
 html.tv .card { padding:.6rem 1.2rem .55rem; } html.tv .kpis .card { padding-top:.45rem; padding-bottom:.5rem; } html.tv .label { font-size:1.22rem; line-height:1.2; } html.tv .value { font-size:4rem; margin-top:.05rem; } html.tv .value.xl { font-size:7.7rem; line-height:.92; }
 html.tv .split { margin-top:.1rem; } html.tv .bars { gap:.3rem; } html.tv .bar { font-size:1.1rem; } html.tv .bar b { font-size:1.35rem; } html.tv .bar div { height:.85rem; } html.tv .chips { padding-top:.35rem; } html.tv .chip b { font-size:2.35rem; line-height:1; } html.tv .chip span { font-size:.98rem; line-height:1.15; display:block; }
 html.tv table { font-size:1.4rem; } html.tv .cards td { padding:.24rem .5rem; line-height:1.12; } html.tv .cards th { padding:.05rem .5rem .1rem; } html.tv .cards th:first-child, html.tv .cards td:first-child { padding-left:0; } html.tv .techcols:not(.many) td { padding-top:.13rem; padding-bottom:.13rem; } html.tv .techcols.many td { padding:.1rem .25rem; }
+/* ---- pop-ups with bike details, and the manager's entry form (laptop and phone only) ---- */
+html:not(.tv) [data-p] { cursor:pointer; } html:not(.tv) .card[data-p]:hover { border-color:var(--red); box-shadow:0 4px 14px rgba(0,0,0,.10); } html:not(.tv) [data-p]:focus-visible { outline:3px solid var(--blue); outline-offset:2px; }
+html:not(.tv) .card[data-p] > .label::after { content:'\203A'; float:right; color:var(--red); font-size:1.25rem; line-height:1; } html:not(.tv) .bar[data-p]:hover span, html:not(.tv) .chip[data-p]:hover span, html:not(.tv) tr[data-p]:hover td, html:not(.tv) .glance [data-p]:hover span { text-decoration:underline; }
+.value.nm { font-size:1.15rem !important; line-height:1.25; letter-spacing:0; overflow-wrap:anywhere; } html.tv .value.nm { font-size:1.9rem !important; } .zero td { color:var(--muted); }
+.mdl { position:fixed; inset:0; background:rgba(8,16,34,.55); display:none; align-items:center; justify-content:center; padding:16px; z-index:60; } .mdl.on { display:flex; }
+.mdl .box { background:var(--card); color:var(--text); border-top:.4rem solid var(--red); border-radius:14px; padding:18px 20px; width:min(100%,760px); max-height:min(86vh,860px); display:flex; flex-direction:column; box-shadow:0 30px 60px -20px rgba(0,0,0,.5); } #enModal .box { width:min(100%,500px); overflow:auto; }
+.mdl .top { display:flex; align-items:flex-start; gap:12px; } .mdl .top > div { flex:1; min-width:0; } .mdl h3 { margin:0; font-size:1.25rem; font-weight:900; } .mdl .top p { margin:2px 0 0; color:var(--text-2); font-size:.85rem; font-weight:600; }
+.mdl input[type=text], .mdl input[type=search], .mdl input[type=number] { width:100%; font:inherit; font-size:.95rem; padding:10px 12px; border-radius:10px; border:1px solid var(--border); background:var(--input); color:var(--text); }
+.mdl .find { display:flex; gap:8px; margin:12px 0 8px; } .mdl .list { overflow:auto; min-height:90px; } .mdl .list table { width:100%; border-collapse:collapse; font-size:.9rem; } .mdl .list th { position:sticky; top:0; background:var(--card); text-align:left; color:var(--red); font-weight:800; font-size:.78rem; padding:7px 8px; border-bottom:2px solid var(--red); white-space:nowrap; }
+.mdl .list td { text-align:left; padding:8px; border-bottom:1px solid var(--border); font-weight:600; vertical-align:top; } .mdl .list td:first-child { font-weight:900; white-space:nowrap; } .mdl .empty { padding:22px 8px; color:var(--text-2); font-weight:600; }
+#enModal label.f { display:block; font-weight:800; font-size:.9rem; margin:14px 0 5px; } #enModal .two { display:grid; grid-template-columns:1fr 1fr; gap:10px; } #enModal .two span { display:block; font-size:.8rem; font-weight:700; color:var(--text-2); margin-bottom:4px; }
+#enModal .tk { display:grid; grid-template-columns:1fr 1fr; gap:6px 12px; } #enModal .tk label { display:flex; gap:8px; align-items:center; font-weight:700; font-size:.9rem; padding:4px 0; } #enModal .tk input { width:18px; height:18px; accent-color:var(--red); } #enModal .hint { font-size:.8rem; font-weight:600; color:var(--text-2); margin:5px 0 0; }
+#enModal .tot { margin-top:8px; font-weight:800; font-size:.92rem; } #enModal .row { display:flex; gap:8px; justify-content:flex-end; align-items:center; margin-top:16px; } #enModal .row span { flex:1; font-size:.85rem; font-weight:700; } .btn.red { background:var(--red); border-color:var(--red); color:#fff; font-weight:800; } .btn.red:disabled { opacity:.6; }
+html:not(.tv) .card.c5[data-p] > .label::after { color:#fff; } html.tv .techcols.mid table { font-size:1.22rem; } html.tv .techcols.mid td { padding-top:.08rem !important; padding-bottom:.08rem !important; }
+.auditbtn { margin-top:8px; align-self:flex-start; }
+@media (max-width:520px) { .mdl { padding:0; align-items:flex-end; } .mdl .box { border-radius:14px 14px 0 0; max-height:92vh; padding:16px 14px; } .mdl .list table { font-size:.84rem; } .mdl .list td, .mdl .list th { padding:7px 5px; } }
 @media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
 </style>
 </head>
@@ -305,6 +321,20 @@ html.tv table { font-size:1.4rem; } html.tv .cards td { padding:.24rem .5rem; li
       <li>Turn off the TV's screensaver and sleep. The numbers refresh every 5 minutes.</li></ol></details>
   <div class="row"><button class="btn" id="tvClose" type="button">Close</button></div>
 </div></div>
+<div class="mdl" id="bkModal"><div class="box" role="dialog" aria-modal="true" aria-labelledby="bkT">
+  <div class="top"><div><h3 id="bkT"></h3><p id="bkS"></p></div><button class="btn" id="bkX" type="button">Close</button></div>
+  <div class="find"><input type="search" id="bkQ" placeholder="Search bike number" aria-label="Search bike number"><button class="btn" id="bkCsv" type="button">Download</button></div>
+  <div class="list" id="bkL"></div>
+</div></div>
+<div class="mdl" id="enModal"><form class="box" id="enF" role="dialog" aria-modal="true" aria-labelledby="enT">
+  <div class="top"><div><h3 id="enT">Update today</h3><p id="enS"></p></div><button class="btn" id="enX" type="button">Close</button></div>
+  <label class="f" for="enOps">Ops executive name</label><input type="text" id="enOps" maxlength="80" placeholder="For two people, put a comma between names" autocomplete="off">
+  <div id="enTk"></div>
+  <label class="f">Physical fleet count</label>
+  <div class="two"><div><span id="enRl">RFD counted</span><input type="number" id="enR" min="0" max="5000" step="1" inputmode="numeric" aria-label="RFD bikes counted"></div><div><span id="enOl">OOS counted</span><input type="number" id="enO" min="0" max="5000" step="1" inputmode="numeric" aria-label="OOS bikes counted"></div></div>
+  <div class="tot" id="enTot"></div>
+  <div class="row"><span id="enM" role="status"></span><button class="btn red" id="enGo" type="submit">Save</button></div>
+</form></div>
 <div id="demoTag" class="demo hidden">PREVIEW with real numbers from 21 Dec, 1:20 pm</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -389,6 +419,9 @@ function render() {
   const fleet = sum((r) => r.metric === 'status'), pdi = stat('pdi').tot, recOpen = sum((r) => r.metric === 'rec_no_tripend');
   const partsTot = sum((r) => r.metric === 'parts_total'), partsIn = sum((r) => r.metric === 'parts_in_stock');
   const techList = rows.filter((r) => r.metric === 'tech_bikes' && r.day === today).map((r) => ({ name: r.detail, bikes: r.n, done: (rows.find((x) => x.metric === 'tech_done' && x.day === today && x.detail === r.detail) || {}).n || 0 })).sort((x, y) => y.bikes - x.bikes || y.done - x.done);
+  const present = m.tech_present ? m.tech_present.split('|') : null;
+  techList.forEach((t) => { t.open = (rows.find((x) => x.metric === 'tech_open' && x.day === today && x.detail === t.name) || {}).n; });
+  const techShow = techList.filter((t) => t.bikes > 0 || !present || present.includes(t.name)), hasOpen = techShow.some((t) => t.open !== undefined);
   const noDep = DEMO && HUB !== 'RR Nagar';
   const dep = sum((r) => r.metric === 'deployed' && r.day === today), sub = sum((r) => r.metric === 'submission' && r.day === today), exch = sum((r) => r.metric === 'exchange' && r.day === today), recIn = sum((r) => r.metric === 'recovery_in' && r.day === today), net = dep - sub - exch - recIn;
   const hasSvc = rows.some((r) => r.metric === 'service_7d'), svc = sum((r) => r.metric === 'service_7d' && r.day === today);
@@ -399,10 +432,13 @@ function render() {
   const tmrTxt = new Date(tomorrow + 'T00:00:00Z').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'UTC' });
   const val = (v) => (v === undefined || v === null || v === '') ? '<span class="na">—</span>' : esc(v);
   const techAuto = rows.filter((r) => r.metric === 'technicians' && r.day === today), techN = techAuto.reduce((a, r) => a + r.n, 0);
-  const techShown = (m.technicians !== undefined && m.technicians !== null && m.technicians !== '') ? m.technicians : (techAuto.length ? techN : '');
-  const sys = rfd.tot + oos.tot, phys = (m.physical === '' || m.physical == null) ? null : Number(m.physical);
-  const chips = (o) => `<div class="chips">${SEG.map(([k, l]) => `<div class="chip"><b>${o.s[k]}</b><span>${l}</span></div>`).join('')}</div>`;
-  const kpi = (label, v, sub, cls, op, box) => `<div class="card ${box || ''}"${op ? ` data-op="${op}"` : ''}><div class="label">${label}</div><div class="value ${cls || ''}">${v}</div><div class="sub">${sub}</div></div>`;
+  const techShown = (m.technicians !== undefined && m.technicians !== null && m.technicians !== '') ? m.technicians : present ? techShow.length : (techAuto.length ? techN : '');
+  const phys = (m.physical === '' || m.physical == null) ? null : Number(m.physical), snap = phys !== null && /^\d+\/\d+$/.test(m.physical_sys || '') ? m.physical_sys.split('/').map(Number) : null;
+  const sys = snap ? snap[0] + snap[1] : rfd.tot + oos.tot, pd = phys === null ? 0 : phys - sys, split = snap && (Number(m.physical_rfd) !== snap[0] || Number(m.physical_oos) !== snap[1]);
+  const cAt = phys !== null && D.physical_at ? ' · counted ' + new Date(D.physical_at).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }) : '';
+  const go = (p) => TV ? '' : ` data-p="${esc(p)}" tabindex="0" role="button"`;
+  const chips = (o, p) => `<div class="chips">${SEG.map(([k, l]) => `<div class="chip"${go(p + '::' + k)}><b>${o.s[k]}</b><span>${l}</span></div>`).join('')}</div>`;
+  const kpi = (label, v, sub, cls, op, box, p) => `<div class="card ${box || ''}"${p ? go(p) : ''}${op ? ` data-op="${op}"` : ''}><div class="label">${label}</div><div class="value ${cls || ''}">${v}</div><div class="sub">${sub}</div></div>`;
   const has = (v) => v !== undefined && v !== null && v !== '';
   const partsTxt = partsTot ? Math.round(100 * partsIn / partsTot) + '%' : val(m.parts_vis);
   const partsBar = partsTot ? `<div class="meter"><i style="width:${Math.round(100 * partsIn / partsTot)}%"></i></div><div class="sub">${partsIn} of ${partsTot} parts at MSL</div>` : '';
@@ -416,52 +452,52 @@ function render() {
   <header class="hero">
     <div class="hrow">
       <div>${TV ? '<img class="tvlogo" src="logo.png" alt="" onerror="this.remove()">' : ''}<div class="eyebrow">Bounce Hub Productivity</div><div class="hubline"><h1>${esc(HUB)}</h1>${hubPick}</div><span class="sub">${dateTxt}</span></div>
-      <div class="hact">${TV ? `<span class="clk" id="fleetTv" style="font-size:1.5rem">Total fleet ${fleet}</span><span class="clk" id="clk"></span>` : ''}${TV ? '' : '<button class="tbtn" id="tvBtn" type="button" style="font-size:.8rem;font-weight:600">📺 Connect to TV</button>'}<span class="synced ${stale ? 'old' : ''}"><i></i>${REFRESHING ? 'Refreshing from Metabase… · ' : (stale ? 'Data is old · ' : '')}Updated ${upd}</span>${TV ? '' : '<button class="tbtn" id="rfBtn" type="button" title="Get fresh data from Metabase now" aria-label="Refresh now">↻</button>'}${TV ? '' : `<button class="tbtn" id="thm" aria-label="Light or dark">${dark ? '☀' : '☾'}</button>`}</div>
+      <div class="hact">${TV ? `<span class="clk" id="fleetTv" style="font-size:1.5rem">Total fleet ${fleet}</span><span class="clk" id="clk"></span>` : ''}${TV ? '' : `${D.can_enter ? '<button class="tbtn" type="button" data-enter style="font-size:.8rem;font-weight:700">✎ Update today</button>' : ''}<button class="tbtn" id="tvBtn" type="button" style="font-size:.8rem;font-weight:600">📺 Connect to TV</button>`}<span class="synced ${stale ? 'old' : ''}"><i></i>${REFRESHING ? 'Refreshing from Metabase… · ' : (stale ? 'Data is old · ' : '')}Updated ${upd}</span>${TV ? '' : '<button class="tbtn" id="rfBtn" type="button" title="Get fresh data from Metabase now" aria-label="Refresh now">↻</button>'}${TV ? '' : `<button class="tbtn" id="thm" aria-label="Light or dark">${dark ? '☀' : '☾'}</button>`}</div>
     </div>
     <div class="glance">
-      <div><b>${fleet}</b><span>Total fleet</span></div>
-      <div><b>${rfd.tot}</b><span>Ready (RFD)</span></div>
-      <div><b>${oos.tot}</b><span>Out of service</span></div>
-      <div><b>${noDep ? '—' : dep}</b><span>Deployed today</span></div>
-      <div><b>${preTot}</b><span>Prebooked today</span></div>
+      <div${go('fleet')}><b>${fleet}</b><span>Total fleet</span></div>
+      <div${go('rfd')}><b>${rfd.tot}</b><span>Ready (RFD)</span></div>
+      <div${go('oos')}><b>${oos.tot}</b><span>Out of service</span></div>
+      <div${go('dep')}><b>${noDep ? '—' : dep}</b><span>Deployed today</span></div>
+      <div${go('pre')}><b>${preTot}</b><span>Prebooked today</span></div>
     </div>
   </header>
 
   <div class="cards">
-    <div class="card c3"><div class="label">Ready to deploy (RFD)</div><div class="value xl good">${rfd.tot}</div>${fleet ? `<div class="sub">${Math.round(100 * rfd.tot / fleet)}% of ${fleet} bikes</div>` : ''}${chips(rfd)}</div>
-    <div class="card c5"><div class="label">Out of service (OOS)</div>
+    <div class="card c3"${go('rfd')}><div class="label">Ready to deploy (RFD)</div><div class="value xl good">${rfd.tot}</div>${fleet ? `<div class="sub">${Math.round(100 * rfd.tot / fleet)}% of ${fleet} bikes</div>` : ''}${chips(rfd, 'rfd')}</div>
+    <div class="card c5"${go('oos')}><div class="label">Out of service (OOS)</div>
       <div class="split"><div class="value xl bad">${oos.tot}</div>
-        <div class="bars">${age.map(([a, n], i) => `<div class="bar"><span>${a.replace('above', '>')}</span><div><i style="width:${Math.round(100 * n / maxAge)}%;background:${i === 4 ? 'var(--pink)' : i === 3 ? 'var(--amber)' : 'var(--sky)'}"></i></div><b>${n}</b></div>`).join('')}</div></div>
-      ${chips(oos)}</div>
-    ${TV && has(techShown) && !has(m.ops_exec) ? `<div class="card c2"><div class="label">Technicians today</div><div class="value big">${esc(techShown)}</div><div class="sub">working on job cards</div></div>`
-      : `<div class="card c2"><div class="label">Available today</div><div class="pair" style="grid-template-columns:1fr"><div><span>Ops exec</span><div class="value">${val(m.ops_exec)}</div></div><div><span>Technicians servicing</span><div class="value">${val(techShown)}</div></div></div></div>`}
+        <div class="bars">${age.map(([a, n], i) => `<div class="bar"${go('oos:' + a)}><span>${a.replace('above', '>')}</span><div><i style="width:${Math.round(100 * n / maxAge)}%;background:${i === 4 ? 'var(--pink)' : i === 3 ? 'var(--amber)' : 'var(--sky)'}"></i></div><b>${n}</b></div>`).join('')}</div></div>
+      ${chips(oos, 'oos')}</div>
+    ${TV && has(techShown) ? `<div class="card c2"><div class="label">Technicians today</div><div class="value big">${esc(techShown)}</div><div class="sub">${has(m.ops_exec) ? `Ops exec: ${esc(m.ops_exec)}` : 'working on job cards'}</div></div>`
+      : `<div class="card c2"><div class="label">Available today</div><div class="pair" style="grid-template-columns:1fr"><div><span>Ops exec</span><div class="value${/[^\d]/.test(m.ops_exec || '') ? ' nm' : ''}">${val(m.ops_exec)}</div></div><div${go('tech')}><span>Technicians servicing</span><div class="value">${val(techShown)}</div></div></div></div>`}
     <div class="card c2"><div class="label">${TV && !has(m.offers_vis) ? 'Parts (MSL)' : 'Parts &amp; offers'}</div>${TV && !has(m.offers_vis) ? `<div class="value big">${partsTxt}</div>${partsBar}`
       : `<div class="pair" style="grid-template-columns:1fr"><div><span>Parts (MSL)</span><div class="value">${partsTxt}</div>${partsBar}</div><div><span>Offers</span><div class="value">${val(m.offers_vis)}</div></div></div>`}</div>
 
     <div class="kpis flow">
-      ${kpi('Deployment', noDep ? '<span class="na">—</span>' : dep, 'handed to riders today')}
-      ${kpi('Submission', sub, 'returned by riders today', '', '−')}
-      ${kpi('Exchange', exch, 'exchanged at the hub today', '', '−')}
-      ${kpi('Recovery', recIn, 'recovered, moved to hub today', '', '−')}
+      ${kpi('Deployment', noDep ? '<span class="na">—</span>' : dep, 'handed to riders today', '', '', '', 'dep')}
+      ${kpi('Submission', sub, 'returned by riders today', '', '−', '', 'sub')}
+      ${kpi('Exchange', exch, 'exchanged at the hub today', '', '−', '', 'exch')}
+      ${kpi('Recovery', recIn, 'recovered, moved to hub today', '', '−', '', 'rec')}
       ${kpi('Net Deployment', noDep ? '<span class="na">—</span>' : (net > 0 ? '+' : net < 0 ? '−' : '') + Math.abs(net), net < 0 ? 'more bikes came in than went out' : net > 0 ? 'more bikes went out than came in' : 'bikes out equals bikes in', '', '=', 'net' + (!noDep && net < 0 ? ' neg' : ''))}
     </div>
     <div class="kpis">
-      ${kpi('Prebooking Today', preTot, 'paid, waiting for the rider')}
-      ${kpi('Running Repair', typeToday('Running Repair'), 'in-trip issues today')}
-      ${kpi('Service Quality', hasSvc ? svc : '<span class="na">—</span>', 'back within 7 days')}
-      ${kpi('Recovered, trip end not done', recOpen, 'booking still open', recOpen > 0 ? 'bad' : '')}
-      ${kpi('PDI', pdi, 'pre-delivery inspection')}
+      ${kpi('Prebooking Today', preTot, 'paid, waiting for the rider', '', '', '', 'pre')}
+      ${kpi('Running Repair', typeToday('Running Repair'), 'in-trip issues today', '', '', '', 'rr')}
+      ${kpi('Service Quality', hasSvc ? svc : '<span class="na">—</span>', 'back within 7 days', '', '', '', 'svc')}
+      ${kpi('Recovered, trip end not done', recOpen, 'booking still open', recOpen > 0 ? 'bad' : '', '', '', 'ro')}
+      ${kpi('PDI', pdi, 'pre-delivery inspection', '', '', '', 'pdi')}
     </div>
 
     <div class="card c5" style="--k:var(--violet)"><div class="label">Runway · ${tmrTxt}</div>
       <div class="tblwrap"><table><thead><tr><th></th><th>Ready</th><th>Prebooked</th><th>Paid</th><th>Spare</th></tr></thead><tbody>
-      ${SEG.map(([k, l]) => `<tr><td>${l}</td><td>${rfd.s[k]}</td><td>${pre[k]}</td><td>${preP[k]}</td><td class="sp"><b class="${rfd.s[k] - pre[k] < 0 ? 'bad' : 'good'}">${rfd.s[k] - pre[k]}</b></td></tr>`).join('')}</tbody></table></div>
+      ${SEG.map(([k, l]) => `<tr${go('rfd::' + k)}><td>${l}</td><td>${rfd.s[k]}</td><td>${pre[k]}</td><td>${preP[k]}</td><td class="sp"><b class="${rfd.s[k] - pre[k] < 0 ? 'bad' : 'good'}">${rfd.s[k] - pre[k]}</b></td></tr>`).join('')}</tbody></table></div>
       <div class="sub">Spare = ready minus prebooked</div></div>
     <div class="card c3" style="--k:var(--slate)"><div class="label">EOD fleet audit</div>
       <div class="pair"><div><span>System</span><div class="value">${sys}</div></div><div><span>Physical</span>${phys === null ? '<div class="note">Not counted yet</div>' : `<div class="value">${phys}</div>`}</div></div>
-      <div class="sub">${phys === null ? 'System = RFD + OOS' : (phys === sys ? 'Matches the system' : `${phys - sys > 0 ? '+' : ''}${phys - sys} vs system`)}</div></div>
+      <div class="sub">${phys === null ? 'System = RFD + OOS' : (split ? `RFD ${m.physical_rfd} of ${snap[0]}, OOS ${m.physical_oos} of ${snap[1]}` : pd === 0 ? 'Matches the system' : `${Math.abs(pd)} ${pd < 0 ? 'less' : 'more'} than the system`) + cAt}</div>${!TV && D.can_enter ? `<button class="btn red auditbtn" type="button" data-enter>${phys === null ? 'Enter physical count' : 'Change the count'}</button>` : ''}</div>
     <div class="card c4" style="--k:var(--indigo)"><div class="label">Technician productivity · bikes today</div>
-      ${techList.length ? `<div class="techcols${techList.length > 4 ? ' many' : ''}">${(TV && techList.length > 4 ? [techList.slice(0, Math.ceil(techList.length / 2)), techList.slice(Math.ceil(techList.length / 2))] : [techList]).map((L) => `<div class="tblwrap"><table><thead><tr><th>Technician</th><th>Bikes</th><th>Done</th>${techList.length > 4 ? '' : '<th></th>'}</tr></thead><tbody>${L.map((t) => `<tr><td>${esc(t.name)}</td><td><b>${t.bikes}</b></td><td>${t.done}</td>${techList.length > 4 ? '' : `<td class="prog"><div class="meter"><i style="width:${t.bikes ? Math.min(100, Math.round(100 * t.done / t.bikes)) : 0}%"></i></div></td>`}</tr>`).join('')}</tbody></table></div>`).join('')}</div><div class="sub">Done = repair finished or job card closed since 7 am</div>` : (D.jc && D.jc.length ? `<div class="tblwrap"><table><thead><tr><th>Technician</th><th>Cards</th></tr></thead><tbody>${D.jc.slice(0, 6).map((j) => `<tr><td>${esc(j.technician)}</td><td><b>${j.cards}</b></td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">No job cards yet for this hub today.</div>')}</div>
+      ${techShow.length ? `<div class="techcols${techShow.length > 5 ? ' many' : techShow.length > 4 ? ' mid' : ''}">${(TV && techShow.length > 5 ? [techShow.slice(0, Math.ceil(techShow.length / 2)), techShow.slice(Math.ceil(techShow.length / 2))] : [techShow]).map((L) => `<div class="tblwrap"><table><thead><tr><th>Technician</th><th>Bikes</th><th>Done</th>${hasOpen && !(TV && techShow.length > 5) ? '<th>Open</th>' : ''}${techShow.length > 4 ? '' : '<th></th>'}</tr></thead><tbody>${L.map((t) => `<tr${t.bikes ? '' : ' class="zero"'}${go('tech:' + t.name)}><td>${esc(t.name)}</td><td><b>${t.bikes}</b></td><td>${t.done}</td>${hasOpen && !(TV && techShow.length > 5) ? `<td>${t.open ?? ''}</td>` : ''}${techShow.length > 4 ? '' : `<td class="prog"><div class="meter"><i style="width:${t.bikes ? Math.min(100, Math.round(100 * t.done / t.bikes)) : 0}%"></i></div></td>`}</tr>`).join('')}</tbody></table></div>`).join('')}</div><div class="sub">${hasOpen && !(TV && techShow.length > 5) ? 'Bikes = moved today · Done = sent to FIQC or closed · Open = in hand now' : 'Done = repair finished or job card closed since 7 am'}</div>` : (D.jc && D.jc.length ? `<div class="tblwrap"><table><thead><tr><th>Technician</th><th>Cards</th></tr></thead><tbody>${D.jc.slice(0, 6).map((j) => `<tr><td>${esc(j.technician)}</td><td><b>${j.cards}</b></td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">No job cards yet for this hub today.</div>')}</div>
   </div>${TV ? '' : fullData(today, tomorrow)}`;
   tick(); if (!TV) castSend();
   const cb = $('csvBtn'); if (cb) cb.onclick = csvDownload;
@@ -547,6 +583,112 @@ $('tvClose').onclick = () => $('tvModal').classList.remove('on');
 $('tvModal').addEventListener('click', (e) => { if (e.target.id === 'tvModal') $('tvModal').classList.remove('on'); });
 $('tvCopy').onclick = async () => { const i = $('tvUrl'); i.select(); try { await navigator.clipboard.writeText(i.value); } catch (e) { document.execCommand('copy'); } $('tvCopy').textContent = 'Copied'; setTimeout(() => { $('tvCopy').textContent = 'Copy'; }, 1500); };
 
+/* ---- pop-ups: the bikes behind each number (not on the TV) ---- */
+const STAGE = { inspection: 'Inspection', ho_approval: 'HO approval', repair: 'Repair', fiqc: 'FIQC', pending: 'Pending', closed: 'Closed' };
+const ST_LBL = { RFD: 'RFD', OOS: 'OOS', Active_rental: 'With rider', pdi: 'PDI' };
+const segName = (s) => (SEG.find((x) => x[0] === s) || [0, s === 'battery_charger' ? 'Charger' : 'Other'])[1];
+const stLbl = (x) => ST_LBL[x] || (x ? x.charAt(0).toUpperCase() + x.slice(1) : '');
+const when = (t) => {
+  if (!t) return ''; const d = new Date(t.slice(0, 16).replace(' ', 'T') + ':00+05:30'); if (isNaN(d)) return '';
+  const o = { timeZone: 'Asia/Kolkata' }, day = (x) => x.toLocaleDateString('en-CA', o), h = d.toLocaleTimeString('en-IN', { ...o, hour: 'numeric', minute: '2-digit' });
+  return day(d) === day(nowD()) ? h : d.toLocaleDateString('en-IN', { ...o, day: 'numeric', month: 'short' }) + ', ' + h;
+};
+let BK = { hub: '', items: null, at: '' }, bkRows = [], bkHead = [], bkName = '';
+const jobOf = (r) => BK.items.find((i) => i.k === 'job' && i.r === r) || {};
+const jobCells = (i) => { const j = jobOf(i.r); return [STAGE[j.x] || j.x || 'No open job card', j.y || (j.x ? 'Not assigned' : '')]; };
+const byK = (k) => BK.items.filter((i) => i.k === k);
+const LIST = {
+  rfd: ['Ready to deploy (RFD)', ['Ready since'], () => byK('st').filter((i) => i.x === 'RFD'), (i) => [when(i.t)]],
+  oos: ['Out of service (OOS)', ['OOS since', 'Reason', 'Job card stage', 'Technician'], (a) => byK('st').filter((i) => i.x === 'OOS' && (!a || i.y === a)), (i) => [when(i.t), i.z === 'Unknown' ? '' : (TYPE_LBL[i.z] || i.z || ''), ...jobCells(i)]],
+  pdi: ['PDI', ['In PDI since'], () => byK('st').filter((i) => i.x === 'pdi'), (i) => [when(i.t)]],
+  dep: ['Deployment today', ['Handed over'], () => byK('deploy'), (i) => [when(i.t)], 1],
+  sub: ['Submission today', ['Returned', 'Job card stage', 'Technician'], () => byK('sub'), (i) => [when(i.t), ...jobCells(i)], 1],
+  exch: ['Exchange today', ['Exchanged', 'Bike given instead'], () => byK('exch'), (i) => [when(i.t), i.x || ''], 1],
+  rec: ['Recovery today', ['Reached hub', 'Status now', 'Job card stage', 'Technician'], () => byK('rec'), (i) => [when(i.t), stLbl(i.x), ...jobCells(i)]],
+  rr: ['Running Repair today', ['Came in', 'Status now', 'Job card stage', 'Technician'], () => byK('rr'), (i) => [when(i.t), stLbl(i.x), ...jobCells(i)]],
+  svc: ['Service Quality · back within 7 days', ['Came back', 'Days with rider', 'Status now'], () => byK('svc'), (i) => [when(i.t), i.y || '', stLbl(i.x)]],
+  ro: ['Recovered, trip end not done', ['Recovered since', 'Status now'], () => byK('ro'), (i) => [when(i.t), stLbl(i.x)]],
+  pre: ['Prebooking Today', ['Booked', 'Status', 'Booking ID'], () => byK('pre'), (i) => [when(i.t), i.x || '', i.y || ''], 1],
+  tech: ['Technicians · bikes', ['Technician', 'Last moved', 'Job card stage', 'Today'], (n) => {
+    const t = byK('tech').filter((i) => !n || i.y === n), seen = new Set(t.map((i) => i.y + i.r));
+    return t.concat(byK('job').filter((i) => i.y && (n ? i.y === n : D.rows.some((r) => r.metric === 'tech_bikes' && r.detail === i.y)) && !seen.has(i.y + i.r)).map((i) => ({ ...i, old: 1 })));
+  }, (i) => { const [s, d] = (i.x || '').split('|'); return [i.y || '', when(i.t), STAGE[s] || s, i.old ? 'Open from earlier' : d ? 'Done' : 'Working on it']; }, 1],
+};
+const drawList = () => {
+  const q = $('bkQ').value.trim().toLowerCase(), R = bkRows.filter((r) => !q || r.join(' ').toLowerCase().includes(q));
+  $('bkL').innerHTML = R.length ? `<table><thead><tr>${bkHead.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${R.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>` : `<div class="empty">${bkRows.length ? 'No bike matches your search.' : 'No bikes in this list.'}</div>`;
+};
+async function openList(p) {
+  const [key, arg, sg] = p.split(':'); $('bkQ').value = ''; bkRows = []; bkName = key; $('bkModal').classList.add('on'); $('bkX').focus();
+  if (key === 'fleet') {
+    const c = {}; D.rows.filter((r) => r.hub_name === HUB && r.metric === 'status').forEach((r) => { c[r.detail] = (c[r.detail] || 0) + r.n; });
+    bkHead = ['Status', 'Bikes']; bkRows = Object.entries(c).sort((a, b) => b[1] - a[1]).map(([k, n]) => [stLbl(k), n]);
+    $('bkT').textContent = 'Total fleet by status'; $('bkS').textContent = HUB + ' · ' + bkRows.reduce((a, r) => a + r[1], 0) + ' bikes'; return drawList();
+  }
+  const [title, head, pick, cells, needsQuery] = LIST[key], hub = HUB;
+  $('bkT').textContent = (key === 'tech' && arg ? arg : title) + (key === 'oos' && arg ? ' · ' + arg.replace('above', '>') : '') + (sg ? ' · ' + segName(sg) : '');
+  $('bkS').textContent = hub; $('bkL').innerHTML = '<div class="empty">Loading bikes…</div>';
+  if (BK.hub !== hub || BK.at !== D.synced_at) {
+    const { data, error } = window.__bikes ? await window.__bikes(hub) : { data: null };
+    if (error) { $('bkL').innerHTML = `<div class="empty">The bikes could not be loaded: ${esc(error.message)}</div>`; return; }
+    BK = { hub, items: (data && data.items) || [], at: D.synced_at, has: !!data };
+  }
+  if (bkName !== key || HUB !== hub) return;
+  const wait = !BK.has || (needsQuery && !BK.items.some((i) => ['job', 'deploy', 'sub', 'pre', 'tech'].includes(i.k)));
+  if (wait) { $('bkL').innerHTML = '<div class="empty">The bike list is not here yet. It comes with the next data update.</div>'; return; }
+  const L = pick(arg).filter((i) => !sg || i.s === sg).sort((a, b) => key === 'rfd' || key === 'oos' || key === 'pdi' ? (a.t || '').localeCompare(b.t || '') : (b.t || '').localeCompare(a.t || ''));
+  bkHead = ['Bike', 'Model', ...head]; bkRows = L.map((i) => [i.r, segName(i.s), ...cells(i)]);
+  $('bkS').textContent = `${hub} · ${L.length} ${L.length === 1 ? 'bike' : 'bikes'}`; drawList();
+}
+$('bkQ').oninput = drawList; $('bkX').onclick = () => $('bkModal').classList.remove('on');
+$('bkCsv').onclick = () => {
+  const b = new Blob(['\ufeff' + [bkHead, ...bkRows].map((l) => l.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n')], { type: 'text/csv' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `${HUB}-${$('bkT').textContent}-${opDay(nowD())}.csv`.replace(/[^\w.-]+/g, '-'); a.click();
+};
+/* ---- manager's form: ops executive, who is working, physical count ---- */
+let enTouched = false;
+const techNow = () => D.rows.filter((r) => r.hub_name === HUB && r.metric === 'tech_bikes' && r.day === opDay(nowD()));
+const sysNow = () => ['RFD', 'OOS'].map((s) => D.rows.filter((r) => r.hub_name === HUB && r.metric === 'status' && r.detail === s).reduce((a, r) => a + r.n, 0));
+function enTotal() {
+  $('enM').textContent = '';
+  const [r, o] = sysNow(), a = $('enR').value, b = $('enO').value;
+  if (a === '' && b === '') { $('enTot').textContent = ''; return; }
+  if (a === '' || b === '') { $('enTot').textContent = 'Enter both numbers.'; return; }
+  const d = Number(a) + Number(b) - r - o, ok = Number(a) === r && Number(b) === o;
+  $('enTot').textContent = `Total ${Number(a) + Number(b)} · system ${r + o} · ` + (ok ? 'matches' : d === 0 ? 'total matches, but RFD and OOS do not' : `${Math.abs(d)} ${d < 0 ? 'less' : 'more'} than the system`);
+}
+function openEntry() {
+  const m = D.manual || {}, [r, o] = sysNow(), T = techNow(), P = m.tech_present ? m.tech_present.split('|') : [];
+  $('enS').textContent = HUB + ' · for today, until 7 am'; $('enOps').value = m.ops_exec || ''; $('enR').value = m.physical_rfd || ''; $('enO').value = m.physical_oos || '';
+  $('enRl').textContent = `RFD counted (system ${r})`; $('enOl').textContent = `OOS counted (system ${o})`;
+  $('enTk').innerHTML = T.length ? `<label class="f">Technicians working today</label><div class="tk">${T.map((t) => `<label><input type="checkbox" value="${esc(t.detail)}" ${t.n > 0 || P.includes(t.detail) ? 'checked' : ''} ${t.n > 0 ? 'disabled' : ''}>${esc(t.detail)}</label>`).join('')}</div><p class="hint">Anyone who moved a job card today is ticked already.</p>` : '';
+  enTouched = false; $('enTk').onchange = () => { enTouched = true; };
+  $('enM').textContent = ''; enTotal(); $('enModal').classList.add('on'); $('enOps').focus();
+}
+$('enR').oninput = enTotal; $('enO').oninput = enTotal; $('enX').onclick = () => $('enModal').classList.remove('on');
+$('enF').onsubmit = async (e) => {
+  e.preventDefault(); const m = D.manual || {}, a = $('enR').value.trim(), b = $('enO').value.trim(), hub = HUB, S = [];
+  if ((a === '') !== (b === '')) { $('enM').textContent = 'Enter both RFD and OOS, or leave both empty.'; return; }
+  if ($('enOps').value.trim() !== (m.ops_exec || '')) S.push(['ops_exec', $('enOps').value.trim()]);
+  if (enTouched) S.push(['tech_present', [...$('enTk').querySelectorAll('input:checked')].map((x) => x.value).join('|')]);
+  if (a !== (m.physical_rfd || '') || b !== (m.physical_oos || '')) S.push(['physical_sys', a === '' ? '' : sysNow().join('/')], ['physical_rfd', a], ['physical_oos', b], ['physical', a === '' ? '' : String(Number(a) + Number(b))]);
+  if (!S.length) { $('enM').textContent = 'Nothing to save yet.'; return; }
+  $('enGo').disabled = true; $('enM').textContent = 'Saving…';
+  for (const [k, v] of S) { const { error } = await window.__save(hub, k, v); if (error) { $('enGo').disabled = false; $('enM').textContent = 'Not saved: ' + error.message; return; } }
+  $('enGo').disabled = false; await window.__load(); $('enModal').classList.remove('on');
+};
+if (!TV) {
+  document.addEventListener('click', (e) => {
+    if (e.target.id === 'bkModal' || e.target.id === 'enModal') return e.target.classList.remove('on');
+    if (e.target.closest('[data-enter]')) return openEntry();
+    const c = e.target.closest('#board [data-p]'); if (c && D) openList(c.dataset.p);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { $('bkModal').classList.remove('on'); $('enModal').classList.remove('on'); }
+    else if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[data-p]')) { e.preventDefault(); openList(e.target.dataset.p); }
+  });
+}
+
 function tick() { const e = $('clk'); if (e) e.textContent = nowD().toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }); }
 
 async function start() {
@@ -562,6 +704,8 @@ async function start() {
     render();
   };
   window.__load = load;
+  window.__bikes = (h) => db.rpc('hub_board_bikes', { p_hub: h });
+  window.__save = (h, k, v) => db.rpc('hub_board_save', { p_hub: h, p_key: k, p_value: v });
   /* Fresh data on demand: asks the server to pull Metabase now (at most once every 2 minutes for everyone),
      then re-reads the board every 15 s until the new numbers arrive (about 1 to 2 minutes). */
   const requestRefresh = async () => {
