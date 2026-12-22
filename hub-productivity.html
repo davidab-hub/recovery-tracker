@@ -286,6 +286,10 @@ html:not(.tv) .card.c5[data-p] > .label::after { color:#fff; } html.tv .techcols
 html.tv #login form { width:min(100%,34rem); padding:2.4rem; gap:1.1rem; } html.tv #login h2 { font-size:2.4rem; } html.tv #login label { font-size:1.35rem; } html.tv #login select, html.tv #login input, html.tv #login button[type=submit] { font-size:1.6rem; padding:1rem; } html.tv #login .lnk, html.tv #login #msg { font-size:1.15rem; }
 html.hubuser .side, html.hubuser .tabs-top { display:none !important; } html.hubuser .app { display:block !important; } html.hubuser .content { margin-left:0 !important; }
 #hlL table td { vertical-align:middle; } #hlL input { width:7.5rem; } #hlL .okk { color:#15803d; font-weight:800; } #hlM { margin:10px 0 0; font-weight:700; font-size:.88rem; min-height:1.2em; }
+/* ---- connect to TV: two Wi-Fi ways ---- */
+#tvModal .box { max-height:92vh; overflow:auto; border-top:.4rem solid var(--red); border-radius:14px; } #tvModal h3 { font-weight:900; } #tvModal .btn.go { background:var(--red); border-color:var(--red); }
+#tvModal .way { border:1px solid var(--border); border-radius:12px; padding:14px; background:var(--soft); margin-bottom:12px; } #tvModal .way > b { display:block; font-size:.95rem; font-weight:800; } #tvModal .way ol { margin:8px 0 10px; } #tvModal kbd { font:inherit; font-weight:800; background:var(--card); border:1px solid var(--border); border-bottom-width:2px; border-radius:6px; padding:1px 7px; white-space:nowrap; } #winMsg { font-size:.84rem; font-weight:700; margin-top:8px; }
+#winMsg:empty { display:none; }
 @media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
 </style>
 </head>
@@ -323,7 +327,10 @@ html.hubuser .side, html.hubuser .tabs-top { display:none !important; } html.hub
   <h3>Connect <span id="tvHubName"></span> to a TV</h3>
   <p>The TV shows only the dashboard: no tables, no charts, no menu.</p>
   <div class="avail"><div><b id="castHead">Available TVs</b><span id="castMsg"></span></div><button class="btn go" id="castGo" type="button">Show TVs</button><button class="btn hidden" id="castStop" type="button">Disconnect</button></div>
-  <details id="tvManual"><summary>TV not in the list? Open the dashboard on the TV itself</summary>
+  <div class="way"><b>Windows wireless display (no typing on the TV)</b>
+    <ol><li>On the TV, open Screen Mirroring, Screen Share or Miracast.</li><li>On this laptop press <kbd>Windows + K</kbd> and choose the TV.</li><li>Press <kbd>Windows + P</kbd> and choose Extend.</li><li>Click the button below.</li></ol>
+    <button class="btn go" id="winGo" type="button">Show dashboard on the TV</button><div id="winMsg" role="status"></div></div>
+  <details id="tvManual"><summary>Or open the dashboard in the TV's own browser</summary>
   <div class="urlrow"><input id="tvUrl" readonly><button class="btn" id="tvCopy" type="button">Copy</button></div>
   <ol><li>Open the browser on the TV (TV Bro or Fully Kiosk) and go to this address.</li>
       <li>Choose the hub and enter its PIN once. The TV stays signed in.</li>
@@ -539,7 +546,7 @@ const castUi = (msg) => {
   const on = !!CAST, can = !!window.PresentationRequest, framed = window.top !== window.self;
   $('castHead').textContent = on ? 'Connected to the TV' : 'Available TVs';
   $('castGo').classList.toggle('hidden', on); $('castStop').classList.toggle('hidden', !on);
-  $('castGo').disabled = !can; if (!can) $('tvManual').open = true;
+  $('castGo').disabled = !can;
   $('castMsg').textContent = msg || (on ? 'Keep this page open. You can use other tabs and apps.' : !can ? 'This browser cannot list TVs. Open this page in Chrome or Edge on a computer.'
     : framed ? 'Opens in its own tab, then shows the TVs on this Wi-Fi.' : castTv ? 'A TV was found on this Wi-Fi. Click to choose it.' : 'Click to see the TVs on this Wi-Fi. The TV must be on and support Google Cast.');
 };
@@ -592,6 +599,17 @@ async function castReceive(rx) {
   const list = await rx.connectionList; list.connections.forEach(take); list.onconnectionavailable = (e) => take(e.connection);
   setInterval(() => { if (D) render(); }, 60000);
 }
+/* ---- Windows wireless display: open the TV page on the second screen (the TV) ---- */
+$('winGo').onclick = async () => {
+  const say = (t) => { $('winMsg').textContent = t; };
+  const u = new URL('hub-tv.html', location.href); u.search = ''; u.hash = ''; u.searchParams.set('hub', HUB); u.searchParams.set('win', '1');
+  if (window.screen.isExtended === false) return say('No second screen yet. Do steps 1 to 3 first, and choose Extend, not Duplicate.');
+  let s = null;
+  if (window.getScreenDetails) { try { const d = await window.getScreenDetails(); s = d.screens.find((x) => x !== d.currentScreen) || null; } catch (e) {} }
+  const w = window.open(u.href, 'hubtv', s ? `popup,left=${s.availLeft},top=${s.availTop},width=${s.availWidth},height=${s.availHeight}` : 'popup,width=1280,height=720');
+  if (!w) return say('The browser blocked the window. Click the button once more, or allow pop-ups for this site.');
+  say(s ? 'Opened on the TV. Click once inside that window to make it full screen.' : 'Opened in a new window. Drag it to the TV screen, then click once inside it to make it full screen.');
+};
 $('tvClose').onclick = () => $('tvModal').classList.remove('on');
 $('tvModal').addEventListener('click', (e) => { if (e.target.id === 'tvModal') $('tvModal').classList.remove('on'); });
 $('tvCopy').onclick = async () => { const i = $('tvUrl'); i.select(); try { await navigator.clipboard.writeText(i.value); } catch (e) { document.execCommand('copy'); } $('tvCopy').textContent = 'Copied'; setTimeout(() => { $('tvCopy').textContent = 'Copy'; }, 1500); };
@@ -794,6 +812,7 @@ async function start() {
   setInterval(() => { if (!$('board').classList.contains('hidden')) load(); }, 5 * 60 * 1000);
   try { await navigator.wakeLock?.request('screen'); } catch (e) {}
 }
+if (TV && /[?&]win=1/.test(location.search)) document.addEventListener('click', (e) => { if (!e.target.closest('#login') && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {}); });
 setInterval(tick, 30000);
 start();
 </script>
