@@ -313,6 +313,7 @@ function render() {
   const typeToday = (t) => sum((r) => r.metric === 'oos_type' && r.detail === t && r.day === today);
   const fleet = sum((r) => r.metric === 'status'), pdi = stat('pdi').tot, recOpen = sum((r) => r.metric === 'rec_no_tripend');
   const partsTot = sum((r) => r.metric === 'parts_total'), partsIn = sum((r) => r.metric === 'parts_in_stock');
+  const techList = rows.filter((r) => r.metric === 'tech_bikes' && r.day === today).map((r) => ({ name: r.detail, bikes: r.n, done: (rows.find((x) => x.metric === 'tech_done' && x.day === today && x.detail === r.detail) || {}).n || 0 })).sort((x, y) => y.bikes - x.bikes || y.done - x.done);
   const noDep = DEMO && HUB !== 'RR Nagar';
   const dep = sum((r) => r.metric === 'deployed' && r.day === today), sub = sum((r) => r.metric === 'submission' && r.day === today), exch = sum((r) => r.metric === 'exchange' && r.day === today), recIn = sum((r) => r.metric === 'recovery_in' && r.day === today), net = dep - sub - exch - recIn;
   const hasSvc = rows.some((r) => r.metric === 'service_7d'), svc = sum((r) => r.metric === 'service_7d' && r.day === today);
@@ -377,8 +378,8 @@ function render() {
     <div class="card c3" style="--k:var(--slate)"><div class="label">EOD fleet audit</div>
       <div class="pair"><div><span>System</span><div class="value">${sys}</div></div><div><span>Physical</span><div class="value">${phys === null ? '<span class="na">—</span>' : phys}</div></div></div>
       <div class="sub">${phys === null ? 'System = RFD + OOS · physical is entered at day end' : (phys === sys ? 'Matches the system' : `${phys - sys > 0 ? '+' : ''}${phys - sys} vs system`)}</div></div>
-    <div class="card c4" style="--k:var(--indigo)"><div class="label">Technician productivity · job cards today</div>
-      ${D.jc && D.jc.length ? `<div class="tblwrap"><table><thead><tr><th>Technician</th><th>Cards</th></tr></thead><tbody>${D.jc.slice(0, 6).map((j) => `<tr><td>${esc(j.technician)}</td><td><b>${j.cards}</b></td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">No job cards yet for this hub today.</div>'}</div>
+    <div class="card c4" style="--k:var(--indigo)"><div class="label">Technician productivity · bikes today</div>
+      ${techList.length ? `<div class="tblwrap"><table><thead><tr><th>Technician</th><th>Bikes worked on</th><th>Done</th></tr></thead><tbody>${techList.map((t) => `<tr><td>${esc(t.name)}</td><td><b>${t.bikes}</b></td><td>${t.done}</td></tr>`).join('')}</tbody></table></div><div class="sub">Done = repair finished or job card closed since 7 am</div>` : (D.jc && D.jc.length ? `<div class="tblwrap"><table><thead><tr><th>Technician</th><th>Cards</th></tr></thead><tbody>${D.jc.slice(0, 6).map((j) => `<tr><td>${esc(j.technician)}</td><td><b>${j.cards}</b></td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">No job cards yet for this hub today.</div>')}</div>
   </div>${TV ? '' : fullData(today, tomorrow)}`;
   tick();
   const cb = $('csvBtn'); if (cb) cb.onclick = csvDownload;
