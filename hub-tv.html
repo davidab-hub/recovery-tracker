@@ -360,7 +360,7 @@ function render() {
       ${kpi('Deployment', noDep ? '<span class="na">—</span>' : dep, 'var(--sky)', 'handed to riders today')}
       ${kpi('Submission', sub, 'var(--slate)', 'bikes returned by riders today')}
       ${noDep ? kpi('Net Deployment', '<span class="na">—</span>', 'var(--blue)', 'deployment − submission − exchange − recovery') : kpi('Net Deployment', (net > 0 ? '+' : '') + net, net >= 0 ? 'var(--blue)' : 'var(--pink)', 'deployment − submission − exchange − recovery', net >= 0 ? 'good' : 'bad')}
-      ${kpi('Prebooking Today', preTot, 'var(--violet)', `${preTotP} paid · ${preTot - preTotP} unpaid`)}
+      ${kpi('Prebooking Today', preTot, 'var(--violet)', 'paid, waiting for the rider at the hub')}
       ${kpi('Service Quality', hasSvc ? svc : '<span class="na">—</span>', 'var(--amber)', 'back within 7 days')}
       ${kpi('Running Repair', typeToday('Running Repair'), 'var(--slate)', 'in-trip issues today')}
       ${kpi('Exchange', exch, 'var(--violet)', 'bikes exchanged at the hub today')}
