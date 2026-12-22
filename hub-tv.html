@@ -10,15 +10,15 @@
     var tv = /[?&]tv=1/.test(q) || (/hub-tv/.test(location.pathname) && !/[?&]tv=0/.test(q));
     if (tv) h.classList.add('tv');
     if (/[?&]embed=1/.test(q)) h.classList.add('embed');
-    var dark = tv; try { if (!tv) dark = localStorage.getItem('rt-theme') === 'dark'; } catch (e) {}
+    var dark = false; try { if (!tv) dark = localStorage.getItem('rt-theme') === 'dark'; } catch (e) {}   // the TV is always light
     h.setAttribute('data-theme', dark ? 'dark' : 'light');
   })();
 </script>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root {
   --navy:#0b1b33; --page:#f3f6fb; --card:#ffffff; --text:#0f172a; --text-2:#475569; --muted:#64748b; --border:#e3e9f2; --soft:#f1f5fb; --input:#fff; --ring:#93c5fd;
-  --blue:#2563eb; --sky:#38bdf8; --violet:#7c3aed; --amber:#eda100; --pink:#e87ba4; --indigo:#6250d6; --slate:#475569;
+  --blue:#2563eb; --sky:#38bdf8; --violet:#7c3aed; --amber:#eda100; --pink:#e0457b; --indigo:#6250d6; --slate:#475569;
   --radius:16px; --shadow:0 1px 2px rgba(15,23,42,.04), 0 8px 24px -12px rgba(15,23,42,.12);
 }
 html[data-theme="dark"] { --page:#0a1222; --card:#111c31; --text:#e8eef8; --text-2:#b3c0d6; --muted:#8495b3; --border:#1f2d47; --soft:#16233b; --input:#0d172b; --ring:#3b6fd1; --shadow:0 10px 30px -14px rgba(0,0,0,.6); }
@@ -84,6 +84,11 @@ html.tv .fulldata, html.tv #tvBtn { display:none !important; }
 #tvModal h3 { margin:0 0 4px; font-size:1.15rem; font-weight:800; } #tvModal p { margin:0 0 12px; color:var(--muted); font-size:.85rem; }
 #tvModal .urlrow { display:flex; gap:8px; } #tvModal input { flex:1; min-width:0; font:inherit; font-size:.82rem; padding:10px 12px; border-radius:10px; border:1px solid var(--border); background:var(--input); color:var(--text); }
 #tvModal ol { margin:14px 0 0; padding-left:1.2rem; font-size:.84rem; color:var(--text-2); line-height:1.6; }
+#tvModal .avail { display:flex; align-items:center; gap:12px; padding:14px; border:1px solid var(--border); border-radius:14px; background:var(--soft); margin-bottom:12px; }
+#tvModal .avail div { flex:1; min-width:0; } #tvModal .avail b { display:block; font-size:.95rem; } #tvModal .avail span { color:var(--muted); font-size:.82rem; line-height:1.45; }
+#tvModal .btn.go { background:var(--blue); border-color:var(--blue); color:#fff; font-weight:700; white-space:nowrap; } #tvModal .btn.go:disabled { opacity:.5; }
+#tvModal summary { cursor:pointer; font-size:.84rem; font-weight:600; color:var(--text-2); margin-bottom:8px; }
+@media (max-width:520px) { #tvModal .avail { flex-direction:column; align-items:stretch; } }
 #tvModal .row { display:flex; gap:8px; margin-top:14px; justify-content:flex-end; }
 
 /* ---- hero (same look as the Recovery Dashboard) ---- */
@@ -172,7 +177,7 @@ html.embed .page { padding-top:2px; }
   .pair .value { font-size:1.6rem; }
 }
 
-/* ---- TV: one screen, no scrolling, dark ---- */
+/* ---- TV: one screen, no scrolling ---- */
 html.tv, html.tv body { height:100%; overflow:hidden; }
 html.tv { font-size:min(.95vw, 1.7vh); }
 html.tv .page { height:100vh; max-width:none; padding:.9rem 1.1rem .9rem; display:flex; flex-direction:column; }
@@ -190,7 +195,75 @@ html.tv .value { font-size:3.1rem; } html.tv .value.xl { font-size:6rem; }
 html.tv .chip b { font-size:1.9rem; } html.tv .chip span { font-size:.8rem; }
 html.tv .bar { font-size:.95rem; grid-template-columns:6.4rem 1fr 2.6rem; } html.tv .bar b { font-size:1.1rem; } html.tv .bar div { height:.9rem; }
 html.tv .pair .value { font-size:2.8rem; } html.tv .pair span { font-size:.9rem; }
-html.tv table { font-size:1.2rem; } html.tv th { font-size:.8rem; } html.tv td, html.tv th { padding:.3rem .5rem; }
+html.tv table { font-size:1.2rem; } html.tv .techcols.many + .sub { display:none; } html.tv .techcols.many { display:grid; grid-template-columns:1fr 1fr; gap:0 1rem; } html.tv .techcols.many table { font-size:.88rem; } html.tv .techcols.many td, html.tv .techcols.many th { padding:.14rem .3rem; } html.tv .techcols.many td:first-child { max-width:8.5rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } html.tv th { font-size:.8rem; } html.tv td, html.tv th { padding:.3rem .5rem; }
+/* ---- clean look: white cards, dark numbers, colour only where it carries meaning ---- */
+:root { --good:#1d4ed8; --bad:#c81e3a; --line:#dfe5ee; } html[data-theme="dark"] { --good:#7fb0ff; --bad:#ff8097; --line:#243352; }
+.hero { background:#0b1b33; box-shadow:none; } .hero h1 { font-weight:700; } .eyebrow { font-weight:600; letter-spacing:.02em; text-transform:none; color:#a9bddb; } .clk { font-weight:600; }
+.glance div b { font-weight:700; } .glance div span { font-weight:500; color:#b9c9e4; }
+.card { border:1px solid var(--line); border-radius:12px; box-shadow:none; } .card::before { display:none; }
+.label { font-size:.86rem; font-weight:600; letter-spacing:0; text-transform:none; color:var(--text-2); }
+.value { font-weight:700; font-size:2.3rem; letter-spacing:-.025em; } .value.xl { font-size:4rem; } .value.good { color:var(--good); } .value.bad { color:var(--bad); }
+.sub { font-weight:500; color:var(--muted); }
+.pair span { font-weight:500; font-size:.8rem; color:var(--muted); } .pair .value { font-size:2rem; }
+.chips { gap:0; border-top:1px solid var(--line); padding-top:10px; } .chip { background:none; border:0; border-radius:0; text-align:left; padding:0 0 0 10px; border-left:1px solid var(--line); } .chip:first-child { padding-left:0; border-left:0; }
+.chip b { font-weight:700; font-size:1.35rem; } .chip span { font-weight:500; font-size:.7rem; } .split { align-items:center; margin:8px 0 10px; } html.tv .split { margin:.2rem 0 0; }
+.bar { font-weight:500; color:var(--text-2); } .bar b { font-weight:600; font-size:.92rem; } .bar div { height:.55rem; background:var(--soft); }
+.cards .bar i { background:#8fa3c0 !important; } .cards .bar:last-child i { background:var(--bad) !important; }
+.cards th { font-weight:500; font-size:.76rem; letter-spacing:0; text-transform:none; color:var(--muted); } .cards td, .cards td:first-child { font-weight:500; } .cards td b { font-weight:700; }
+td.sp b.good { color:var(--text); } td.sp b.bad { color:var(--bad); }
+html.tv .hero { padding:.8rem 1.5rem; margin-bottom:.8rem; border-radius:.8rem; } html.tv .hero h1 { font-size:2.6rem; } html.tv .eyebrow { font-size:1.15rem; margin-bottom:0; } html.tv .clk { font-size:2.2rem; margin-left:1.4rem; } html.tv #fleetTv { font-size:1.5rem !important; font-weight:500; color:#cfdcf0; } html.tv .synced { margin-left:.8rem; }
+html.tv .cards { gap:.75rem; grid-template-rows:minmax(0,1.2fr) auto minmax(0,1fr); } html.tv .kpis { gap:.75rem; }
+html.tv .card { padding:.85rem 1.25rem .8rem; border-radius:.8rem; } html.tv .kpis .card { padding:.75rem 1.25rem .75rem; }
+html.tv .label { font-size:1.2rem; white-space:nowrap; } html.tv .sub { font-size:.95rem; line-height:1.2; margin-top:.3rem; } html.tv .kpis .sub { white-space:nowrap; }
+html.tv .value { font-size:3.6rem; margin-top:.25rem; line-height:1; } html.tv .value.xl { font-size:6.6rem; line-height:1; }
+html.tv .chips { padding-top:.6rem; } html.tv .chip { padding:0 0 0 1.2rem; } html.tv .chip:first-child { padding-left:0; } html.tv .chip b { font-size:2.1rem; line-height:1.1; } html.tv .chip span { font-size:1rem; }
+html.tv .split { gap:2.2rem; align-items:center; } html.tv .bars { gap:.3rem; } html.tv .bar { font-size:1.08rem; } html.tv .bar b { font-size:1.25rem; line-height:1.15; } html.tv .bar div { height:.7rem; }
+html.tv .pair { margin-top:.5rem; gap:.7rem; } html.tv .pair .value { font-size:2.9rem; margin-top:.1rem; } html.tv .pair span { font-size:1.05rem; } html.tv .pair .sub { margin-top:.15rem; }
+html.tv .tblwrap { margin-top:.2rem; overflow:hidden; } html.tv table { font-size:1.3rem; } html.tv .cards th { font-size:1rem; padding:.1rem .5rem; } html.tv .cards td { padding:.24rem .5rem; line-height:1.15; } html.tv .cards th:first-child, html.tv .cards td:first-child { padding-left:0; }
+html.tv .techcols.many { gap:0 1.6rem; } html.tv .techcols.many table { font-size:1rem; } html.tv .techcols.many th { font-size:.86rem; padding:.03rem .25rem; } html.tv .techcols.many td { padding:.06rem .25rem; } html.tv .techcols.many th:first-child, html.tv .techcols.many td:first-child { padding-left:0; }
+/* ---- Bounce palette: black, grey and a little Bounce red ---- */
+:root { --red:#e3262b; --good:#16181d; --bad:#d91f26; --line:#e4e5e9; --page:#f6f6f7; --text:#16181d; --text-2:#4b4f58; --muted:#6b707b; --soft:#eeeff2; }
+html[data-theme="dark"] { --good:#f3f4f6; --bad:#ff6a6e; --line:#30333b; --page:#121317; --card:#1b1d22; --text:#f3f4f6; --text-2:#c3c6ce; --muted:#979ca8; --soft:#2a2d34; }
+.label { font-weight:700; color:var(--text); } .value, .chip b { font-weight:800; } .cards .bar i { background:#a3a8b3 !important; } .cards .bar:last-child i { background:var(--red) !important; }
+html.tv .split { margin-top:.35rem; } html.tv .bars { gap:.2rem; } html.tv .cards { grid-template-rows:minmax(0,1.16fr) auto auto minmax(0,1fr); } html.tv .card { padding-bottom:.7rem; } html.tv .kpis .card { padding-bottom:.7rem; }
+@media (max-width:760px) { html:not(.tv) .split { align-items:stretch; } }
+.hero { border-radius:12px; }
+html.tv .value { font-size:3.8rem; } html.tv .techcols + .sub { margin-top:.1rem; font-size:.86rem; } html.tv .techcols:not(.many) td { padding:.19rem .5rem; } html.tv .techcols:not(.many) td:first-child { padding-left:0; }
+.hero { background:#d3222a; } .eyebrow, .hero .sub, .glance div span, html.tv #fleetTv { color:#ffe3e3; } .hero h1, .glance div b, .clk { font-weight:800; } .synced { color:#fff; background:rgba(0,0,0,.18); border-color:rgba(255,255,255,.3); } .synced i { background:#fff; box-shadow:none; }
+.card { border-top:.28rem solid var(--red); }
+.cards > .c5:nth-child(2) { background:#d3222a; border-color:#d3222a; } .cards > .c5:nth-child(2) :is(.label, .value, .chip b, .chip span, .bar, .bar b) { color:#fff; } .cards > .c5:nth-child(2) :is(.chips, .chip) { border-color:rgba(255,255,255,.35); }
+.cards > .c5:nth-child(2) .bar div { background:rgba(0,0,0,.2); } .cards > .c5:nth-child(2) .bar i { background:#ffc9cb !important; } .cards > .c5:nth-child(2) .bar:last-child i { background:#fff !important; }
+.cards thead th { color:var(--bad); font-weight:700; border-bottom:2px solid var(--red); }
+.side .nav a.active { background:#d3222a; border-color:transparent; box-shadow:none; }
+/* ---- layout: movement sum, share bars, technician progress ---- */
+.flow .card { overflow:visible; } .flow .card[data-op]::after { content:attr(data-op); position:absolute; left:-6px; top:50%; transform:translate(-50%,-50%); width:1.7rem; height:1.7rem; border-radius:50%; background:#16181d; color:#fff; display:grid; place-items:center; font-weight:800; font-size:1.05rem; line-height:1; z-index:2; box-shadow:0 0 0 3px var(--page); }
+.net { background:#16181d; border-color:#16181d; } .net.neg { background:#d3222a; border-color:#d3222a; } .net :is(.label, .value, .value.bad) { color:#fff; } .net .sub { color:rgba(255,255,255,.88); }
+.meter { height:.6rem; border-radius:99px; background:var(--soft); overflow:hidden; margin-top:.55rem; } .meter i { display:block; height:100%; border-radius:99px; background:var(--red); }
+.prog { width:42%; } .prog .meter { margin:0; height:.6rem; } .note { color:var(--muted); font-weight:600; font-size:.9rem; margin-top:.5rem; }
+.tvlogo { display:none; }
+html.tv .hrow { flex-wrap:nowrap; } html.tv .hero { padding:.7rem 1.4rem; } html.tv .hero .eyebrow { font-size:1.05rem; } html.tv .hero h1 { font-size:2.7rem; line-height:1.05; } html.tv .hero > .hrow > div:first-child { display:grid; grid-template-columns:auto 1fr; column-gap:1.1rem; align-items:center; }
+html.tv .tvlogo { display:block; grid-row:1 / span 3; height:4.6rem; width:4.6rem; object-fit:contain; background:#fff; border-radius:.8rem; padding:.35rem; }
+.flow .card[data-op] { padding-left:22px; } html.tv .flow .card[data-op] { padding-left:1.9rem; } html.tv .flow { gap:1.5rem; } html.tv .flow .card[data-op]::after { left:-.86rem; width:2.3rem; height:2.3rem; font-size:1.6rem; box-shadow:0 0 0 .25rem var(--page); }
+html.tv .meter { height:.8rem; } html.tv .note { font-size:1.15rem; } html.tv .value.big { font-size:5.4rem; margin-top:.5rem; } html.tv .prog .meter { height:.85rem; }
+@media (max-width:760px) { .flow .card[data-op]::after { display:none; } }
+html:not(.tv) .kpis ~ .card { align-self:start; }
+@media (max-width:760px) { html:not(.tv) .kpis { grid-template-columns:1fr 1fr; } html:not(.tv) .kpis .card:last-child { grid-column:1 / -1; } }
+@media (max-width:1100px) { html:not(.tv) .flow .card[data-op] { padding-left:16px; } .flow .card[data-op]::after { display:none; } html.tv .flow .card[data-op]::after { display:grid; } }
+/* ---- bold: heavier and larger text, same layout ---- */
+.value, .chip b, .hero h1, .clk, .glance div b, .bar b, .cards td b { font-weight:900; } .label { font-weight:900; font-size:.92rem; }
+.sub, .chip span, .pair span, .glance div span, .hero .sub, .eyebrow, .synced, .note { font-weight:700; } .sub, .chip span, .pair span, .note { color:var(--text-2); }
+.bar { font-weight:800; } .cards thead th { font-weight:900; } .cards td, .cards td:first-child { font-weight:800; }
+.value { font-size:2.5rem; } .value.xl { font-size:4.4rem; } .card { border-top-width:.36rem; } .bar div { height:.7rem; }
+html.tv #fleetTv { font-weight:800; font-size:1.75rem !important; color:#fff; } html.tv .hero h1 { font-size:3rem; } html.tv .clk { font-size:2.5rem; }
+html.tv .label { font-size:1.3rem; letter-spacing:-.01em; } html.tv .sub { font-size:1rem; margin-top:.2rem; } html.tv .kpis .card { padding-top:.6rem; padding-bottom:.6rem; }
+html.tv .value { font-size:4.2rem; margin-top:.15rem; } html.tv .value.xl { font-size:7.2rem; line-height:.95; } html.tv .value.big { font-size:6.2rem; margin-top:.4rem; } html.tv .pair .value { font-size:3.4rem; }
+html.tv .chip b { font-size:2.35rem; line-height:1.05; } html.tv .chip span { font-size:1.02rem; } html.tv .bar { font-size:1.15rem; } html.tv .bar b { font-size:1.45rem; line-height:1.05; } html.tv .bar div { height:.9rem; }
+html.tv .meter, html.tv .prog .meter { height:1rem; } html.tv table { font-size:1.4rem; } html.tv .cards th { font-size:1.05rem; } html.tv .techcols.many table { font-size:1.02rem; } html.tv .techcols.many th { font-size:.88rem; }
+html.tv .flow .card[data-op]::after { width:2.5rem; height:2.5rem; font-size:1.9rem; font-weight:900; left:-.8rem; }
+html.tv .hero { padding:.45rem 1.4rem; margin-bottom:.7rem; } html.tv .cards { grid-template-rows:minmax(0,1.3fr) auto auto minmax(0,1.04fr); gap:.65rem; } html.tv .kpis { gap:.65rem; } html.tv .flow { gap:1.5rem; }
+html.tv .card { padding:.6rem 1.2rem .55rem; } html.tv .kpis .card { padding-top:.45rem; padding-bottom:.5rem; } html.tv .label { font-size:1.22rem; line-height:1.2; } html.tv .value { font-size:4rem; margin-top:.05rem; } html.tv .value.xl { font-size:7.7rem; line-height:.92; }
+html.tv .split { margin-top:.1rem; } html.tv .bars { gap:.3rem; } html.tv .bar { font-size:1.1rem; } html.tv .bar b { font-size:1.35rem; } html.tv .bar div { height:.85rem; } html.tv .chips { padding-top:.35rem; } html.tv .chip b { font-size:2.35rem; line-height:1; } html.tv .chip span { font-size:.98rem; line-height:1.15; display:block; }
+html.tv table { font-size:1.4rem; } html.tv .cards td { padding:.24rem .5rem; line-height:1.12; } html.tv .cards th { padding:.05rem .5rem .1rem; } html.tv .cards th:first-child, html.tv .cards td:first-child { padding-left:0; } html.tv .techcols:not(.many) td { padding-top:.13rem; padding-bottom:.13rem; } html.tv .techcols.many td { padding:.1rem .25rem; }
 @media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
 </style>
 </head>
@@ -224,11 +297,13 @@ html.tv table { font-size:1.2rem; } html.tv th { font-size:.8rem; } html.tv td, 
 <div id="tvModal"><div class="box" role="dialog" aria-label="Connect to TV">
   <h3>Connect <span id="tvHubName"></span> to a TV</h3>
   <p>The TV shows only the dashboard: no tables, no charts, no menu.</p>
+  <div class="avail"><div><b id="castHead">Available TVs</b><span id="castMsg"></span></div><button class="btn go" id="castGo" type="button">Show TVs</button><button class="btn hidden" id="castStop" type="button">Disconnect</button></div>
+  <details id="tvManual"><summary>TV not in the list? Open the dashboard on the TV itself</summary>
   <div class="urlrow"><input id="tvUrl" readonly><button class="btn" id="tvCopy" type="button">Copy</button></div>
   <ol><li>Open the browser on the TV (TV Bro or Fully Kiosk) and go to this address.</li>
       <li>Sign in once with this hub's TV login. The TV stays signed in.</li>
-      <li>Turn off the TV's screensaver and sleep. The numbers refresh every 5 minutes.</li></ol>
-  <div class="row"><a class="btn" id="tvOpen" target="_blank" rel="noopener" style="text-decoration:none">Preview as TV</a><button class="btn" id="tvClose" type="button">Close</button></div>
+      <li>Turn off the TV's screensaver and sleep. The numbers refresh every 5 minutes.</li></ol></details>
+  <div class="row"><button class="btn" id="tvClose" type="button">Close</button></div>
 </div></div>
 <div id="demoTag" class="demo hidden">PREVIEW with real numbers from 21 Dec, 1:20 pm</div>
 
@@ -327,7 +402,10 @@ function render() {
   const techShown = (m.technicians !== undefined && m.technicians !== null && m.technicians !== '') ? m.technicians : (techAuto.length ? techN : '');
   const sys = rfd.tot + oos.tot, phys = (m.physical === '' || m.physical == null) ? null : Number(m.physical);
   const chips = (o) => `<div class="chips">${SEG.map(([k, l]) => `<div class="chip"><b>${o.s[k]}</b><span>${l}</span></div>`).join('')}</div>`;
-  const kpi = (label, v, k, sub, cls) => `<div class="card" style="--k:${k}"><div class="label">${label}</div><div class="value ${cls || ''}">${v}</div><div class="sub">${sub}</div></div>`;
+  const kpi = (label, v, sub, cls, op, box) => `<div class="card ${box || ''}"${op ? ` data-op="${op}"` : ''}><div class="label">${label}</div><div class="value ${cls || ''}">${v}</div><div class="sub">${sub}</div></div>`;
+  const has = (v) => v !== undefined && v !== null && v !== '';
+  const partsTxt = partsTot ? Math.round(100 * partsIn / partsTot) + '%' : val(m.parts_vis);
+  const partsBar = partsTot ? `<div class="meter"><i style="width:${Math.round(100 * partsIn / partsTot)}%"></i></div><div class="sub">${partsIn} of ${partsTot} parts at MSL</div>` : '';
   const hubs = (D.hubs || []).slice().sort();
   const hubPick = hubs.length > 1 ? `<select id="hubSel" aria-label="Hub">${hubs.map((h) => `<option ${h === HUB ? 'selected' : ''}>${esc(h)}</option>`).join('')}</select>` : '';
   const stale = !!D.synced_at && !DEMO && (Date.now() - new Date(D.synced_at).getTime() > 45 * 60000);
@@ -337,7 +415,7 @@ function render() {
   $('board').innerHTML = `
   <header class="hero">
     <div class="hrow">
-      <div><div class="eyebrow">Bounce Hub Productivity</div><div class="hubline"><h1>${esc(HUB)}</h1>${hubPick}</div><span class="sub">${dateTxt}</span></div>
+      <div>${TV ? '<img class="tvlogo" src="logo.png" alt="" onerror="this.remove()">' : ''}<div class="eyebrow">Bounce Hub Productivity</div><div class="hubline"><h1>${esc(HUB)}</h1>${hubPick}</div><span class="sub">${dateTxt}</span></div>
       <div class="hact">${TV ? `<span class="clk" id="fleetTv" style="font-size:1.5rem">Total fleet ${fleet}</span><span class="clk" id="clk"></span>` : ''}${TV ? '' : '<button class="tbtn" id="tvBtn" type="button" style="font-size:.8rem;font-weight:600">📺 Connect to TV</button>'}<span class="synced ${stale ? 'old' : ''}"><i></i>${REFRESHING ? 'Refreshing from Metabase… · ' : (stale ? 'Data is old · ' : '')}Updated ${upd}</span>${TV ? '' : '<button class="tbtn" id="rfBtn" type="button" title="Get fresh data from Metabase now" aria-label="Refresh now">↻</button>'}${TV ? '' : `<button class="tbtn" id="thm" aria-label="Light or dark">${dark ? '☀' : '☾'}</button>`}</div>
     </div>
     <div class="glance">
@@ -350,25 +428,29 @@ function render() {
   </header>
 
   <div class="cards">
-    <div class="card c3" style="--k:var(--blue)"><div class="label">RFD · ready to deploy</div><div class="value xl good">${rfd.tot}</div>${chips(rfd)}</div>
-    <div class="card c5" style="--k:var(--pink)"><div class="label">OOS · out of service</div>
+    <div class="card c3"><div class="label">Ready to deploy (RFD)</div><div class="value xl good">${rfd.tot}</div>${fleet ? `<div class="sub">${Math.round(100 * rfd.tot / fleet)}% of ${fleet} bikes</div>` : ''}${chips(rfd)}</div>
+    <div class="card c5"><div class="label">Out of service (OOS)</div>
       <div class="split"><div class="value xl bad">${oos.tot}</div>
         <div class="bars">${age.map(([a, n], i) => `<div class="bar"><span>${a.replace('above', '>')}</span><div><i style="width:${Math.round(100 * n / maxAge)}%;background:${i === 4 ? 'var(--pink)' : i === 3 ? 'var(--amber)' : 'var(--sky)'}"></i></div><b>${n}</b></div>`).join('')}</div></div>
       ${chips(oos)}</div>
-    <div class="card c2" style="--k:var(--indigo)"><div class="label">Available today</div><div class="pair" style="grid-template-columns:1fr"><div><span>Ops exec</span><div class="value">${val(m.ops_exec)}</div></div><div><span>Technicians servicing today</span><div class="value">${val(techShown)}</div></div></div></div>
-    <div class="card c2" style="--k:var(--sky)"><div class="label">Parts &amp; offers</div><div class="pair" style="grid-template-columns:1fr"><div><span>Parts (MSL)</span><div class="value">${partsTot ? Math.round(100 * partsIn / partsTot) + '%' : val(m.parts_vis)}</div>${partsTot ? `<div class="sub">${partsIn} of ${partsTot} hub-parts at MSL</div>` : ''}</div><div><span>Offers</span><div class="value">${val(m.offers_vis)}</div></div></div></div>
+    ${TV && has(techShown) && !has(m.ops_exec) ? `<div class="card c2"><div class="label">Technicians today</div><div class="value big">${esc(techShown)}</div><div class="sub">working on job cards</div></div>`
+      : `<div class="card c2"><div class="label">Available today</div><div class="pair" style="grid-template-columns:1fr"><div><span>Ops exec</span><div class="value">${val(m.ops_exec)}</div></div><div><span>Technicians servicing</span><div class="value">${val(techShown)}</div></div></div></div>`}
+    <div class="card c2"><div class="label">${TV && !has(m.offers_vis) ? 'Parts (MSL)' : 'Parts &amp; offers'}</div>${TV && !has(m.offers_vis) ? `<div class="value big">${partsTxt}</div>${partsBar}`
+      : `<div class="pair" style="grid-template-columns:1fr"><div><span>Parts (MSL)</span><div class="value">${partsTxt}</div>${partsBar}</div><div><span>Offers</span><div class="value">${val(m.offers_vis)}</div></div></div>`}</div>
 
+    <div class="kpis flow">
+      ${kpi('Deployment', noDep ? '<span class="na">—</span>' : dep, 'handed to riders today')}
+      ${kpi('Submission', sub, 'returned by riders today', '', '−')}
+      ${kpi('Exchange', exch, 'exchanged at the hub today', '', '−')}
+      ${kpi('Recovery', recIn, 'recovered, moved to hub today', '', '−')}
+      ${kpi('Net Deployment', noDep ? '<span class="na">—</span>' : (net > 0 ? '+' : net < 0 ? '−' : '') + Math.abs(net), net < 0 ? 'more bikes came in than went out' : net > 0 ? 'more bikes went out than came in' : 'bikes out equals bikes in', '', '=', 'net' + (!noDep && net < 0 ? ' neg' : ''))}
+    </div>
     <div class="kpis">
-      ${kpi('Deployment', noDep ? '<span class="na">—</span>' : dep, 'var(--sky)', 'handed to riders today')}
-      ${kpi('Submission', sub, 'var(--slate)', 'bikes returned by riders today')}
-      ${noDep ? kpi('Net Deployment', '<span class="na">—</span>', 'var(--blue)', 'deployment − submission − exchange − recovery') : kpi('Net Deployment', (net > 0 ? '+' : '') + net, net >= 0 ? 'var(--blue)' : 'var(--pink)', 'deployment − submission − exchange − recovery', net >= 0 ? 'good' : 'bad')}
-      ${kpi('Prebooking Today', preTot, 'var(--violet)', 'paid, waiting for the rider at the hub')}
-      ${kpi('Service Quality', hasSvc ? svc : '<span class="na">—</span>', 'var(--amber)', 'back within 7 days')}
-      ${kpi('Running Repair', typeToday('Running Repair'), 'var(--slate)', 'in-trip issues today')}
-      ${kpi('Exchange', exch, 'var(--violet)', 'bikes exchanged at the hub today')}
-      ${kpi('Recovery', recIn, 'var(--indigo)', 'recovered and moved to hub today')}
-      ${kpi('Recovered · trip end not done', recOpen, 'var(--pink)', 'recovered bikes whose booking is still open', recOpen > 0 ? 'bad' : '')}
-      ${kpi('PDI', pdi, 'var(--sky)', 'pre-delivery inspection')}
+      ${kpi('Prebooking Today', preTot, 'paid, waiting for the rider')}
+      ${kpi('Running Repair', typeToday('Running Repair'), 'in-trip issues today')}
+      ${kpi('Service Quality', hasSvc ? svc : '<span class="na">—</span>', 'back within 7 days')}
+      ${kpi('Recovered, trip end not done', recOpen, 'booking still open', recOpen > 0 ? 'bad' : '')}
+      ${kpi('PDI', pdi, 'pre-delivery inspection')}
     </div>
 
     <div class="card c5" style="--k:var(--violet)"><div class="label">Runway · ${tmrTxt}</div>
@@ -376,12 +458,12 @@ function render() {
       ${SEG.map(([k, l]) => `<tr><td>${l}</td><td>${rfd.s[k]}</td><td>${pre[k]}</td><td>${preP[k]}</td><td class="sp"><b class="${rfd.s[k] - pre[k] < 0 ? 'bad' : 'good'}">${rfd.s[k] - pre[k]}</b></td></tr>`).join('')}</tbody></table></div>
       <div class="sub">Spare = ready minus prebooked</div></div>
     <div class="card c3" style="--k:var(--slate)"><div class="label">EOD fleet audit</div>
-      <div class="pair"><div><span>System</span><div class="value">${sys}</div></div><div><span>Physical</span><div class="value">${phys === null ? '<span class="na">—</span>' : phys}</div></div></div>
-      <div class="sub">${phys === null ? 'System = RFD + OOS · physical is entered at day end' : (phys === sys ? 'Matches the system' : `${phys - sys > 0 ? '+' : ''}${phys - sys} vs system`)}</div></div>
+      <div class="pair"><div><span>System</span><div class="value">${sys}</div></div><div><span>Physical</span>${phys === null ? '<div class="note">Not counted yet</div>' : `<div class="value">${phys}</div>`}</div></div>
+      <div class="sub">${phys === null ? 'System = RFD + OOS' : (phys === sys ? 'Matches the system' : `${phys - sys > 0 ? '+' : ''}${phys - sys} vs system`)}</div></div>
     <div class="card c4" style="--k:var(--indigo)"><div class="label">Technician productivity · bikes today</div>
-      ${techList.length ? `<div class="tblwrap"><table><thead><tr><th>Technician</th><th>Bikes worked on</th><th>Done</th></tr></thead><tbody>${techList.map((t) => `<tr><td>${esc(t.name)}</td><td><b>${t.bikes}</b></td><td>${t.done}</td></tr>`).join('')}</tbody></table></div><div class="sub">Done = repair finished or job card closed since 7 am</div>` : (D.jc && D.jc.length ? `<div class="tblwrap"><table><thead><tr><th>Technician</th><th>Cards</th></tr></thead><tbody>${D.jc.slice(0, 6).map((j) => `<tr><td>${esc(j.technician)}</td><td><b>${j.cards}</b></td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">No job cards yet for this hub today.</div>')}</div>
+      ${techList.length ? `<div class="techcols${techList.length > 4 ? ' many' : ''}">${(TV && techList.length > 4 ? [techList.slice(0, Math.ceil(techList.length / 2)), techList.slice(Math.ceil(techList.length / 2))] : [techList]).map((L) => `<div class="tblwrap"><table><thead><tr><th>Technician</th><th>Bikes</th><th>Done</th>${techList.length > 4 ? '' : '<th></th>'}</tr></thead><tbody>${L.map((t) => `<tr><td>${esc(t.name)}</td><td><b>${t.bikes}</b></td><td>${t.done}</td>${techList.length > 4 ? '' : `<td class="prog"><div class="meter"><i style="width:${t.bikes ? Math.min(100, Math.round(100 * t.done / t.bikes)) : 0}%"></i></div></td>`}</tr>`).join('')}</tbody></table></div>`).join('')}</div><div class="sub">Done = repair finished or job card closed since 7 am</div>` : (D.jc && D.jc.length ? `<div class="tblwrap"><table><thead><tr><th>Technician</th><th>Cards</th></tr></thead><tbody>${D.jc.slice(0, 6).map((j) => `<tr><td>${esc(j.technician)}</td><td><b>${j.cards}</b></td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">No job cards yet for this hub today.</div>')}</div>
   </div>${TV ? '' : fullData(today, tomorrow)}`;
-  tick();
+  tick(); if (!TV) castSend();
   const cb = $('csvBtn'); if (cb) cb.onclick = csvDownload;
   const tb = $('tvBtn'); if (tb) tb.onclick = openTv;
   const rb = $('rfBtn'); if (rb) rb.onclick = () => { if (window.__refresh && !REFRESHING) window.__refresh(); };
@@ -393,7 +475,73 @@ function render() {
 document.addEventListener('click', (e) => { if (e.target.id === 'menuBtn') document.getElementById('side').classList.toggle('open'); });
 function openTv() {
   const u = new URL('hub-tv.html', location.href); u.search = ''; u.hash = ''; u.searchParams.set('hub', HUB);
-  $('tvHubName').textContent = HUB; $('tvUrl').value = u.href; $('tvOpen').href = u.href; $('tvModal').classList.add('on');
+  $('tvHubName').textContent = HUB; $('tvUrl').value = u.href; $('tvModal').classList.add('on');
+  castSetup(u);
+}
+/* ---- Connect to TV over Wi-Fi: the browser shows its own list of TVs (Chrome or Edge on a computer) ----
+   The TV gets the board numbers from this page, never a login. This page must stay open while the TV is on. */
+let CAST = null, castReq = null, castTv = false;
+const castSend = () => {
+  if (!CAST || CAST.state !== 'connected' || !D) return;
+  const s = JSON.stringify({ hub: HUB, d: { ...D, hubs: [], rows: (D.rows || []).filter((r) => r.hub_name === HUB) } }), n = Math.ceil(s.length / 12000), id = Date.now();
+  try { for (let i = 0; i < n; i++) CAST.send(JSON.stringify({ id, i, n, s: s.slice(i * 12000, (i + 1) * 12000) })); } catch (e) {}
+};
+const castUi = (msg) => {
+  const on = !!CAST, can = !!window.PresentationRequest, framed = window.top !== window.self;
+  $('castHead').textContent = on ? 'Connected to the TV' : 'Available TVs';
+  $('castGo').classList.toggle('hidden', on); $('castStop').classList.toggle('hidden', !on);
+  $('castGo').disabled = !can; if (!can) $('tvManual').open = true;
+  $('castMsg').textContent = msg || (on ? 'Keep this page open. You can use other tabs and apps.' : !can ? 'This browser cannot list TVs. Open this page in Chrome or Edge on a computer.'
+    : framed ? 'Opens in its own tab, then shows the TVs on this Wi-Fi.' : castTv ? 'A TV was found on this Wi-Fi. Click to choose it.' : 'Click to see the TVs on this Wi-Fi. The TV must be on and support Google Cast.');
+};
+const castAttach = (c) => {
+  CAST = c; try { sessionStorage.setItem('hub-cast', JSON.stringify({ id: c.id, hub: HUB })); } catch (e) {}
+  const gone = () => { if (CAST === c) { CAST = null; castUi('The TV was disconnected.'); } };
+  c.onconnect = () => { castSend(); castUi(); }; c.onclose = gone; c.onterminate = gone; c.onmessage = castSend;
+  if (c.state === 'connected') castSend();
+  castUi();
+};
+const castMake = (u) => { const x = new URL(u); x.searchParams.set('cast', '1'); return new PresentationRequest([x.href]); };
+function castSetup(u) {
+  if (window.PresentationRequest && !CAST) {
+    try {
+      castReq = castMake(u);
+      castReq.getAvailability().then((a) => { castTv = a.value; a.onchange = () => { castTv = a.value; if (!CAST) castUi(); }; if (!CAST) castUi(); }).catch(() => {});
+    } catch (e) { castReq = null; }
+  }
+  castUi();
+}
+$('castGo').onclick = async () => {
+  if (window.top !== window.self) { const p = new URL('hub-productivity.html', location.href); p.search = ''; p.hash = ''; p.searchParams.set('hub', HUB); p.searchParams.set('connect', '1'); window.open(p.href, '_blank'); return; }
+  if (!castReq) return castUi('The TV list could not be opened here.');
+  try { castAttach(await castReq.start()); }
+  catch (e) { castUi(e.name === 'NotFoundError' ? 'No TV found. Check that the TV is on, on this same Wi-Fi, and supports Google Cast.' : e.name === 'NotAllowedError' || e.name === 'AbortError' ? 'No TV was chosen.' : 'Could not connect to the TV. Please try again.'); }
+};
+$('castStop').onclick = () => { const c = CAST; CAST = null; try { sessionStorage.removeItem('hub-cast'); } catch (e) {} try { c.terminate(); } catch (e) {} castUi('Disconnected.'); };
+/* after a reload of this page, pick the running TV up again */
+async function castResume() {
+  let s = null; try { s = JSON.parse(sessionStorage.getItem('hub-cast') || 'null'); } catch (e) {}
+  if (!s || !window.PresentationRequest || TV) return;
+  const u = new URL('hub-tv.html', location.href); u.search = ''; u.hash = ''; u.searchParams.set('hub', s.hub);
+  try { castAttach(await castMake(u).reconnect(s.id)); } catch (e) { try { sessionStorage.removeItem('hub-cast'); } catch (x) {} }
+}
+/* on the TV: show what the computer sends */
+async function castReceive(rx) {
+  let id = 0, buf = [];
+  const take = (c) => {
+    c.onmessage = (e) => {
+      let m; try { m = JSON.parse(e.data); } catch (x) { return; }
+      if (m.id !== id) { id = m.id; buf = []; }
+      buf[m.i] = m.s; if (buf.filter((x) => x !== undefined).length < m.n) return;
+      const o = JSON.parse(buf.join('')); HUB = o.hub; D = o.d; $('login').classList.add('hidden'); $('board').classList.remove('hidden'); render();
+    };
+    const hi = () => { try { c.send('ready'); } catch (x) {} };
+    c.onconnect = hi; if (c.state === 'connected') hi();
+  };
+  $('login').classList.add('hidden'); $('board').classList.remove('hidden');
+  $('board').innerHTML = '<div style="display:grid;place-items:center;height:90vh;font-size:2rem;font-weight:700">Connecting to the hub dashboard…</div>';
+  const list = await rx.connectionList; list.connections.forEach(take); list.onconnectionavailable = (e) => take(e.connection);
+  setInterval(() => { if (D) render(); }, 60000);
 }
 $('tvClose').onclick = () => $('tvModal').classList.remove('on');
 $('tvModal').addEventListener('click', (e) => { if (e.target.id === 'tvModal') $('tvModal').classList.remove('on'); });
@@ -403,6 +551,8 @@ function tick() { const e = $('clk'); if (e) e.textContent = nowD().toLocaleTime
 
 async function start() {
   if (DEMO) { $('demoTag').classList.remove('hidden'); D = DEMO_DATA; $('board').classList.remove('hidden'); render(); return; }
+  const rx = TV && /[?&]cast=1/.test(location.search) && navigator.presentation && navigator.presentation.receiver;
+  if (rx) return castReceive(rx);
   const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
   const load = async () => {
     const { data, error } = await db.rpc('hub_board', { p_hub: HUB || null });
@@ -435,7 +585,7 @@ async function start() {
     if (error) $('msg').textContent = error.message; else { await load(); requestRefresh(); }
   };
   const { data: s } = await db.auth.getSession();
-  if (s.session) { await load(); requestRefresh(); } else $('login').classList.remove('hidden');
+  if (s.session) { await load(); requestRefresh(); if (!TV) { castResume(); if (/[?&]connect=1/.test(location.search)) openTv(); } } else $('login').classList.remove('hidden');
   setInterval(() => { if (!$('board').classList.contains('hidden')) load(); }, 5 * 60 * 1000);
   try { await navigator.wakeLock?.request('screen'); } catch (e) {}
 }
