@@ -2273,6 +2273,17 @@ html.hubuser .content {
 #winMsg:empty {
   display: none;
 }
+.pn {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 3px;
+}
+#hlL .pn input {
+  width: 6.2rem;
+}
+#hlL td span {
+  font-size: .78rem;
+}
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
@@ -2298,9 +2309,9 @@ html.hubuser .content {
   <nav class="tabs-top"><a href="dashboard.html">Recovery Dashboard</a><a href="qc.html">QC Dashboard</a><a href="hub-productivity.html" class="active">Bounce Hub Productivity</a></nav>
 <div id="login" class="hidden">
   <form id="lf">
-    <h2>Bounce Hub Productivity</h2>
+    <h2 id="lh"></h2>
     <div id="lfHub" style="display:grid;gap:12px"><label for="lhub">1. Choose your hub</label><select id="lhub"><option value="">Select hub</option></select>
-    <label for="lpin">2. Enter the hub PIN</label><input id="lpin" type="password" inputmode="numeric" maxlength="6" placeholder="6-digit PIN" autocomplete="off"></div>
+    <label for="lpin" id="lpl"></label><input id="lpin" type="password" inputmode="numeric" maxlength="6" placeholder="6-digit PIN" autocomplete="off"></div>
     <div id="lfAdm" class="hidden" style="display:grid;gap:12px"><label for="idv">Phone number or email</label><input id="idv" autocomplete="username">
     <label for="pw">PIN or password</label><input id="pw" type="password" autocomplete="current-password"></div>
     <button type="submit" id="lgo">Sign in</button><div id="msg" role="alert"></div>
@@ -2320,7 +2331,7 @@ html.hubuser .content {
   <details id="tvManual"><summary>Or open the dashboard in the TV's own browser</summary>
   <div class="urlrow"><input id="tvUrl" readonly><button class="btn" id="tvCopy" type="button">Copy</button></div>
   <ol><li>Open the browser on the TV (TV Bro or Fully Kiosk) and go to this address.</li>
-      <li>Choose the hub and enter its PIN once. The TV stays signed in.</li>
+      <li>Choose the hub and enter its TV PIN once. The TV stays signed in.</li>
       <li>Turn off the TV's screensaver and sleep. The numbers refresh every 5 minutes.</li></ol></details>
   <div class="row"><button class="btn" id="tvClose" type="button">Close</button></div>
 </div></div>
@@ -2339,7 +2350,7 @@ html.hubuser .content {
   <div class="row"><span id="enM" role="status"></span><button class="btn red" id="enGo" type="submit">Save</button></div>
 </form></div>
 <div class="mdl" id="hlModal"><div class="box" role="dialog" aria-modal="true" aria-labelledby="hlT">
-  <div class="top"><div><h3 id="hlT">Hub logins</h3><p>One PIN per hub, for its TV and its manager. A new PIN signs out everyone using the old one.</p></div><button class="btn" id="hlX" type="button">Close</button></div>
+  <div class="top"><div><h3 id="hlT">Hub logins</h3><p>The TV PIN only shows the dashboard on the TV. The manager PIN is for the laptop. A new PIN signs out whoever used the old one.</p></div><button class="btn" id="hlX" type="button">Close</button></div>
   <p id="hlM" role="status"></p><div class="list" id="hlL"></div>
 </div></div>
 <div id="demoTag" class="demo hidden">PREVIEW with real numbers from 21 Dec, 1:20 pm</div>
@@ -2887,8 +2898,10 @@ if (!TV) {
   });
 }
 const HUBS = ["Banaswadi", "Bellandur", "Bilekahalli", "Electronic City", "Fathe nagar", "Gurugram", "HSR Layout", "Hebbal", "Hoodi", "Indiranagar", "Indirapuram", "Madhapur", "Miyapur", "Okhla", "RR Nagar", "Rohini", "Sakinaka", "Yeshwanthpur"];
-const hubEmail = (h) => h.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "@hub.bounce.invalid";
+const hubEmail = (h) => h.toLowerCase().replace(/[^a-z0-9]+/g, "-") + (TV ? "-tv" : "") + "@hub.bounce.invalid";
 let admMode = false;
+$("lh").textContent = TV ? "Hub TV sign-in" : "Hub manager sign-in";
+$("lpl").textContent = TV ? "2. Enter the TV PIN" : "2. Enter the manager PIN";
 const lsGet = (k) => {
   try {
     return localStorage.getItem(k) || "";
@@ -2922,28 +2935,28 @@ async function openHubLogins(note) {
     $("hlL").innerHTML = '<div class="empty">'.concat(esc(error), "</div>");
     return;
   }
-  $("hlL").innerHTML = "<table><thead><tr><th>Hub</th><th>Login</th><th>New PIN</th><th></th></tr></thead><tbody>".concat(data.hubs.map((h) => '<tr data-h="'.concat(esc(h.hub), '"><td>').concat(esc(h.hub), "</td><td>").concat(h.ready ? '<span class="okk">Ready</span>' : "Not created", '</td><td><input type="text" inputmode="numeric" maxlength="6" placeholder="6 digits" autocomplete="off" aria-label="PIN for ').concat(esc(h.hub), '"></td><td><button class="btn red" type="button" data-set>').concat(h.ready ? "Change PIN" : "Create", "</button></td></tr>")).join(""), "</tbody></table>");
+  $("hlL").innerHTML = "<table><thead><tr><th>Hub</th><th>TV PIN</th><th>Manager PIN</th></tr></thead><tbody>".concat(data.hubs.map((h) => '<tr data-h="'.concat(esc(h.hub), '"><td>').concat(esc(h.hub), "</td>").concat([["tv", h.tv, "TV"], ["manager", h.manager, "Manager"]].map(([k, ok, l]) => '<td><div class="pn"><input type="text" inputmode="numeric" maxlength="6" placeholder="6 digits" autocomplete="off" aria-label="'.concat(l, " PIN for ").concat(esc(h.hub), '"><button class="btn red" type="button" data-set="').concat(k, '">').concat(ok ? "Change" : "Create", "</button></div>").concat(ok ? '<span class="okk">Ready</span>' : "<span>Not created</span>", "</td>")).join(""), "</tr>")).join(""), "</tbody></table>");
 }
 $("hlX").onclick = () => $("hlModal").classList.remove("on");
 $("hlL").onclick = async (e) => {
   const b = e.target.closest("[data-set]");
   if (!b) return;
-  const tr = b.closest("tr"), hub = tr.dataset.h, pin = tr.querySelector("input").value.trim(), ready = b.textContent === "Change PIN";
+  const hub = b.closest("tr").dataset.h, box = b.parentNode.querySelector("input"), pin = box.value.trim(), ready = b.textContent === "Change", kind = b.dataset.set, who = kind === "tv" ? "TV" : "manager";
   if (!/^\d{6}$/.test(pin)) {
-    $("hlM").textContent = "Type a 6-digit PIN for ".concat(hub, ".");
-    tr.querySelector("input").focus();
+    $("hlM").textContent = "Type a 6-digit ".concat(who, " PIN for ").concat(hub, ".");
+    box.focus();
     return;
   }
-  if (ready && !confirm("Change the PIN for ".concat(hub, "? The hub's TV and manager will have to sign in again."))) return;
+  if (ready && !confirm("Change the ".concat(who, " PIN for ").concat(hub, "? The ").concat(who === "TV" ? "TV" : "manager", " will have to sign in again."))) return;
   b.disabled = true;
   $("hlM").textContent = "Saving…";
-  const { error } = await window.__hubLogin({ action: "set", hub, pin });
+  const { error } = await window.__hubLogin({ action: "set", hub, kind, pin });
   b.disabled = false;
   if (error) {
     $("hlM").textContent = "".concat(hub, ": ").concat(error);
     return;
   }
-  openHubLogins("".concat(hub, " is ready. Give this PIN to the hub manager: ").concat(pin));
+  openHubLogins("".concat(hub, " ").concat(who, " login is ready. PIN: ").concat(pin, ". Note it now, it is not shown again."));
 };
 function tick() {
   const e = $("clk");
@@ -2972,6 +2985,10 @@ async function start() {
       $("board").classList.add("hidden");
       $("login").classList.remove("hidden");
       $("msg").textContent = /not signed in/.test(error.message) ? "" : /not set up/.test(error.message) ? "Please sign in with your hub and PIN." : error.message;
+      return;
+    }
+    if (!TV && data.hub_login && !data.can_enter) {
+      location.replace("hub-tv.html?hub=" + encodeURIComponent(data.hubs[0]));
       return;
     }
     D = data;
@@ -3045,7 +3062,7 @@ async function start() {
       $("lgo").disabled = false;
       $("lpin").value = "";
       if (error2) {
-        $("msg").textContent = /invalid/i.test(error2.message) ? "Wrong PIN for " + h + ", or its login is not created yet." : error2.message;
+        $("msg").textContent = /invalid/i.test(error2.message) ? (TV ? "Wrong TV PIN for " : "Wrong manager PIN for ") + h + ", or its login is not created yet." : error2.message;
         return;
       }
       try {
