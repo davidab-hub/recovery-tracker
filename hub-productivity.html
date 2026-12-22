@@ -231,13 +231,13 @@ html.tv .split { margin-top:.35rem; } html.tv .bars { gap:.2rem; } html.tv .card
 html.tv .value { font-size:3.8rem; } html.tv .techcols + .sub { margin-top:.1rem; font-size:.86rem; } html.tv .techcols:not(.many) td { padding:.19rem .5rem; } html.tv .techcols:not(.many) td:first-child { padding-left:0; }
 .hero { background:#d3222a; } .eyebrow, .hero .sub, .glance div span, html.tv #fleetTv { color:#ffe3e3; } .hero h1, .glance div b, .clk { font-weight:800; } .synced { color:#fff; background:rgba(0,0,0,.18); border-color:rgba(255,255,255,.3); } .synced i { background:#fff; box-shadow:none; }
 .card { border-top:.28rem solid var(--red); }
-.cards > .c5:nth-child(2) { background:#d3222a; border-color:#d3222a; } .cards > .c5:nth-child(2) :is(.label, .value, .chip b, .chip span, .bar, .bar b) { color:#fff; } .cards > .c5:nth-child(2) :is(.chips, .chip) { border-color:rgba(255,255,255,.35); }
+.cards > .c5:nth-child(2) { background:#d3222a; border-color:#d3222a; } .cards > .c5:nth-child(2) .label,  .cards > .c5:nth-child(2) .value,  .cards > .c5:nth-child(2) .chip b,  .cards > .c5:nth-child(2) .chip span,  .cards > .c5:nth-child(2) .bar,  .cards > .c5:nth-child(2) .bar b { color:#fff; } .cards > .c5:nth-child(2) .chips,  .cards > .c5:nth-child(2) .chip { border-color:rgba(255,255,255,.35); }
 .cards > .c5:nth-child(2) .bar div { background:rgba(0,0,0,.2); } .cards > .c5:nth-child(2) .bar i { background:#ffc9cb !important; } .cards > .c5:nth-child(2) .bar:last-child i { background:#fff !important; }
 .cards thead th { color:var(--bad); font-weight:700; border-bottom:2px solid var(--red); }
 .side .nav a.active { background:#d3222a; border-color:transparent; box-shadow:none; }
 /* ---- layout: movement sum, share bars, technician progress ---- */
 .flow .card { overflow:visible; } .flow .card[data-op]::after { content:attr(data-op); position:absolute; left:-6px; top:50%; transform:translate(-50%,-50%); width:1.7rem; height:1.7rem; border-radius:50%; background:#16181d; color:#fff; display:grid; place-items:center; font-weight:800; font-size:1.05rem; line-height:1; z-index:2; box-shadow:0 0 0 3px var(--page); }
-.net { background:#d3222a; border-color:#d3222a; } .net.neg { background:#d3222a; border-color:#d3222a; } .net :is(.label, .value, .value.bad) { color:#fff; } .net .sub { color:rgba(255,255,255,.88); }
+.net { background:#d3222a; border-color:#d3222a; } .net.neg { background:#d3222a; border-color:#d3222a; } .net .label,  .net .value,  .net .value.bad { color:#fff; } .net .sub { color:rgba(255,255,255,.88); }
 .meter { height:.6rem; border-radius:99px; background:var(--soft); overflow:hidden; margin-top:.55rem; } .meter i { display:block; height:100%; border-radius:99px; background:var(--red); }
 .prog { width:42%; } .prog .meter { margin:0; height:.6rem; } .note { color:var(--muted); font-weight:600; font-size:.9rem; margin-top:.5rem; }
 .tvlogo { display:none; }
@@ -293,6 +293,8 @@ html.hubuser .side, html.hubuser .tabs-top { display:none !important; } html.hub
 .pn { display:flex; gap:6px; margin-bottom:3px; } #hlL .pn input { width:6.2rem; } #hlL td span { font-size:.78rem; }
 /* ---- full screen button on the TV ---- */
 #fsBtn { position:fixed; left:50%; bottom:1.4rem; transform:translateX(-50%); z-index:70; display:none; font:800 1.5rem Inter,system-ui,sans-serif; padding:.8rem 1.8rem; border-radius:999px; border:.2rem solid #fff; background:#16181d; color:#fff; box-shadow:0 .4rem 1.6rem rgba(0,0,0,.4); cursor:pointer; } #fsBtn.on { display:block; } #fsBtn:focus { outline:.25rem solid #d3222a; outline-offset:.2rem; }
+/* older TV browsers: no gap between flex items */
+@supports not (aspect-ratio:1) { html.tv .hact > * + * { margin-left:1.4rem; } html.tv .split > * + * { margin-left:2rem; } html.tv .bars > * + * { margin-top:.3rem; } html.tv .synced i { margin-right:.5rem; } html.tv .chip + .chip, html.tv .pair > * + * { padding-left:1rem; } }
 @media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
 </style>
 </head>

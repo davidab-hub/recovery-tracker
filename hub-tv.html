@@ -1509,10 +1509,16 @@ html.tv #fleetTv {
   background: #d3222a;
   border-color: #d3222a;
 }
-.cards > .c5:nth-child(2) :is(.label, .value, .chip b, .chip span, .bar, .bar b) {
+.cards > .c5:nth-child(2) .label,
+.cards > .c5:nth-child(2) .value,
+.cards > .c5:nth-child(2) .chip b,
+.cards > .c5:nth-child(2) .chip span,
+.cards > .c5:nth-child(2) .bar,
+.cards > .c5:nth-child(2) .bar b {
   color: #fff;
 }
-.cards > .c5:nth-child(2) :is(.chips, .chip) {
+.cards > .c5:nth-child(2) .chips,
+.cards > .c5:nth-child(2) .chip {
   border-color: rgba(255, 255, 255, .35);
 }
 .cards > .c5:nth-child(2) .bar div {
@@ -1564,7 +1570,9 @@ html.tv #fleetTv {
   background: #d3222a;
   border-color: #d3222a;
 }
-.net :is(.label, .value, .value.bad) {
+.net .label,
+.net .value,
+.net .value.bad {
   color: #fff;
 }
 .net .sub {
@@ -2309,6 +2317,24 @@ html.hubuser .content {
 #fsBtn:focus {
   outline: .25rem solid #d3222a;
   outline-offset: .2rem;
+}
+@supports not (aspect-ratio:1) {
+  html.tv .hact > * + * {
+    margin-left: 1.4rem;
+  }
+  html.tv .split > * + * {
+    margin-left: 2rem;
+  }
+  html.tv .bars > * + * {
+    margin-top: .3rem;
+  }
+  html.tv .synced i {
+    margin-right: .5rem;
+  }
+  html.tv .chip + .chip,
+  html.tv .pair > * + * {
+    padding-left: 1rem;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   * {
