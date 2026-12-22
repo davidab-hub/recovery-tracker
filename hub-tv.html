@@ -1557,8 +1557,8 @@ html.tv #fleetTv {
   box-shadow: 0 0 0 3px var(--page);
 }
 .net {
-  background: #16181d;
-  border-color: #16181d;
+  background: #d3222a;
+  border-color: #d3222a;
 }
 .net.neg {
   background: #d3222a;
@@ -2284,6 +2284,32 @@ html.hubuser .content {
 #hlL td span {
   font-size: .78rem;
 }
+#fsBtn {
+  position: fixed;
+  left: 50%;
+  bottom: 1.4rem;
+  transform: translateX(-50%);
+  z-index: 70;
+  display: none;
+  font:
+    800 1.5rem Inter,
+    system-ui,
+    sans-serif;
+  padding: .8rem 1.8rem;
+  border-radius: 999px;
+  border: .2rem solid #fff;
+  background: #16181d;
+  color: #fff;
+  box-shadow: 0 .4rem 1.6rem rgba(0, 0, 0, .4);
+  cursor: pointer;
+}
+#fsBtn.on {
+  display: block;
+}
+#fsBtn:focus {
+  outline: .25rem solid #d3222a;
+  outline-offset: .2rem;
+}
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
@@ -2332,6 +2358,7 @@ html.hubuser .content {
   <div class="urlrow"><input id="tvUrl" readonly><button class="btn" id="tvCopy" type="button">Copy</button></div>
   <ol><li>Open the browser on the TV (TV Bro or Fully Kiosk) and go to this address.</li>
       <li>Choose the hub and enter its TV PIN once. The TV stays signed in.</li>
+      <li>It goes full screen when you sign in. If not, press OK on the remote for <b>Full screen</b>.</li>
       <li>Turn off the TV's screensaver and sleep. The numbers refresh every 5 minutes.</li></ol></details>
   <div class="row"><button class="btn" id="tvClose" type="button">Close</button></div>
 </div></div>
@@ -2699,7 +2726,7 @@ $("winGo").onclick = async () => {
   }
   const w = window.open(u.href, "hubtv", s ? "popup,left=".concat(s.availLeft, ",top=").concat(s.availTop, ",width=").concat(s.availWidth, ",height=").concat(s.availHeight) : "popup,width=1280,height=720");
   if (!w) return say("The browser blocked the window. Click the button once more, or allow pop-ups for this site.");
-  say(s ? "Opened on the TV. Click once inside that window to make it full screen." : "Opened in a new window. Drag it to the TV screen, then click once inside it to make it full screen.");
+  say(s ? "Opened on the TV. Click Full screen inside that window." : "Opened in a new window. Drag it to the TV screen, then click Full screen inside it.");
 };
 $("tvClose").onclick = () => $("tvModal").classList.remove("on");
 $("tvModal").addEventListener("click", (e) => {
@@ -3003,7 +3030,10 @@ async function start() {
         return window.__load();
       }
     }
+    const first = $("board").dataset.shown !== "1";
+    $("board").dataset.shown = "1";
     render();
+    if (first && window.__fsShow) setTimeout(window.__fsShow, 600);
   };
   window.__load = load;
   window.__bikes = (h) => db.rpc("hub_board_bikes", { p_hub: h });
@@ -3045,6 +3075,7 @@ async function start() {
   $("lf").onsubmit = async (e) => {
     e.preventDefault();
     $("msg").textContent = "";
+    if (TV && (admMode || /^\d{6}$/.test($("lpin").value.trim()))) goFull();
     if (!admMode) {
       const h = $("lhub").value, pin = $("lpin").value.trim();
       if (!h) {
@@ -3102,10 +3133,51 @@ async function start() {
   } catch (e) {
   }
 }
-if (TV && /[?&]win=1/.test(location.search)) document.addEventListener("click", (e) => {
-  if (!e.target.closest("#login") && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {
+const fsRoot = document.documentElement, fsReq = fsRoot.requestFullscreen || fsRoot.webkitRequestFullscreen;
+const fsIs = () => !!(document.fullscreenElement || document.webkitFullscreenElement) || window.matchMedia && matchMedia("(display-mode: fullscreen)").matches;
+const fsOk = TV && !!fsReq && !/[?&]cast=1/.test(location.search);
+const goFull = () => {
+  if (!fsOk || fsIs()) return;
+  try {
+    const p = fsReq.call(fsRoot);
+    if (p && p.catch) p.catch(() => {
+    });
+  } catch (e) {
+  }
+};
+if (fsOk) {
+  const b = document.createElement("button");
+  b.id = "fsBtn";
+  b.type = "button";
+  b.textContent = "⛶ Full screen (press OK)";
+  document.body.appendChild(b);
+  let t = 0;
+  const hide = () => b.classList.remove("on");
+  const show = () => {
+    if (fsIs() || $("board").classList.contains("hidden")) return hide();
+    if (!b.classList.contains("on")) {
+      b.classList.add("on");
+      b.focus({ preventScroll: true });
+    }
+    clearTimeout(t);
+    t = setTimeout(hide, 2e4);
+  };
+  const inLogin = (e) => e.target.closest && e.target.closest("#login");
+  document.addEventListener("click", (e) => {
+    if (!inLogin(e)) goFull();
   });
-});
+  document.addEventListener("keydown", (e) => {
+    if (inLogin(e)) return;
+    if (e.key === "Enter" && e.target !== b) goFull();
+    else show();
+  });
+  document.addEventListener("mousemove", show);
+  ["fullscreenchange", "webkitfullscreenchange"].forEach((n) => document.addEventListener(n, () => {
+    if (fsIs()) hide();
+    else setTimeout(show, 300);
+  }));
+  window.__fsShow = show;
+}
 setInterval(tick, 3e4);
 start();
 </script>

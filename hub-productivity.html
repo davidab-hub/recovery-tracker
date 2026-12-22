@@ -237,7 +237,7 @@ html.tv .value { font-size:3.8rem; } html.tv .techcols + .sub { margin-top:.1rem
 .side .nav a.active { background:#d3222a; border-color:transparent; box-shadow:none; }
 /* ---- layout: movement sum, share bars, technician progress ---- */
 .flow .card { overflow:visible; } .flow .card[data-op]::after { content:attr(data-op); position:absolute; left:-6px; top:50%; transform:translate(-50%,-50%); width:1.7rem; height:1.7rem; border-radius:50%; background:#16181d; color:#fff; display:grid; place-items:center; font-weight:800; font-size:1.05rem; line-height:1; z-index:2; box-shadow:0 0 0 3px var(--page); }
-.net { background:#16181d; border-color:#16181d; } .net.neg { background:#d3222a; border-color:#d3222a; } .net :is(.label, .value, .value.bad) { color:#fff; } .net .sub { color:rgba(255,255,255,.88); }
+.net { background:#d3222a; border-color:#d3222a; } .net.neg { background:#d3222a; border-color:#d3222a; } .net :is(.label, .value, .value.bad) { color:#fff; } .net .sub { color:rgba(255,255,255,.88); }
 .meter { height:.6rem; border-radius:99px; background:var(--soft); overflow:hidden; margin-top:.55rem; } .meter i { display:block; height:100%; border-radius:99px; background:var(--red); }
 .prog { width:42%; } .prog .meter { margin:0; height:.6rem; } .note { color:var(--muted); font-weight:600; font-size:.9rem; margin-top:.5rem; }
 .tvlogo { display:none; }
@@ -291,6 +291,8 @@ html.hubuser .side, html.hubuser .tabs-top { display:none !important; } html.hub
 #tvModal .way { border:1px solid var(--border); border-radius:12px; padding:14px; background:var(--soft); margin-bottom:12px; } #tvModal .way > b { display:block; font-size:.95rem; font-weight:800; } #tvModal .way ol { margin:8px 0 10px; } #tvModal kbd { font:inherit; font-weight:800; background:var(--card); border:1px solid var(--border); border-bottom-width:2px; border-radius:6px; padding:1px 7px; white-space:nowrap; } #winMsg { font-size:.84rem; font-weight:700; margin-top:8px; }
 #winMsg:empty { display:none; }
 .pn { display:flex; gap:6px; margin-bottom:3px; } #hlL .pn input { width:6.2rem; } #hlL td span { font-size:.78rem; }
+/* ---- full screen button on the TV ---- */
+#fsBtn { position:fixed; left:50%; bottom:1.4rem; transform:translateX(-50%); z-index:70; display:none; font:800 1.5rem Inter,system-ui,sans-serif; padding:.8rem 1.8rem; border-radius:999px; border:.2rem solid #fff; background:#16181d; color:#fff; box-shadow:0 .4rem 1.6rem rgba(0,0,0,.4); cursor:pointer; } #fsBtn.on { display:block; } #fsBtn:focus { outline:.25rem solid #d3222a; outline-offset:.2rem; }
 @media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
 </style>
 </head>
@@ -335,6 +337,7 @@ html.hubuser .side, html.hubuser .tabs-top { display:none !important; } html.hub
   <div class="urlrow"><input id="tvUrl" readonly><button class="btn" id="tvCopy" type="button">Copy</button></div>
   <ol><li>Open the browser on the TV (TV Bro or Fully Kiosk) and go to this address.</li>
       <li>Choose the hub and enter its TV PIN once. The TV stays signed in.</li>
+      <li>It goes full screen when you sign in. If not, press OK on the remote for <b>Full screen</b>.</li>
       <li>Turn off the TV's screensaver and sleep. The numbers refresh every 5 minutes.</li></ol></details>
   <div class="row"><button class="btn" id="tvClose" type="button">Close</button></div>
 </div></div>
@@ -609,7 +612,7 @@ $('winGo').onclick = async () => {
   if (window.getScreenDetails) { try { const d = await window.getScreenDetails(); s = d.screens.find((x) => x !== d.currentScreen) || null; } catch (e) {} }
   const w = window.open(u.href, 'hubtv', s ? `popup,left=${s.availLeft},top=${s.availTop},width=${s.availWidth},height=${s.availHeight}` : 'popup,width=1280,height=720');
   if (!w) return say('The browser blocked the window. Click the button once more, or allow pop-ups for this site.');
-  say(s ? 'Opened on the TV. Click once inside that window to make it full screen.' : 'Opened in a new window. Drag it to the TV screen, then click once inside it to make it full screen.');
+  say(s ? 'Opened on the TV. Click Full screen inside that window.' : 'Opened in a new window. Drag it to the TV screen, then click Full screen inside it.');
 };
 $('tvClose').onclick = () => $('tvModal').classList.remove('on');
 $('tvModal').addEventListener('click', (e) => { if (e.target.id === 'tvModal') $('tvModal').classList.remove('on'); });
@@ -768,7 +771,8 @@ async function start() {
     if (!TV && data.hub_login && !data.can_enter) { location.replace('hub-tv.html?hub=' + encodeURIComponent(data.hubs[0])); return; }   /* a TV login only shows the TV dashboard */
     D = data; document.documentElement.classList.toggle('hubuser', !!D.hub_login); $('login').classList.add('hidden'); $('board').classList.remove('hidden');
     if (!HUB) { const h = D.hubs || []; if (h.length === 1) HUB = h[0]; else { HUB = h[0] || ''; return window.__load(); } }
-    render();
+    const first = $('board').dataset.shown !== '1'; $('board').dataset.shown = '1'; render();
+    if (first && window.__fsShow) setTimeout(window.__fsShow, 600);
   };
   window.__load = load;
   window.__bikes = (h) => db.rpc('hub_board_bikes', { p_hub: h });
@@ -797,6 +801,7 @@ async function start() {
   window.__refresh = requestRefresh;
   $('lf').onsubmit = async (e) => {
     e.preventDefault(); $('msg').textContent = '';
+    if (TV && (admMode || /^\d{6}$/.test($('lpin').value.trim()))) goFull();   /* a browser only allows full screen right on a press */
     if (!admMode) {
       const h = $('lhub').value, pin = $('lpin').value.trim();
       if (!h) { $('msg').textContent = 'Choose your hub first.'; $('lhub').focus(); return; }
@@ -816,7 +821,23 @@ async function start() {
   setInterval(() => { if (!$('board').classList.contains('hidden')) load(); }, 5 * 60 * 1000);
   try { await navigator.wakeLock?.request('screen'); } catch (e) {}
 }
-if (TV && /[?&]win=1/.test(location.search)) document.addEventListener('click', (e) => { if (!e.target.closest('#login') && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {}); });
+/* ---- full screen on the TV: starts on Sign in, or with the button / the remote's OK key ---- */
+const fsRoot = document.documentElement, fsReq = fsRoot.requestFullscreen || fsRoot.webkitRequestFullscreen;
+const fsIs = () => !!(document.fullscreenElement || document.webkitFullscreenElement) || (window.matchMedia && matchMedia('(display-mode: fullscreen)').matches);
+const fsOk = TV && !!fsReq && !/[?&]cast=1/.test(location.search);
+const goFull = () => { if (!fsOk || fsIs()) return; try { const p = fsReq.call(fsRoot); if (p && p.catch) p.catch(() => {}); } catch (e) {} };
+if (fsOk) {
+  const b = document.createElement('button'); b.id = 'fsBtn'; b.type = 'button'; b.textContent = '⛶ Full screen (press OK)'; document.body.appendChild(b);
+  let t = 0;
+  const hide = () => b.classList.remove('on');
+  const show = () => { if (fsIs() || $('board').classList.contains('hidden')) return hide(); if (!b.classList.contains('on')) { b.classList.add('on'); b.focus({ preventScroll: true }); } clearTimeout(t); t = setTimeout(hide, 20000); };
+  const inLogin = (e) => e.target.closest && e.target.closest('#login');
+  document.addEventListener('click', (e) => { if (!inLogin(e)) goFull(); });
+  document.addEventListener('keydown', (e) => { if (inLogin(e)) return; if (e.key === 'Enter' && e.target !== b) goFull(); else show(); });
+  document.addEventListener('mousemove', show);
+  ['fullscreenchange', 'webkitfullscreenchange'].forEach((n) => document.addEventListener(n, () => { if (fsIs()) hide(); else setTimeout(show, 300); }));
+  window.__fsShow = show;
+}
 setInterval(tick, 30000);
 start();
 </script>
