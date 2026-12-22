@@ -244,6 +244,7 @@ const SEG = [['low_speed', 'Low Speed'], ['high_speed', 'High Speed'], ['high_sp
 const AGE = ['0 days', '1-2 days', '3-4 days', '5-7 days', 'above 7 days'];
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+let REFRESHING = false;
 const nowD = () => DEMO ? new Date('2026-12-21T13:20:00+05:30') : new Date();
 const opDay = (d) => new Date(d.getTime() + 330 * 60000 - 7 * 3600000).toISOString().slice(0, 10);
 const addDay = (s, n) => { const t = new Date(s + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
@@ -310,7 +311,7 @@ function render() {
   const stat = (name) => ({ s: seg((r) => r.metric === 'status' && r.detail === name), tot: sum((r) => r.metric === 'status' && r.detail === name) });
   const rfd = stat('RFD'), oos = stat('OOS');
   const typeToday = (t) => sum((r) => r.metric === 'oos_type' && r.detail === t && r.day === today);
-  const fleet = sum((r) => r.metric === 'status'), pdi = stat('pdi').tot, hasMfr = rows.some((r) => r.metric === 'mfr'), mfr = sum((r) => r.metric === 'mfr');
+  const fleet = sum((r) => r.metric === 'status'), pdi = stat('pdi').tot, recOpen = sum((r) => r.metric === 'rec_no_tripend');
   const noDep = DEMO && HUB !== 'RR Nagar';
   const dep = sum((r) => r.metric === 'deployed' && r.day === today), sub = sum((r) => r.metric === 'submission' && r.day === today), exch = sum((r) => r.metric === 'exchange' && r.day === today), recIn = sum((r) => r.metric === 'recovery_in' && r.day === today), net = dep - sub - exch - recIn;
   const hasSvc = rows.some((r) => r.metric === 'service_7d'), svc = sum((r) => r.metric === 'service_7d' && r.day === today);
@@ -335,7 +336,7 @@ function render() {
   <header class="hero">
     <div class="hrow">
       <div><div class="eyebrow">Bounce Hub Productivity</div><div class="hubline"><h1>${esc(HUB)}</h1>${hubPick}</div><span class="sub">${dateTxt}</span></div>
-      <div class="hact">${TV ? `<span class="clk" id="fleetTv" style="font-size:1.5rem">Total fleet ${fleet}</span><span class="clk" id="clk"></span>` : ''}${TV ? '' : '<button class="tbtn" id="tvBtn" type="button" style="font-size:.8rem;font-weight:600">📺 Connect to TV</button>'}<span class="synced ${stale ? 'old' : ''}"><i></i>${stale ? 'Data is old · ' : ''}Updated ${upd}</span>${TV ? '' : `<button class="tbtn" id="thm" aria-label="Light or dark">${dark ? '☀' : '☾'}</button>`}</div>
+      <div class="hact">${TV ? `<span class="clk" id="fleetTv" style="font-size:1.5rem">Total fleet ${fleet}</span><span class="clk" id="clk"></span>` : ''}${TV ? '' : '<button class="tbtn" id="tvBtn" type="button" style="font-size:.8rem;font-weight:600">📺 Connect to TV</button>'}<span class="synced ${stale ? 'old' : ''}"><i></i>${REFRESHING ? 'Refreshing from Metabase… · ' : (stale ? 'Data is old · ' : '')}Updated ${upd}</span>${TV ? '' : '<button class="tbtn" id="rfBtn" type="button" title="Get fresh data from Metabase now" aria-label="Refresh now">↻</button>'}${TV ? '' : `<button class="tbtn" id="thm" aria-label="Light or dark">${dark ? '☀' : '☾'}</button>`}</div>
     </div>
     <div class="glance">
       <div><b>${fleet}</b><span>Total fleet</span></div>
@@ -353,7 +354,7 @@ function render() {
         <div class="bars">${age.map(([a, n], i) => `<div class="bar"><span>${a.replace('above', '>')}</span><div><i style="width:${Math.round(100 * n / maxAge)}%;background:${i === 4 ? 'var(--pink)' : i === 3 ? 'var(--amber)' : 'var(--sky)'}"></i></div><b>${n}</b></div>`).join('')}</div></div>
       ${chips(oos)}</div>
     <div class="card c2" style="--k:var(--indigo)"><div class="label">Available today</div><div class="pair" style="grid-template-columns:1fr"><div><span>Ops exec</span><div class="value">${val(m.ops_exec)}</div></div><div><span>Technicians servicing today</span><div class="value">${val(techShown)}</div></div></div></div>
-    <div class="card c2" style="--k:var(--sky)"><div class="label">Visibility</div><div class="pair" style="grid-template-columns:1fr"><div><span>Parts (MSL)</span><div class="value">${val(m.parts_vis)}</div></div><div><span>Offers</span><div class="value">${val(m.offers_vis)}</div></div></div></div>
+    <div class="card c2" style="--k:var(--sky)"><div class="label">Parts &amp; offers</div><div class="pair" style="grid-template-columns:1fr"><div><span>Parts (MSL)</span><div class="value">${val(m.parts_vis)}</div></div><div><span>Offers</span><div class="value">${val(m.offers_vis)}</div></div></div></div>
 
     <div class="kpis">
       ${kpi('Deployment', noDep ? '<span class="na">—</span>' : dep, 'var(--sky)', 'handed to riders today')}
@@ -364,7 +365,7 @@ function render() {
       ${kpi('Running Repair', typeToday('Running Repair'), 'var(--slate)', 'in-trip issues today')}
       ${kpi('Exchange', exch, 'var(--violet)', 'bikes exchanged at the hub today')}
       ${kpi('Recovery', recIn, 'var(--indigo)', 'recovered and moved to hub today')}
-      ${kpi('MFR', hasMfr ? mfr : '<span class="na">—</span>', 'var(--pink)', 'marked for recovery, no case yet')}
+      ${kpi('Recovered · trip end not done', recOpen, 'var(--pink)', 'recovered bikes whose booking is still open', recOpen > 0 ? 'bad' : '')}
       ${kpi('PDI', pdi, 'var(--sky)', 'pre-delivery inspection')}
     </div>
 
@@ -381,6 +382,7 @@ function render() {
   tick();
   const cb = $('csvBtn'); if (cb) cb.onclick = csvDownload;
   const tb = $('tvBtn'); if (tb) tb.onclick = openTv;
+  const rb = $('rfBtn'); if (rb) rb.onclick = () => { if (window.__refresh && !REFRESHING) window.__refresh(); };
   const sel = $('hubSel');
   if (sel) sel.onchange = () => { HUB = sel.value; const u = new URL(location.href); u.searchParams.set('hub', HUB); history.replaceState(null, '', u); if (DEMO) render(); else window.__load(); };
   const thm = $('thm');
@@ -408,14 +410,30 @@ async function start() {
     render();
   };
   window.__load = load;
+  /* Fresh data on demand: asks the server to pull Metabase now (at most once every 2 minutes for everyone),
+     then re-reads the board every 15 s until the new numbers arrive (about 1 to 2 minutes). */
+  const requestRefresh = async () => {
+    const prev = D && D.synced_at;
+    const { data, error } = await db.rpc('hub_board_request_refresh');
+    if (error || !data || !data.queued) return;
+    REFRESHING = true; render();
+    const t0 = Date.now();
+    const poll = async () => {
+      await load();
+      if ((D && D.synced_at && D.synced_at !== prev) || Date.now() - t0 > 240000) { REFRESHING = false; render(); return; }
+      setTimeout(poll, 15000);
+    };
+    setTimeout(poll, 15000);
+  };
+  window.__refresh = requestRefresh;
   $('lf').onsubmit = async (e) => {
     e.preventDefault(); $('msg').textContent = '';
     const idv = $('idv').value.trim(), digits = idv.replace(/\D/g, ''), pw = $('pw').value, phone = !idv.includes('@') && digits.length >= 10;
     const { error } = await db.auth.signInWithPassword(phone ? { email: digits.slice(-10) + '@agent.bounce.invalid', password: /^\d{6}$/.test(pw.trim()) ? `Bnc!${pw.trim()}#rA` : pw } : { email: idv, password: pw });
-    if (error) $('msg').textContent = error.message; else load();
+    if (error) $('msg').textContent = error.message; else { await load(); requestRefresh(); }
   };
   const { data: s } = await db.auth.getSession();
-  if (s.session) load(); else $('login').classList.remove('hidden');
+  if (s.session) { await load(); requestRefresh(); } else $('login').classList.remove('hidden');
   setInterval(() => { if (!$('board').classList.contains('hidden')) load(); }, 5 * 60 * 1000);
   try { await navigator.wakeLock?.request('screen'); } catch (e) {}
 }
