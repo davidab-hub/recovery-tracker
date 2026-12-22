@@ -391,7 +391,7 @@ function modelTable(today, tomorrow) {
     const pT = sm(k, (r) => r.metric === 'prebooking' && r.day === today), pM = sm(k, (r) => r.metric === 'prebooking' && r.day === tomorrow), pMp = sm(k, (r) => r.metric === 'prebooking' && r.day === tomorrow && paid.test(r.detail));
     const age = AGE.map((a) => sm(k, (r) => r.metric === 'oos_age' && r.detail === a));
     const typ = TYPES.map((t) => sm(k, (r) => r.metric === 'oos_type' && r.detail === t && r.day === today));
-    return { k, l, rfd, oos, dep: noDep ? null : dep, sub, net: noDep ? null : dep - sub - exo, pT, pM, pMp, spare: rfd - pM, age, typ };
+    return { k, l, rfd, oos, dep: noDep ? null : dep, sub, net: noDep ? null : dep - sub - exo, pT, pM, pMp, age, typ };
   });
 }
 const dash = (v) => v === null || v === undefined ? '<span class="na">—</span>' : v;
@@ -405,7 +405,7 @@ function fullData(today, tomorrow) {
   const ch2 = m.map((x) => mrow(x, x.age.map((v, i) => seg(v, mxa, ageCol[i])).join(''), x.age.reduce((a, b) => a + b, 0))).join('');
   const typTot = TYPES.map((t, i) => T((x) => x.typ[i])), mxt = Math.max(1, ...typTot);
   const ch3 = TYPES.map((t, i) => `<div class="hb" style="grid-template-columns:6.2rem 1fr"><span class="hn">${TYPE_LBL[t]}</span><span class="tot"><span class="stk" style="flex:1">${seg(typTot[i], mxt, typCol[i])}</span><b>${typTot[i]}</b></span></div>`).join('');
-  const tr1 = m.map((x) => `<tr><td>${x.l}</td><td>${x.rfd}</td><td>${x.oos}</td><td>${x.rfd + x.oos}</td><td>${dash(x.dep)}</td><td>${x.sub}</td><td>${dash(x.net)}</td><td>${x.pT}</td><td>${x.pM}</td><td>${x.pMp}</td><td class="sp"><b class="${x.spare < 0 ? 'bad' : 'good'}">${x.spare}</b></td></tr>`).join('');
+  const tr1 = m.map((x) => `<tr><td>${x.l}</td><td>${x.rfd}</td><td>${x.oos}</td><td>${x.rfd + x.oos}</td><td>${dash(x.dep)}</td><td>${x.sub}</td><td>${dash(x.net)}</td><td>${x.pT}</td><td>${x.pM}</td><td>${x.pMp}</td></tr>`).join('');
   const tr2 = m.map((x) => `<tr><td>${x.l}</td>${x.age.map((v) => `<td>${v}</td>`).join('')}<td><b>${x.age.reduce((a, b) => a + b, 0)}</b></td></tr>`).join('');
   const tr3 = m.map((x) => `<tr><td>${x.l}</td>${x.typ.map((v) => `<td>${v}</td>`).join('')}<td><b>${x.typ.reduce((a, b) => a + b, 0)}</b></td></tr>`).join('');
   const tf = (arr) => `<tfoot><tr><td>Total</td>${arr.map((v) => `<td>${v}</td>`).join('')}</tr></tfoot>`;
@@ -416,8 +416,8 @@ function fullData(today, tomorrow) {
       <div class="card" style="--k:var(--pink)"><div class="label">OOS ageing by model</div><div style="margin-top:8px">${ch2}</div><div class="lg">${AGE.map((a, i) => `<span><i style="background:${ageCol[i]}"></i>${a.replace('above', '>')}</span>`).join('')}</div></div>
       <div class="card" style="--k:var(--violet)"><div class="label">Bikes that went OOS today, by type</div><div style="margin-top:8px">${ch3}</div></div>
     </div>
-    <div class="card" style="--k:var(--indigo);margin-bottom:12px"><div class="label">By model · today</div><div class="tblwrap"><table><thead><tr><th>Model</th><th>RFD</th><th>OOS</th><th>Total</th><th>Deployment</th><th>Submission</th><th>Net Deployment</th><th>Prebooking today</th><th>Prebooking tomorrow</th><th>Tomorrow paid</th><th>Spare tomorrow</th></tr></thead><tbody>${tr1}</tbody>
-      <tfoot><tr><td>Total</td><td>${T((x) => x.rfd)}</td><td>${T((x) => x.oos)}</td><td>${T((x) => x.rfd + x.oos)}</td><td>${anyDep ? T((x) => x.dep) : '—'}</td><td>${T((x) => x.sub)}</td><td>${anyDep ? T((x) => x.net) : '—'}</td><td>${T((x) => x.pT)}</td><td>${T((x) => x.pM)}</td><td>${T((x) => x.pMp)}</td><td>${T((x) => x.spare)}</td></tr></tfoot></table></div></div>
+    <div class="card" style="--k:var(--indigo);margin-bottom:12px"><div class="label">By model · today</div><div class="tblwrap"><table><thead><tr><th>Model</th><th>RFD</th><th>OOS</th><th>Total</th><th>Deployment</th><th>Submission</th><th>Net Deployment</th><th>Prebooking today</th><th>Prebooking tomorrow</th><th>Tomorrow paid</th></tr></thead><tbody>${tr1}</tbody>
+      <tfoot><tr><td>Total</td><td>${T((x) => x.rfd)}</td><td>${T((x) => x.oos)}</td><td>${T((x) => x.rfd + x.oos)}</td><td>${anyDep ? T((x) => x.dep) : '—'}</td><td>${T((x) => x.sub)}</td><td>${anyDep ? T((x) => x.net) : '—'}</td><td>${T((x) => x.pT)}</td><td>${T((x) => x.pM)}</td><td>${T((x) => x.pMp)}</td></tr></tfoot></table></div></div>
     <div class="fdgrid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
       <div class="card" style="--k:var(--pink)"><div class="label">OOS ageing · bikes by days out of service</div><div class="tblwrap"><table><thead><tr><th>Model</th>${AGE.map((a) => `<th>${a.replace('above', '>')}</th>`).join('')}<th>Total</th></tr></thead><tbody>${tr2}</tbody>${tf(['', '', '', '', ''].map((_, i) => T((x) => x.age[i])).concat([T((x) => x.age.reduce((a, b) => a + b, 0))]))}</table></div></div>
       <div class="card" style="--k:var(--violet)"><div class="label">Why bikes went OOS today</div><div class="tblwrap"><table><thead><tr><th>Model</th>${TYPES.map((t) => `<th>${TYPE_LBL[t]}</th>`).join('')}<th>Total</th></tr></thead><tbody>${tr3}</tbody>${tf(TYPES.map((t, i) => T((x) => x.typ[i])).concat([T((x) => x.typ.reduce((a, b) => a + b, 0))]))}</table></div></div>
@@ -426,8 +426,8 @@ function fullData(today, tomorrow) {
 }
 function csvDownload() {
   const today = opDay(nowD()), tomorrow = addDay(today, 1), m = modelTable(today, tomorrow);
-  const head = ['Hub', 'Model', 'RFD', 'OOS', 'Deployment', 'Submission', 'Net Deployment', 'Prebooking today', 'Prebooking tomorrow', 'Tomorrow paid', 'Spare tomorrow'].concat(AGE.map((a) => 'OOS ' + a));
-  const lines = [head].concat(m.map((x) => [HUB, x.l, x.rfd, x.oos, x.dep ?? '', x.sub, x.net ?? '', x.pT, x.pM, x.pMp, x.spare].concat(x.age)));
+  const head = ['Hub', 'Model', 'RFD', 'OOS', 'Deployment', 'Submission', 'Net Deployment', 'Prebooking today', 'Prebooking tomorrow', 'Tomorrow paid'].concat(AGE.map((a) => 'OOS ' + a));
+  const lines = [head].concat(m.map((x) => [HUB, x.l, x.rfd, x.oos, x.dep ?? '', x.sub, x.net ?? '', x.pT, x.pM, x.pMp].concat(x.age)));
   const blob = new Blob([lines.map((l) => l.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n')], { type: 'text/csv' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `hub-productivity-${HUB.replace(/\W+/g, '-')}-${today}.csv`; a.click();
 }
@@ -514,9 +514,8 @@ function render() {
     </div>
 
     <div class="card c5" style="--k:var(--violet)"><div class="label">Runway · ${tmrTxt}</div>
-      <div class="tblwrap"><table><thead><tr><th></th><th>Ready</th><th>Prebooked</th><th>Paid</th><th>Spare</th></tr></thead><tbody>
-      ${SEG.map(([k, l]) => `<tr${go('rfd::' + k)}><td>${l}</td><td>${rfd.s[k]}</td><td>${pre[k]}</td><td>${preP[k]}</td><td class="sp"><b class="${rfd.s[k] - pre[k] < 0 ? 'bad' : 'good'}">${rfd.s[k] - pre[k]}</b></td></tr>`).join('')}</tbody></table></div>
-      <div class="sub">Spare = ready minus prebooked</div></div>
+      <div class="tblwrap"><table><thead><tr><th></th><th>Ready</th><th>Prebooked</th><th>Paid</th></tr></thead><tbody>
+      ${SEG.map(([k, l]) => `<tr${go('rfd::' + k)}><td>${l}</td><td>${rfd.s[k]}</td><td>${pre[k]}</td><td>${preP[k]}</td></tr>`).join('')}</tbody></table></div></div>
     <div class="card c3" style="--k:var(--slate)"><div class="label">EOD fleet audit</div>
       <div class="pair"><div><span>System</span><div class="value">${sys}</div></div><div><span>Physical</span>${phys === null ? '<div class="note">Not counted yet</div>' : `<div class="value">${phys}</div>`}</div></div>
       <div class="sub">${phys === null ? 'System = RFD + OOS' : (split ? `RFD ${m.physical_rfd} of ${snap[0]}, OOS ${m.physical_oos} of ${snap[1]}` : pd === 0 ? 'Matches the system' : `${Math.abs(pd)} ${pd < 0 ? 'less' : 'more'} than the system`) + cAt}</div>${!TV && D.can_enter ? `<button class="btn red auditbtn" type="button" data-enter>${phys === null ? 'Enter physical count' : 'Change the count'}</button>` : ''}</div>
