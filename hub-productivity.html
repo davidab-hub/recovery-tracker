@@ -295,6 +295,9 @@ html.hubuser .side, html.hubuser .tabs-top { display:none !important; } html.hub
 #fsBtn { position:fixed; left:50%; bottom:1.4rem; transform:translateX(-50%); z-index:70; display:none; font:800 1.5rem Inter,system-ui,sans-serif; padding:.8rem 1.8rem; border-radius:999px; border:.2rem solid #fff; background:#16181d; color:#fff; box-shadow:0 .4rem 1.6rem rgba(0,0,0,.4); cursor:pointer; } #fsBtn.on { display:block; } #fsBtn:focus { outline:.25rem solid #d3222a; outline-offset:.2rem; }
 /* older TV browsers: no gap between flex items */
 @supports not (aspect-ratio:1) { html.tv .hact > * + * { margin-left:1.4rem; } html.tv .split > * + * { margin-left:2rem; } html.tv .bars > * + * { margin-top:.3rem; } html.tv .synced i { margin-right:.5rem; } html.tv .chip + .chip, html.tv .pair > * + * { padding-left:1rem; } }
+/* runway: days of ready bikes left */
+.rw td, .rw th { white-space:nowrap; } html:not(.tv) .rw td, html:not(.tv) .rw th { padding-left:4px; padding-right:4px; } html:not(.tv) .rw th { letter-spacing:0; }
+.rw .sv { display:inline-block; min-width:4.6em; text-align:center; font-weight:900; font-size:.86em; line-height:1.3; padding:.12em .55em; border-radius:.4em; background:#e8eaee; color:#16181d; } .rw .sv.crit { background:#d3222a; color:#fff; } .rw .sv.high { background:#ffd9db; color:#a3141b; } .rw .sv.risk { background:#ffe7b3; color:#6b4300; } .rw .sv.ok { background:#d8f3e0; color:#14592c; }
 @media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
 </style>
 </head>
@@ -452,6 +455,9 @@ function render() {
   const dep = sum((r) => r.metric === 'deployed' && r.day === today), sub = sum((r) => r.metric === 'submission' && r.day === today), exch = sum((r) => r.metric === 'exchange' && r.day === today), recIn = sum((r) => r.metric === 'recovery_in' && r.day === today), net = dep - sub - exch - recIn;
   const hasSvc = rows.some((r) => r.metric === 'service_7d'), svc = sum((r) => r.metric === 'service_7d' && r.day === today);
   const paid = /^payment confirmed/;
+  /* runway: same rule as the Bounce Runway Live sheet */
+  const hasProj = rows.some((r) => r.metric === 'proj'), proj = (k) => sum((r) => r.metric === 'proj' && r.speed_segment === k), oosFix = (k) => sum((r) => r.metric === 'oos_fix' && r.speed_segment === k);
+  const dTxt = (v) => v === null ? '<span class="na">—</span>' : (v > 0 && v < 0.1 ? '0.1' : (Math.round(v * 10) / 10)) + ' d';
   const pre = seg((r) => r.metric === 'prebooking' && r.day === tomorrow), preP = seg((r) => r.metric === 'prebooking' && r.day === tomorrow && paid.test(r.detail));
   const preTot = sum((r) => r.metric === 'prebooking' && r.day === today), preTotP = sum((r) => r.metric === 'prebooking' && r.day === today && paid.test(r.detail));
   const age = AGE.map((a) => [a, sum((r) => r.metric === 'oos_age' && r.detail === a)]), maxAge = Math.max(1, ...age.map((a) => a[1]));
@@ -515,9 +521,9 @@ function render() {
       ${kpi('PDI', pdi, 'pre-delivery inspection', '', '', '', 'pdi')}
     </div>
 
-    <div class="card c5" style="--k:var(--violet)"><div class="label">Runway · ${tmrTxt}</div>
-      <div class="tblwrap"><table><thead><tr><th></th><th>Ready</th><th>Prebooked</th><th>Paid</th></tr></thead><tbody>
-      ${SEG.map(([k, l]) => `<tr${go('rfd::' + k)}><td>${l}</td><td>${rfd.s[k]}</td><td>${pre[k]}</td><td>${preP[k]}</td></tr>`).join('')}</tbody></table></div></div>
+    <div class="card c5" style="--k:var(--violet)"><div class="label">Runway · days of ready bikes left</div>
+      <div class="tblwrap rw"><table><thead><tr><th></th><th>RFD</th><th>Needed</th><th>Runway</th><th>+50% OOS</th><th></th></tr></thead><tbody>${SEG.map(([k, l]) => { const p = proj(k), rd = p ? rfd.s[k] / p : null, ro = p ? (rfd.s[k] + (oosFix(k)) / 2) / p : null, sv = !p ? ['', 'No demand'] : rfd.s[k] === 0 ? ['crit', 'Critical'] : rd < 1 ? ['high', 'High risk'] : rd < 2 ? ['risk', 'At risk'] : ['ok', 'OK']; return `<tr${go('rfd::' + k)}><td>${l}</td><td>${rfd.s[k]}</td><td>${hasProj ? p : '<span class="na">—</span>'}</td><td><b>${dTxt(rd)}</b></td><td>${dTxt(ro)}</td><td>${hasProj ? `<span class="sv ${sv[0]}">${sv[1]}</span>` : ''}</td></tr>`; }).join('')}</tbody></table></div>
+      <div class="sub">Needed = bikes to keep ready per day · Runway = RFD ÷ Needed</div></div>
     <div class="card c3" style="--k:var(--slate)"><div class="label">EOD fleet audit</div>
       <div class="pair"><div><span>System</span><div class="value">${sys}</div></div><div><span>Physical</span>${phys === null ? '<div class="note">Not counted yet</div>' : `<div class="value">${phys}</div>`}</div></div>
       <div class="sub">${phys === null ? 'System = RFD + OOS' : (split ? `RFD ${m.physical_rfd} of ${snap[0]}, OOS ${m.physical_oos} of ${snap[1]}` : pd === 0 ? 'Matches the system' : `${Math.abs(pd)} ${pd < 0 ? 'less' : 'more'} than the system`) + cAt}</div>${!TV && D.can_enter ? `<button class="btn red auditbtn" type="button" data-enter>${phys === null ? 'Enter physical count' : 'Change the count'}</button>` : ''}</div>
