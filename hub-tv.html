@@ -312,6 +312,7 @@ function render() {
   const rfd = stat('RFD'), oos = stat('OOS');
   const typeToday = (t) => sum((r) => r.metric === 'oos_type' && r.detail === t && r.day === today);
   const fleet = sum((r) => r.metric === 'status'), pdi = stat('pdi').tot, recOpen = sum((r) => r.metric === 'rec_no_tripend');
+  const partsTot = sum((r) => r.metric === 'parts_total'), partsIn = sum((r) => r.metric === 'parts_in_stock');
   const noDep = DEMO && HUB !== 'RR Nagar';
   const dep = sum((r) => r.metric === 'deployed' && r.day === today), sub = sum((r) => r.metric === 'submission' && r.day === today), exch = sum((r) => r.metric === 'exchange' && r.day === today), recIn = sum((r) => r.metric === 'recovery_in' && r.day === today), net = dep - sub - exch - recIn;
   const hasSvc = rows.some((r) => r.metric === 'service_7d'), svc = sum((r) => r.metric === 'service_7d' && r.day === today);
@@ -354,7 +355,7 @@ function render() {
         <div class="bars">${age.map(([a, n], i) => `<div class="bar"><span>${a.replace('above', '>')}</span><div><i style="width:${Math.round(100 * n / maxAge)}%;background:${i === 4 ? 'var(--pink)' : i === 3 ? 'var(--amber)' : 'var(--sky)'}"></i></div><b>${n}</b></div>`).join('')}</div></div>
       ${chips(oos)}</div>
     <div class="card c2" style="--k:var(--indigo)"><div class="label">Available today</div><div class="pair" style="grid-template-columns:1fr"><div><span>Ops exec</span><div class="value">${val(m.ops_exec)}</div></div><div><span>Technicians servicing today</span><div class="value">${val(techShown)}</div></div></div></div>
-    <div class="card c2" style="--k:var(--sky)"><div class="label">Parts &amp; offers</div><div class="pair" style="grid-template-columns:1fr"><div><span>Parts (MSL)</span><div class="value">${val(m.parts_vis)}</div></div><div><span>Offers</span><div class="value">${val(m.offers_vis)}</div></div></div></div>
+    <div class="card c2" style="--k:var(--sky)"><div class="label">Parts &amp; offers</div><div class="pair" style="grid-template-columns:1fr"><div><span>Parts (MSL)</span><div class="value">${partsTot ? Math.round(100 * partsIn / partsTot) + '%' : val(m.parts_vis)}</div>${partsTot ? `<div class="sub">${partsIn} of ${partsTot} parts in stock</div>` : ''}</div><div><span>Offers</span><div class="value">${val(m.offers_vis)}</div></div></div></div>
 
     <div class="kpis">
       ${kpi('Deployment', noDep ? '<span class="na">—</span>' : dep, 'var(--sky)', 'handed to riders today')}
