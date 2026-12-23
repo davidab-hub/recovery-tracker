@@ -116,6 +116,7 @@
       <p class="err" id="loginErr"></p>
       <button class="big-btn hidden" type="button" id="installBtn" style="background:#111827">⬇ Install Bounce app</button>
       <button class="link-btn" type="button" id="swapLogin">Office staff? Sign in with email</button>
+      <a class="link-btn" href="hub-productivity.html" style="display:block;text-align:center;text-decoration:none">Hub manager? Sign in with your hub</a>
     </div>
     <p class="help">Forgot your PIN? Ask your manager for a new one.</p>
   </section>
@@ -311,6 +312,8 @@
       me = session?.user || null;
       $('frames').innerHTML = ''; $('menu').classList.add('hidden');
       if (!session) { $('app').classList.add('hidden'); $('login').classList.remove('hidden'); return; }
+      // Hub logins (manager / TV) only have the hub page: go straight there, never into the app
+      if (/@hub\.bounce\.invalid$/i.test(me.email || '')) { location.replace(/-tv@/i.test(me.email) ? 'hub-tv.html' : 'hub-productivity.html'); return; }
       $('login').classList.add('hidden'); $('app').classList.remove('hidden');
       // A person can have several roles (QC + Recovery + Police …): they get every section of every role
       let offline = false;

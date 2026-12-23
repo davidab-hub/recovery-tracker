@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="light" class="hubuser">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -776,7 +776,7 @@ async function start() {
     if (error && D && !/not signed in|not set up|JWT|expired/i.test(error.message)) return;            /* short network problem: keep the last numbers */
     if (error) { $('board').classList.add('hidden'); $('login').classList.remove('hidden'); $('msg').textContent = /not signed in/.test(error.message) ? '' : /not set up/.test(error.message) ? 'Please sign in with your hub and PIN.' : error.message; return; }
     if (!TV && data.hub_login && !data.can_enter) { location.replace('hub-tv.html?hub=' + encodeURIComponent(data.hubs[0])); return; }   /* a TV login only shows the TV dashboard */
-    D = data; document.documentElement.classList.toggle('hubuser', !!D.hub_login); $('login').classList.add('hidden'); $('board').classList.remove('hidden');
+    D = data; document.documentElement.classList.toggle('hubuser', !D.admin); $('login').classList.add('hidden'); $('board').classList.remove('hidden');
     if (!HUB) { const h = D.hubs || []; if (h.length === 1) HUB = h[0]; else { HUB = h[0] || ''; return window.__load(); } }
     const first = $('board').dataset.shown !== '1'; $('board').dataset.shown = '1'; render();
     if (first && window.__fsShow) setTimeout(window.__fsShow, 600);
