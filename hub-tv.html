@@ -2122,6 +2122,181 @@ html.tv .techcols.mid td {
   padding-top: .08rem !important;
   padding-bottom: .08rem !important;
 }
+.dh .sub {
+  white-space: nowrap;
+  margin-top: 0;
+}
+.mdl.deep .list td:nth-child(4) {
+  white-space: normal;
+  min-width: 11rem;
+}
+@media (max-width: 640px) {
+  .cards > .c2.full {
+    grid-column: 1 / -1;
+  }
+}
+@media (min-width: 1181px) {
+  html:not(.tv) .avl .pair {
+    flex: 1;
+    align-content: space-around;
+  }
+  html:not(.tv) .avl .pair > div:last-child .value {
+    font-size: 4rem;
+    line-height: 1.05;
+  }
+}
+html.tv .card.c2.solo .value.big {
+  font-size: 9.5rem;
+  line-height: .95;
+}
+html.tv .has-x .value.big {
+  font-size: 7.4rem;
+  line-height: .95;
+}
+html.tv .has-x .tvx {
+  margin-top: auto;
+  margin-bottom: auto;
+}
+html.tv .has-x .tvx .value.nm:not(.sm) {
+  font-size: 2.05rem !important;
+}
+.mdl.deep .box {
+  width: min(100%, 980px);
+  max-height: 92vh;
+  overflow: auto;
+}
+.mdl.deep .list {
+  overflow: visible;
+  min-height: 0;
+}
+.mdl.deep .find {
+  order: 2;
+}
+.mdl.deep .list {
+  order: 3;
+}
+@media (max-width: 760px) {
+  .mdl.deep .list {
+    overflow-x: auto;
+    flex: none;
+  }
+}
+#bkD h4 {
+  margin: 0 0 6px;
+  font-size: .95rem;
+  font-weight: 900;
+}
+.dtiles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 12px;
+}
+.dtiles > div,
+.dbox {
+  background: var(--soft);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.dtiles span {
+  display: block;
+  font-size: .78rem;
+  font-weight: 700;
+  color: var(--text-2);
+}
+.dtiles b {
+  font-size: 1.45rem;
+  font-weight: 900;
+}
+.dtiles b.bad {
+  color: var(--bad);
+}
+.dbox {
+  margin-top: 10px;
+}
+.dtwo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.dbox table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .88rem;
+}
+.dbox td {
+  padding: 5px 6px;
+  font-weight: 700;
+  border-top: 1px solid var(--border);
+}
+.dbox td + td {
+  text-align: right;
+  white-space: nowrap;
+}
+.dr {
+  display: grid;
+  grid-template-columns: 6.4rem 1fr 4.6rem 4.2rem;
+  gap: 10px;
+  align-items: center;
+  padding: 4px 6px;
+  font-size: .86rem;
+  font-weight: 700;
+  border-radius: 6px;
+}
+.dr > div {
+  height: .8rem;
+}
+.dr i {
+  display: block;
+  height: 100%;
+  background: var(--red);
+  border-radius: 0 4px 4px 0;
+}
+.dr b {
+  text-align: right;
+  font-weight: 900;
+}
+.dr em {
+  font-style: normal;
+  color: var(--text-2);
+  text-align: right;
+}
+[data-df] {
+  cursor: pointer;
+}
+[data-df]:hover,
+[data-df].on {
+  background: var(--card);
+}
+[data-df].on {
+  box-shadow: inset 3px 0 0 var(--red);
+}
+.dfil {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+  min-height: 34px;
+}
+#bkD .dfil h4 {
+  margin: 0;
+}
+@media (max-width: 640px) {
+  .dtiles {
+    grid-template-columns: 1fr 1fr;
+  }
+  .dtwo {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .dr {
+    grid-template-columns: 5.2rem 1fr 4rem;
+  }
+  .dr em {
+    display: none;
+  }
+}
 .auditbtn {
   margin-top: 8px;
   align-self: flex-start;
@@ -2472,6 +2647,266 @@ html.tv .tvx .value.nm.sm {
 .pair .addbtn {
   display: block;
 }
+.big2 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 1;
+}
+.big2 .value.xl {
+  font-size: 8.4rem;
+  line-height: .95;
+  margin-left: -.04em;
+}
+.big2 .value.xl.d3 {
+  font-size: 6rem;
+}
+.big2 .pct {
+  text-align: right;
+  margin-left: 10px;
+}
+.pct b {
+  display: block;
+  font-size: 2.1rem;
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -.02em;
+  font-variant-numeric: tabular-nums;
+}
+.pct span {
+  display: block;
+  font-size: .78rem;
+  font-weight: 700;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.cards > .c5:nth-child(2) .pct b,
+.cards > .c5:nth-child(2) .pct span {
+  color: #fff;
+}
+html:not(.tv) .cards > .c5:nth-child(2) .split {
+  flex: 1;
+}
+html:not(.tv) .oosn .value.xl {
+  font-size: 5rem;
+  line-height: 1;
+}
+html:not(.tv) .oosn .value.xl.d3 {
+  font-size: 4.2rem;
+}
+html:not(.tv) .cards > .c5:nth-child(2) .bars {
+  align-self: stretch;
+  justify-content: space-evenly;
+}
+html:not(.tv) .cards > .c5:nth-child(2) .bar {
+  font-size: .88rem;
+  grid-template-columns: 5.2rem 1fr 2rem;
+}
+html:not(.tv) .cards > .c5:nth-child(2) .bar b {
+  font-size: 1.15rem;
+}
+html:not(.tv) .cards > .c5:nth-child(2) .bar div {
+  height: .9rem;
+}
+html:not(.tv) .chip b {
+  font-size: 1.75rem;
+}
+html:not(.tv) .chip span {
+  font-size: .8rem;
+}
+@media (min-width: 1181px) {
+  html:not(.tv) .cards > .card {
+    align-self: stretch !important;
+  }
+  html:not(.tv) .cards > .card .tblwrap {
+    flex: 1;
+  }
+  html:not(.tv) .cards > .card .tblwrap > table {
+    height: 100%;
+  }
+  html:not(.tv) .aud .pair {
+    flex: 1;
+    align-content: center;
+  }
+  html:not(.tv) .aud .pair .value {
+    font-size: 2.9rem;
+  }
+  html:not(.tv) .kpis .label {
+    white-space: nowrap;
+    letter-spacing: -.03em;
+  }
+}
+@media (max-width: 640px) {
+  html:not(.tv) .big2 .value.xl {
+    font-size: 5.4rem;
+  }
+}
+html.tv .big2 .value.xl {
+  font-size: 10.6rem;
+  line-height: .9;
+  margin-top: 0;
+}
+html.tv .big2 .value.xl.d3 {
+  font-size: 7.7rem;
+}
+html.tv .pct b {
+  font-size: 3rem;
+  line-height: 1;
+}
+html.tv .pct span {
+  font-size: 1.1rem;
+  line-height: 1.2;
+}
+html.tv .cards > .c5:nth-child(2) .split {
+  flex: 1;
+}
+html.tv .oosn .pct {
+  display: flex;
+  align-items: baseline;
+  margin-top: .3rem;
+}
+html.tv .oosn .pct b {
+  font-size: 2.3rem;
+  margin-right: .5rem;
+}
+html.tv .oosn .value.xl.d3 {
+  font-size: 6.4rem;
+}
+html.tv .cards > .c5:nth-child(2) .bars {
+  align-self: stretch;
+  justify-content: space-evenly;
+  padding: .2rem 0;
+}
+html.tv .tblwrap {
+  flex: 1;
+  min-height: 0;
+}
+html.tv .tblwrap > table {
+  height: 100%;
+}
+html.tv .tblwrap.rw table {
+  font-size: 1.55rem;
+}
+html.tv .techcols {
+  flex: 1;
+  min-height: 0;
+}
+html.tv .aud .pair .value {
+  font-size: 4.4rem;
+  line-height: 1;
+}
+html.tv .aud .pair {
+  flex: 1;
+  align-content: center;
+  margin-top: 0;
+}
+@media (min-width: 1181px) {
+  .cards > .c5.n4 {
+    grid-column: span 4;
+  }
+}
+html.tv .cards > .c5.n4 {
+  grid-column: span 4;
+}
+.dmg.wide {
+  grid-column: 1 / -1;
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+}
+.dh {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+.dh .sub {
+  text-align: right;
+}
+.dch {
+  display: flex;
+  align-items: flex-end;
+  margin-top: 12px;
+  border-bottom: 0;
+}
+.dch > div {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  margin: 0 3px;
+}
+.dch b {
+  display: block;
+  font-size: .8rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+.dch i {
+  display: block;
+  background: #eda3a6;
+  border-radius: 4px 4px 0 0;
+}
+.dch .now i {
+  background: #d3222a;
+}
+.pair .dch span,
+.dch span {
+  display: block;
+  font-size: .72rem;
+  font-weight: 700;
+  color: var(--text-2);
+  margin-top: 3px;
+  white-space: nowrap;
+}
+html.tv .prow {
+  display: flex;
+  align-items: center;
+}
+html.tv .prow > div + div {
+  flex: 1;
+  min-width: 0;
+  margin-left: 1.2rem;
+}
+html.tv .prow .value {
+  font-size: 3.3rem;
+}
+html.tv .prow .sub {
+  white-space: nowrap;
+  margin-top: .15rem;
+  font-size: .95rem;
+}
+html.tv .has-ch .tvx {
+  margin-top: .3rem;
+  padding-top: .3rem;
+}
+html.tv .has-ch .dh span {
+  display: block;
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--text-2);
+}
+html.tv .has-ch .tvx.dmg .value {
+  font-size: 2.3rem;
+  line-height: 1;
+}
+html.tv .has-ch .dh .sub {
+  line-height: 1.15;
+}
+html.tv .dch {
+  margin-top: .5rem;
+}
+html.tv .dch b {
+  font-size: 1.1rem;
+  line-height: 1.15;
+}
+html.tv .dch span {
+  font-size: .95rem;
+  margin-top: .05rem;
+  line-height: 1.15;
+}
+html.tv .has-ch .dch + .sub {
+  margin-top: .4rem;
+  font-size: .95rem;
+  white-space: nowrap;
+}
 .mis {
   display: flex;
   align-items: center;
@@ -2559,7 +2994,8 @@ html.tv .hoff.md div {
   font-size: 1.25rem;
 }
 html.tv .hoff.lg div {
-  font-size: 1rem;
+  font-size: .95rem;
+  line-height: 1.1;
 }
 html.tv .card.has-x .value.big {
   font-size: 5rem;
@@ -2624,6 +3060,7 @@ html.tv .card.has-x .sub {
 <div class="mdl" id="bkModal"><div class="box" role="dialog" aria-modal="true" aria-labelledby="bkT">
   <div class="top"><div><h3 id="bkT"></h3><p id="bkS"></p></div><button class="btn" id="bkX" type="button">Close</button></div>
   <div class="find"><input type="search" id="bkQ" placeholder="Search bike number" aria-label="Search bike number"><button class="btn" id="bkCsv" type="button">Download</button></div>
+  <div id="bkD"></div>
   <div class="list" id="bkL"></div>
 </div></div>
 <div class="mdl" id="enModal"><form class="box" id="enF" role="dialog" aria-modal="true" aria-labelledby="enT">
@@ -2762,7 +3199,12 @@ function render() {
   const cAt = phys !== null && D.physical_at ? " · counted " + new Date(D.physical_at).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" }) : "";
   const sgn = (n) => (n > 0 ? "+" : n < 0 ? "−" : "") + Math.abs(n);
   const dm = D.damage ? D.damage.split("|").map(Number) : null;
+  const dd = dm && D.damage_days ? D.damage_days.split(",").map(Number) : null, d7 = dd && dd.length === 14 ? dd.slice(7) : null, sum7 = (a) => a.reduce((x, y) => x + y, 0);
+  const kTxt = (v) => v >= 1e5 ? (v / 1e5).toFixed(1).replace(".0", "") + "L" : v >= 1e4 ? Math.round(v / 1e3) + "k" : v >= 1e3 ? (v / 1e3).toFixed(1).replace(".0", "") + "k" : v;
+  const dChart = d7 ? '<div class="dch">'.concat(d7.map((v, i) => '<div class="'.concat(i === 6 ? "now" : "", '" title="').concat(rs(v), '"><b>').concat(kTxt(v), '</b><i style="height:').concat((v > 0 ? Math.max(0.12, v / Math.max(1, ...d7) * (TV ? 3.2 : 4.4)) : 0.06).toFixed(2), 'rem"></i><span>').concat(i === 6 ? "Today" : (/* @__PURE__ */ new Date(addDay(today, i - 6) + "T00:00:00Z")).toLocaleDateString("en-IN", { weekday: "short", timeZone: "UTC" }), "</span></div>")).join(""), "</div>") : "";
+  const dBox = d7 ? '<span>Damage leakage this month</span><div class="dh"><div><div class="value'.concat(dm[3] > 0 ? " bad" : "", '">').concat(rs(dm[3]), '</div></div><div class="sub">Today ').concat(rs(dm[4]), "<br>Last 7 days ").concat(rs(sum7(d7)), "</div></div>").concat(dChart) : "";
   const go = (p) => TV ? "" : ' data-p="'.concat(esc(p), '" tabindex="0" role="button"');
+  const pctB = (n) => fleet ? '<div class="pct"><b>'.concat(Math.round(100 * n / fleet), "%</b><span>of ").concat(fleet, " bikes</span></div>") : "";
   const chips = (o, p) => '<div class="chips">'.concat(SEG.map(([k, l]) => '<div class="chip"'.concat(go(p + "::" + k), "><b>").concat(o.s[k], "</b><span>").concat(l, "</span></div>")).join(""), "</div>");
   const kpi = (label, v, sub2, cls, op, box, p) => '<div class="card '.concat(box || "", '"').concat(p ? go(p) : "").concat(op ? ' data-op="'.concat(op, '"') : "", '><div class="label">').concat(label, '</div><div class="value ').concat(cls || "", '">').concat(v, '</div><div class="sub">').concat(sub2, "</div></div>");
   const has = (v) => v !== void 0 && v !== null && v !== "";
@@ -2780,10 +3222,10 @@ function render() {
   const dateTxt = nowD().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
   const upd = D.synced_at ? new Date(D.synced_at).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" }) : "—";
   const dark = document.documentElement.getAttribute("data-theme") === "dark";
-  $("board").innerHTML = '\n  <header class="hero">\n    <div class="hrow">\n      <div>'.concat(TV ? '<img class="tvlogo" src="logo.png" alt="" onerror="this.remove()">' : "", '<div class="eyebrow">Bounce Hub Productivity</div><div class="hubline"><h1>').concat(esc(HUB), "</h1>").concat(hubPick, '</div><span class="sub">').concat(dateTxt, "</span></div>\n      ").concat(TV && offers.length ? '<div class="hoff'.concat(offers.join("").length > 130 ? " lg" : offers.join("").length > 62 ? " md" : "", '"><span>Offers</span><div>').concat(offers.map(esc).join(" &nbsp;•&nbsp; "), "</div></div>") : "", '<div class="hact">').concat(TV ? '<span class="clk" id="fleetTv" style="font-size:1.5rem">Total fleet '.concat(fleet, '</span><span class="clk" id="clk"></span>') : "").concat(TV ? "" : "".concat(D.admin ? '<button class="tbtn" type="button" data-hublogins style="font-size:.8rem;font-weight:700">Hub logins</button><button class="tbtn" type="button" data-msl title="Upload the MSL file from the Parts Dashboard" style="font-size:.8rem;font-weight:700">Upload MSL</button>' : "").concat(D.can_enter ? '<button class="tbtn" type="button" data-enter style="font-size:.8rem;font-weight:700">✎ Update today</button>' : "", '<button class="tbtn" id="tvBtn" type="button" style="font-size:.8rem;font-weight:600">📺 Connect to TV</button>'), '<span class="synced ').concat(stale ? "old" : "", '"><i></i>').concat(REFRESHING ? "Refreshing from Metabase… · " : stale ? "Data is old · " : "", "Updated ").concat(upd, "</span>").concat(TV ? "" : '<button class="tbtn" id="rfBtn" type="button" title="Get fresh data from Metabase now" aria-label="Refresh now">↻</button>').concat(TV ? "" : '<button class="tbtn" id="thm" aria-label="Light or dark">'.concat(dark ? "☀" : "☾", "</button>").concat(D.hub_login ? '<button class="tbtn" type="button" data-out id="outBtn">Log out</button>' : ""), '</div>\n    </div>\n    <div class="glance">\n      <div').concat(go("fleet"), "><b>").concat(fleet, "</b><span>Total fleet</span></div>\n      <div").concat(go("rfd"), "><b>").concat(rfd.tot, "</b><span>Ready (RFD)</span></div>\n      <div").concat(go("oos"), "><b>").concat(oos.tot, "</b><span>Out of service</span></div>\n      <div").concat(go("dep"), "><b>").concat(noDep ? "—" : dep, "</b><span>Deployed today</span></div>\n      <div").concat(go("pre"), "><b>").concat(preTot, '</b><span>Prebooked today</span></div>\n    </div>\n  </header>\n\n  <div class="cards">\n    <div class="card c3"').concat(go("rfd"), '><div class="label">Ready to deploy (RFD)</div><div class="value xl good">').concat(rfd.tot, "</div>").concat(fleet ? '<div class="sub">'.concat(Math.round(100 * rfd.tot / fleet), "% of ").concat(fleet, " bikes</div>") : "").concat(chips(rfd, "rfd"), '</div>\n    <div class="card c5"').concat(go("oos"), '><div class="label">Out of service (OOS)</div>\n      <div class="split"><div class="value xl bad">').concat(oos.tot, '</div>\n        <div class="bars">').concat(age.map(([a, n], i) => '<div class="bar"'.concat(go("oos:" + a), "><span>").concat(a.replace("above", ">"), '</span><div><i style="width:').concat(Math.round(100 * n / maxAge), "%;background:").concat(i === 4 ? "var(--pink)" : i === 3 ? "var(--amber)" : "var(--sky)", '"></i></div><b>').concat(n, "</b></div>")).join(""), "</div></div>\n      ").concat(chips(oos, "oos"), "</div>\n    ").concat(TV && has(techShown) ? '<div class="card c2'.concat(ops.length ? " has-x" : "", '"><div class="label">Technicians today</div><div class="value big">').concat(esc(techShown), "</div>").concat(ops.length ? '<div class="tvx"><span>Ops Executives</span>'.concat(stackL(ops, ops.length > 2 || ops.some((x) => x.length > 16) ? "sm" : "", 4), "</div>") : '<div class="sub">working on job cards</div>', "</div>") : '<div class="card c2"'.concat(go("tech"), '><div class="label">Available today</div><div class="pair" style="grid-template-columns:1fr"><div><span>Ops Executives</span>').concat(ops.length ? stackL(ops, "", 4) : D.can_enter && !TV ? "" : '<div class="value">'.concat(val(""), "</div>")).concat(!TV && D.can_enter ? '<button class="btn red addbtn" type="button" data-enter="enOps">'.concat(ops.length ? "Change" : "+ Add names", "</button>") : "", "</div><div").concat(go("tech"), '><span>Technicians servicing</span><div class="value">').concat(val(techShown), "</div></div></div></div>"), '\n    <div class="card c2').concat(dm ? " has-dmg" : "", '"').concat(PF ? go("parts") : "", '><div class="label">').concat(TV ? "Parts (MSL)" : "Parts &amp; offers", "</div>").concat(TV ? '<div class="value big">'.concat(partsTxt, "</div>").concat(partsBar).concat(dm ? '<div class="tvx dmg"><span>Damage leakage (loss)</span><div class="value'.concat(dm[3] > 0 ? " bad" : "", '">').concat(rs(dm[3]), '</div><div class="sub">this month · today ').concat(rs(dm[4]), "</div></div>") : "") : '<div class="pair" style="grid-template-columns:1fr"><div><span>Parts (MSL)</span><div class="value">'.concat(partsTxt, "</div>").concat(partsBar, "</div>").concat(dm ? '<div class="dmg"'.concat(go("dmg"), '><span>Damage leakage (loss)</span><div class="value').concat(dm[3] > 0 ? " bad" : "", '">').concat(rs(dm[3]), '</div><div class="sub">this month · today ').concat(rs(dm[4]), "</div></div>") : "", "<div><span>Offers</span>").concat(offers.length ? stackL(offers, "of", 9) : D.can_enter ? "" : '<div class="value">'.concat(val(""), "</div>")).concat(D.can_enter ? '<button class="btn red addbtn" type="button" data-enter="enOf">'.concat(offers.length ? "Change" : "+ Add offers", "</button>") : "", "</div></div>"), '</div>\n\n    <div class="kpis flow">\n      ').concat(kpi("Deployment", noDep ? '<span class="na">—</span>' : dep, "handed to riders today", "", "", "", "dep"), "\n      ").concat(kpi("Submission", sub, "returned by riders today", "", "−", "", "sub"), "\n      ").concat(kpi("Exchange", exch, "exchanged at the hub today", "", "−", "", "exch"), "\n      ").concat(kpi("Recovery", recIn, "recovered, moved to hub today", "", "−", "", "rec"), "\n      ").concat(kpi("Net Deployment", noDep ? '<span class="na">—</span>' : (net > 0 ? "+" : net < 0 ? "−" : "") + Math.abs(net), net < 0 ? "more bikes came in than went out" : net > 0 ? "more bikes went out than came in" : "bikes out equals bikes in", "", "=", "net" + (!noDep && net < 0 ? " neg" : ""), "net"), '\n    </div>\n    <div class="kpis">\n      ').concat(kpi("Prebooking Today", preTot, "paid, waiting for the rider", "", "", "", "pre"), "\n      ").concat(kpi("Running Repair", typeToday("Running Repair"), "in-trip issues today", "", "", "", "rr"), "\n      ").concat(kpi("Service Quality", hasSvc ? svc : '<span class="na">—</span>', "back within 7 days", "", "", "", "svc"), "\n      ").concat(kpi("Recovered, trip end not done", recOpen, "booking still open", recOpen > 0 ? "bad" : "", "", "", "ro"), "\n      ").concat(kpi("PDI", pdi, "pre-delivery inspection", "", "", "", "pdi"), '\n    </div>\n\n    <div class="card c5"').concat(go("rfd"), ' style="--k:var(--violet)"><div class="label">Runway · days of ready bikes left</div>\n      <div class="tblwrap rw"><table><thead><tr><th></th><th>RFD</th><th>Needed</th><th>Runway</th><th>+50% OOS</th><th></th></tr></thead><tbody>').concat(SEG.map(([k, l]) => {
+  $("board").innerHTML = '\n  <header class="hero">\n    <div class="hrow">\n      <div>'.concat(TV ? '<img class="tvlogo" src="logo.png" alt="" onerror="this.remove()">' : "", '<div class="eyebrow">Bounce Hub Productivity</div><div class="hubline"><h1>').concat(esc(HUB), "</h1>").concat(hubPick, '</div><span class="sub">').concat(dateTxt, "</span></div>\n      ").concat(TV && offers.length ? '<div class="hoff'.concat(offers.join("").length > 130 ? " lg" : offers.join("").length > 62 ? " md" : "", '"><span>Offers</span><div>').concat(offers.map(esc).join(" &nbsp;•&nbsp; "), "</div></div>") : "", '<div class="hact">').concat(TV ? '<span class="clk" id="fleetTv" style="font-size:1.5rem">Total fleet '.concat(fleet, '</span><span class="clk" id="clk"></span>') : "").concat(TV ? "" : "".concat(D.admin ? '<button class="tbtn" type="button" data-hublogins style="font-size:.8rem;font-weight:700">Hub logins</button><button class="tbtn" type="button" data-msl title="Upload the MSL file from the Parts Dashboard" style="font-size:.8rem;font-weight:700">Upload MSL</button>' : "").concat(D.can_enter ? '<button class="tbtn" type="button" data-enter style="font-size:.8rem;font-weight:700">✎ Update today</button>' : "", '<button class="tbtn" id="tvBtn" type="button" style="font-size:.8rem;font-weight:600">📺 Connect to TV</button>'), '<span class="synced ').concat(stale ? "old" : "", '"><i></i>').concat(REFRESHING ? "Refreshing from Metabase… · " : stale ? "Data is old · " : "", "Updated ").concat(upd, "</span>").concat(TV ? "" : '<button class="tbtn" id="rfBtn" type="button" title="Get fresh data from Metabase now" aria-label="Refresh now">↻</button>').concat(TV ? "" : '<button class="tbtn" id="thm" aria-label="Light or dark">'.concat(dark ? "☀" : "☾", "</button>").concat(D.hub_login ? '<button class="tbtn" type="button" data-out id="outBtn">Log out</button>' : ""), '</div>\n    </div>\n    <div class="glance">\n      <div').concat(go("fleet"), "><b>").concat(fleet, "</b><span>Total fleet</span></div>\n      <div").concat(go("rfd"), "><b>").concat(rfd.tot, "</b><span>Ready (RFD)</span></div>\n      <div").concat(go("oos"), "><b>").concat(oos.tot, "</b><span>Out of service</span></div>\n      <div").concat(go("dep"), "><b>").concat(noDep ? "—" : dep, "</b><span>Deployed today</span></div>\n      <div").concat(go("pre"), "><b>").concat(preTot, '</b><span>Prebooked today</span></div>\n    </div>\n  </header>\n\n  <div class="cards">\n    <div class="card c3"').concat(go("rfd"), '><div class="label">Ready to deploy (RFD)</div><div class="big2"><div class="value xl good').concat(rfd.tot > 99 ? " d3" : "", '">').concat(rfd.tot, "</div>").concat(pctB(rfd.tot), "</div>").concat(chips(rfd, "rfd"), '</div>\n    <div class="card c5').concat(d7 ? " n4" : "", '"').concat(go("oos"), '><div class="label">Out of service (OOS)</div>\n      <div class="split"><div class="oosn"><div class="value xl bad').concat(oos.tot > 99 ? " d3" : "", '">').concat(oos.tot, "</div>").concat(pctB(oos.tot), '</div>\n        <div class="bars">').concat(age.map(([a, n], i) => '<div class="bar"'.concat(go("oos:" + a), "><span>").concat(a.replace("above", ">"), '</span><div><i style="width:').concat(Math.round(100 * n / maxAge), "%;background:").concat(i === 4 ? "var(--pink)" : i === 3 ? "var(--amber)" : "var(--sky)", '"></i></div><b>').concat(n, "</b></div>")).join(""), "</div></div>\n      ").concat(chips(oos, "oos"), "</div>\n    ").concat(TV && has(techShown) ? '<div class="card c2'.concat(ops.length ? " has-x" : " solo", '"><div class="label">Technicians today</div><div class="value big">').concat(esc(techShown), "</div>").concat(ops.length ? '<div class="tvx"><span>Ops Executives</span>'.concat(stackL(ops, ops.length > 2 || ops.some((x) => x.length > 16) ? "sm" : "", 4), "</div>") : '<div class="sub">working on job cards</div>', "</div>") : '<div class="card c2 avl'.concat(d7 ? " full" : "", '"').concat(go("tech"), '><div class="label">Available today</div><div class="pair" style="grid-template-columns:1fr"><div><span>Ops Executives</span>').concat(ops.length ? stackL(ops, "", 4) : D.can_enter && !TV ? "" : '<div class="value">'.concat(val(""), "</div>")).concat(!TV && D.can_enter ? '<button class="btn red addbtn" type="button" data-enter="enOps">'.concat(ops.length ? "Change" : "+ Add names", "</button>") : "", "</div><div").concat(go("tech"), '><span>Technicians servicing</span><div class="value">').concat(val(techShown), "</div></div></div></div>"), '\n    <div class="card ').concat(d7 ? "c3 has-ch" : dm ? "c2 has-dmg" : "c2", '"').concat(PF ? go("parts") : "", '><div class="label">').concat(TV ? "Parts (MSL)" : "Parts &amp; offers", "</div>").concat(TV && d7 ? '<div class="prow"><div class="value">'.concat(partsTxt, "</div><div>").concat(partsBar.replace(" parts at MSL", ""), '</div></div><div class="tvx dmg">').concat(dBox, "</div>") : TV ? '<div class="value big">'.concat(partsTxt, "</div>").concat(partsBar).concat(dm ? '<div class="tvx dmg"><span>Damage leakage this month</span><div class="value'.concat(dm[3] > 0 ? " bad" : "", '">').concat(rs(dm[3]), '</div><div class="sub">this month · today ').concat(rs(dm[4]), "</div></div>") : "") : '<div class="pair"'.concat(d7 ? "" : ' style="grid-template-columns:1fr"', '><div><span>Parts (MSL)</span><div class="value">').concat(partsTxt, "</div>").concat(partsBar, "</div>").concat(dm && !d7 ? '<div class="dmg"'.concat(go("dmg"), '><span>Damage leakage this month</span><div class="value').concat(dm[3] > 0 ? " bad" : "", '">').concat(rs(dm[3]), '</div><div class="sub">this month · today ').concat(rs(dm[4]), "</div></div>") : "", "<div><span>Offers</span>").concat(offers.length ? stackL(offers, "of", 9) : D.can_enter ? "" : '<div class="value">'.concat(val(""), "</div>")).concat(D.can_enter ? '<button class="btn red addbtn" type="button" data-enter="enOf">'.concat(offers.length ? "Change" : "+ Add offers", "</button>") : "", "</div>").concat(d7 ? '<div class="dmg wide"'.concat(go("dmg"), ">").concat(dBox, "</div>") : "", "</div>"), '</div>\n\n    <div class="kpis flow">\n      ').concat(kpi("Deployment", noDep ? '<span class="na">—</span>' : dep, "handed to riders today", "", "", "", "dep"), "\n      ").concat(kpi("Submission", sub, "returned by riders today", "", "−", "", "sub"), "\n      ").concat(kpi("Exchange", exch, "exchanged at the hub today", "", "−", "", "exch"), "\n      ").concat(kpi("Recovery", recIn, "recovered, moved to hub today", "", "−", "", "rec"), "\n      ").concat(kpi("Net Deployment", noDep ? '<span class="na">—</span>' : (net > 0 ? "+" : net < 0 ? "−" : "") + Math.abs(net), net < 0 ? "more bikes came in than went out" : net > 0 ? "more bikes went out than came in" : "bikes out equals bikes in", "", "=", "net" + (!noDep && net < 0 ? " neg" : ""), "net"), '\n    </div>\n    <div class="kpis">\n      ').concat(kpi("Prebooking Today", preTot, "paid, waiting for the rider", "", "", "", "pre"), "\n      ").concat(kpi("Running Repair", typeToday("Running Repair"), "in-trip issues today", "", "", "", "rr"), "\n      ").concat(kpi("Service Quality", hasSvc ? svc : '<span class="na">—</span>', "back within 7 days", "", "", "", "svc"), "\n      ").concat(kpi("Recovered, trip end not done", recOpen, "booking still open", recOpen > 0 ? "bad" : "", "", "", "ro"), "\n      ").concat(kpi("PDI", pdi, "pre-delivery inspection", "", "", "", "pdi"), '\n    </div>\n\n    <div class="card c5"').concat(go("rfd"), ' style="--k:var(--violet)"><div class="label">Runway · days of ready bikes left</div>\n      <div class="tblwrap rw"><table><thead><tr><th></th><th>RFD</th><th>Needed</th><th>Runway</th><th>+50% OOS</th><th></th></tr></thead><tbody>').concat(SEG.map(([k, l]) => {
     const p = proj(k), rd = p ? rfd.s[k] / p : null, ro = p ? (rfd.s[k] + oosFix(k) / 2) / p : null, sv = !p ? ["", "No demand"] : rfd.s[k] === 0 ? ["crit", "Critical"] : rd < 1 ? ["high", "High risk"] : rd < 2 ? ["risk", "At risk"] : ["ok", "OK"];
     return "<tr".concat(go("rfd::" + k), "><td>").concat(l, "</td><td>").concat(rfd.s[k], "</td><td>").concat(hasProj ? p : '<span class="na">—</span>', "</td><td><b>").concat(dTxt(rd), "</b></td><td>").concat(dTxt(ro), "</td><td>").concat(hasProj ? '<span class="sv '.concat(sv[0], '">').concat(sv[1], "</span>") : "", "</td></tr>");
-  }).join(""), '</tbody></table></div>\n      <div class="sub">Needed = bikes to keep ready per day · Runway = RFD ÷ Needed</div></div>\n    <div class="card c3"').concat(go("audit"), ' style="--k:var(--slate)"><div class="label">EOD fleet audit</div>\n      <div class="pair"><div><span>System</span><div class="value">').concat(sys, "</div></div><div><span>Physical</span>").concat(phys === null ? '<div class="note">Not counted yet</div>' : '<div class="value">'.concat(phys, "</div>"), "</div></div>\n      ").concat(phys === null ? "" : '<div class="mis '.concat(pd ? "bad" : split ? "warn" : "good", '"><span>Mismatch</span><b>').concat(sgn(pd), "</b></div>"), '<div class="sub">').concat(phys === null ? "System = RFD + OOS" : (split ? "RFD ".concat(sgn(Number(m.physical_rfd) - snap[0]), ", OOS ").concat(sgn(Number(m.physical_oos) - snap[1])) : pd === 0 ? "Matches the system" : "".concat(Math.abs(pd), " ").concat(pd < 0 ? "less" : "more", " than the system")) + cAt, "</div>").concat(!TV && D.can_enter ? '<button class="btn red auditbtn" type="button" data-enter="enR">'.concat(phys === null ? "Enter physical count" : "Change the count", "</button>") : "", '</div>\n    <div class="card c4"').concat(go("tech"), ' style="--k:var(--indigo)"><div class="label">Technician productivity · bikes today</div>\n      ').concat(techShow.length ? '<div class="techcols'.concat(techShow.length > 5 ? " many" : techShow.length > 4 ? " mid" : "", '">').concat((TV && techShow.length > 5 ? [techShow.slice(0, Math.ceil(techShow.length / 2)), techShow.slice(Math.ceil(techShow.length / 2))] : [techShow]).map((L) => '<div class="tblwrap"><table><thead><tr><th>Technician</th><th>Bikes</th><th>Done</th>'.concat(hasOpen && !(TV && techShow.length > 5) ? "<th>Open</th>" : "").concat(techShow.length > 4 ? "" : "<th></th>", "</tr></thead><tbody>").concat(L.map((t) => {
+  }).join(""), '</tbody></table></div>\n      <div class="sub">Needed = bikes to keep ready per day · Runway = RFD ÷ Needed</div></div>\n    <div class="card c3 aud"').concat(go("audit"), ' style="--k:var(--slate)"><div class="label">EOD fleet audit</div>\n      <div class="pair"><div><span>System</span><div class="value">').concat(sys, "</div></div><div><span>Physical</span>").concat(phys === null ? '<div class="note">Not counted yet</div>' : '<div class="value">'.concat(phys, "</div>"), "</div></div>\n      ").concat(phys === null ? "" : '<div class="mis '.concat(pd ? "bad" : split ? "warn" : "good", '"><span>Mismatch</span><b>').concat(sgn(pd), "</b></div>"), '<div class="sub">').concat(phys === null ? "System = RFD + OOS" : (split ? "RFD ".concat(sgn(Number(m.physical_rfd) - snap[0]), ", OOS ").concat(sgn(Number(m.physical_oos) - snap[1])) : pd === 0 ? "Matches the system" : "".concat(Math.abs(pd), " ").concat(pd < 0 ? "less" : "more", " than the system")) + cAt, "</div>").concat(!TV && D.can_enter ? '<button class="btn red auditbtn" type="button" data-enter="enR">'.concat(phys === null ? "Enter physical count" : "Change the count", "</button>") : "", '</div>\n    <div class="card c4"').concat(go("tech"), ' style="--k:var(--indigo)"><div class="label">Technician productivity · bikes today</div>\n      ').concat(techShow.length ? '<div class="techcols'.concat(techShow.length > 5 ? " many" : techShow.length > 4 ? " mid" : "", '">').concat((TV && techShow.length > 5 ? [techShow.slice(0, Math.ceil(techShow.length / 2)), techShow.slice(Math.ceil(techShow.length / 2))] : [techShow]).map((L) => '<div class="tblwrap"><table><thead><tr><th>Technician</th><th>Bikes</th><th>Done</th>'.concat(hasOpen && !(TV && techShow.length > 5) ? "<th>Open</th>" : "").concat(techShow.length > 4 ? "" : "<th></th>", "</tr></thead><tbody>").concat(L.map((t) => {
     var _a;
     return "<tr".concat(t.bikes ? "" : ' class="zero"').concat(go("tech:" + t.name), "><td>").concat(esc(t.name), "</td><td><b>").concat(t.bikes, "</b></td><td>").concat(t.done, "</td>").concat(hasOpen && !(TV && techShow.length > 5) ? "<td>".concat((_a = t.open) != null ? _a : "", "</td>") : "").concat(techShow.length > 4 ? "" : '<td class="prog"><div class="meter"><i style="width:'.concat(t.bikes ? Math.min(100, Math.round(100 * t.done / t.bikes)) : 0, '%"></i></div></td>'), "</tr>");
   }).join(""), "</tbody></table></div>")).join(""), '</div><div class="sub">').concat(hasOpen && !(TV && techShow.length > 5) ? "Bikes = moved today · Done = sent to FIQC or closed · Open = in hand now" : "Done = repair finished or job card closed since 7 am", "</div>") : D.jc && D.jc.length ? '<div class="tblwrap"><table><thead><tr><th>Technician</th><th>Cards</th></tr></thead><tbody>'.concat(D.jc.slice(0, 6).map((j) => "<tr><td>".concat(esc(j.technician), "</td><td><b>").concat(j.cards, "</b></td></tr>")).join(""), "</tbody></table></div>") : '<div class="empty">No job cards yet for this hub today.</div>', "</div>\n  </div>").concat(TV ? "" : fullData(today, tomorrow));
@@ -3068,6 +3510,53 @@ const LIST = {
     return [i.y || "", when(i.t), STAGE[s] || s, i.old ? "Open from earlier" : d ? "Done" : "Working on it"];
   }, 1]
 };
+function dmgDetail(L, cells) {
+  const q = D.damage.split("|").map(Number), days = (D.damage_days || "").split(",").map(Number).slice(-7), today = opDay(nowD());
+  const I = L.map((i) => {
+    const [a, c, w] = (i.x || "").split("|"), y = (i.y || "").length > 159 ? (i.y || "").replace(/,[^,]*$/, "") : i.y || "";
+    return { i, loss: a - c, why: w || "Other", model: segName(i.s), parts: [...new Set(y.split(", ").map((x) => x.trim()).filter(Boolean))], day: opDay(/* @__PURE__ */ new Date(i.t.replace(" ", "T") + ":00+05:30")) };
+  });
+  const dn = (d) => d === today ? "Today" : (/* @__PURE__ */ new Date(d + "T00:00:00Z")).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+  const by = (f) => {
+    const o = {};
+    I.forEach((x) => f(x).forEach((k) => {
+      o[k] = o[k] || [0, 0];
+      o[k][0]++;
+      o[k][1] += x.loss;
+    }));
+    return Object.entries(o).sort((a, b) => b[1][1] - a[1][1]);
+  };
+  const pt = by((x) => x.parts).sort((a, b) => b[1][0] - a[1][0]).slice(0, 8), mx = Math.max(1, ...days);
+  const tile = (l, v, c) => "<div><span>".concat(l, '</span><b class="').concat(c || "", '">').concat(v, "</b></div>");
+  const box = (t, h, R) => '<div class="dbox"><h4>'.concat(t, "</h4><table><tbody>").concat(R.length ? R.map(h).join("") : "<tr><td>None</td></tr>", "</tbody></table></div>");
+  const row = (f) => ([k, [n, v]]) => '<tr data-df="'.concat(f, '" data-dv="').concat(esc(k), '" tabindex="0"><td>').concat(esc(k), "</td><td>").concat(n, " ").concat(n === 1 ? "card" : "cards", "</td>").concat(f === "part" ? "" : "<td><b>".concat(rs(v), "</b></td>"), "</tr>");
+  const mon = nowD().toLocaleDateString("en-IN", { month: "long", timeZone: "Asia/Kolkata" });
+  $("bkS").textContent = "".concat(HUB, " · ").concat(mon, " · recovery bikes not included");
+  $("bkD").innerHTML = '<div class="dtiles">'.concat(tile("Loss this month", rs(q[3]), "bad")).concat(tile("Loss today", rs(q[4]))).concat(tile("Total damage", rs(q[0]))).concat(tile("Collected from riders", rs(q[1]))).concat(tile("Covered by Bounce Shield", rs(q[2]))).concat(tile("Job cards with loss", I.length), '</div>\n    <div class="dbox"><h4>Last 7 days · ').concat(rs(days.reduce((a, b) => a + b, 0)), "</h4>").concat(days.length === 7 ? days.map((v, k) => {
+    const d = addDay(today, k - 6), n = I.filter((x) => x.day === d).length;
+    return '<div class="dr" data-df="day" data-dv="'.concat(d, '" tabindex="0"><span>').concat(dn(d), '</span><div><i style="width:').concat(v > 0 ? Math.max(1, Math.round(100 * v / mx)) : 0, '%"></i></div><b>').concat(rs(v), "</b><em>").concat(n ? n + (n === 1 ? " card" : " cards") : "", "</em></div>");
+  }).join("") : "", '</div>\n    <div class="dtwo">').concat(box("Why it was not collected", row("why"), by((x) => [x.why]))).concat(box("By model", row("model"), by((x) => [x.model])), "</div>\n    ").concat(box("Most damaged parts", row("part"), pt), '\n    <div class="dfil"><h4 id="dfT"></h4><button class="btn" type="button" id="dfX">Show all</button></div>');
+  const show = (f, v) => {
+    const S = I.filter((x) => !f || (f === "part" ? x.parts.includes(v) : x[f] === v));
+    bkRows = S.map((x) => [x.i.r, x.model, ...cells(x.i)]);
+    $("dfX").style.display = f ? "" : "none";
+    $("dfT").textContent = "".concat(f ? f === "day" ? dn(v) : v : "All job cards this month", " · ").concat(S.length, " ").concat(S.length === 1 ? "job card" : "job cards", " · ").concat(rs(S.reduce((a, x) => a + x.loss, 0))).concat(f === "part" ? " (whole job cards)" : "");
+    $("bkD").querySelectorAll("[data-df]").forEach((e) => e.classList.toggle("on", !!f && e.dataset.df === f && e.dataset.dv === v));
+    drawList();
+  };
+  const pick = (e) => {
+    const t = e.target.closest("[data-df]");
+    if (!t) return;
+    show(t.dataset.df, t.dataset.dv);
+    $("dfT").scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+  $("bkD").onclick = pick;
+  $("bkD").onkeydown = (e) => {
+    if (e.key === "Enter") pick(e);
+  };
+  $("dfX").onclick = () => show();
+  show();
+}
 const drawList = () => {
   const q = $("bkQ").value.trim().toLowerCase(), R = bkRows.filter((r) => !q || r.join(" ").toLowerCase().includes(q));
   $("bkL").innerHTML = R.length ? "<table><thead><tr>".concat(bkHead.map((h) => "<th>".concat(h, "</th>")).join(""), "</tr></thead><tbody>").concat(R.map((r) => "<tr>".concat(r.map((c) => "<td>".concat(esc(c), "</td>")).join(""), "</tr>")).join(""), "</tbody></table>") : '<div class="empty">'.concat(bkRows.length ? "Nothing matches your search." : bkName === "parts" ? "Every part is at MSL." : "No bikes in this list.", "</div>");
@@ -3077,6 +3566,8 @@ async function openList(p) {
   $("bkQ").value = "";
   bkRows = [];
   bkName = key;
+  $("bkD").innerHTML = "";
+  $("bkModal").classList.toggle("deep", key === "dmg");
   $("bkModal").classList.add("on");
   $("bkX").focus();
   if (key === "fleet") {
@@ -3124,10 +3615,7 @@ async function openList(p) {
   bkRows = L.map((i) => [i.r, segName(i.s), ...cells(i)]);
   $("bkS").textContent = "".concat(hub, " · ").concat(L.length, " ").concat(key === "dmg" ? L.length === 1 ? "job card" : "job cards" : L.length === 1 ? "bike" : "bikes");
   drawList();
-  if (key === "dmg" && D.damage) {
-    const q = D.damage.split("|").map(Number);
-    $("bkS").textContent += " · damage ".concat(rs(q[0]), ", collected ").concat(rs(q[1]), ", Bounce Shield ").concat(rs(q[2]), ", loss ").concat(rs(q[3]));
-  }
+  if (key === "dmg" && D.damage) dmgDetail(L, cells);
 }
 $("bkQ").oninput = drawList;
 $("bkX").onclick = () => $("bkModal").classList.remove("on");

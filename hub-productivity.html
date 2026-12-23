@@ -278,6 +278,15 @@ html:not(.tv) .card[data-p] > .label::after { content:'\203A'; float:right; colo
 #enModal .tk { display:grid; grid-template-columns:1fr 1fr; gap:6px 12px; } #enModal .tk label { display:flex; gap:8px; align-items:center; font-weight:700; font-size:.9rem; padding:4px 0; } #enModal .tk input { width:18px; height:18px; accent-color:var(--red); } #enModal .hint { font-size:.8rem; font-weight:600; color:var(--text-2); margin:5px 0 0; }
 #enModal .tot { margin-top:8px; font-weight:800; font-size:.92rem; } #enModal .row { display:flex; gap:8px; justify-content:flex-end; align-items:center; margin-top:16px; } #enModal .row span { flex:1; font-size:.85rem; font-weight:700; } .btn.red { background:var(--red); border-color:var(--red); color:#fff; font-weight:800; } .btn.red:disabled { opacity:.6; }
 html:not(.tv) .card.c5[data-p] > .label::after { color:#fff; } html.tv .techcols.mid table { font-size:1.22rem; } html.tv .techcols.mid td { padding-top:.08rem !important; padding-bottom:.08rem !important; }
+.dh .sub { white-space:nowrap; margin-top:0; } .mdl.deep .list td:nth-child(4) { white-space:normal; min-width:11rem; } @media (max-width:640px) { .cards > .c2.full { grid-column:1 / -1; } }
+@media (min-width:1181px) { html:not(.tv) .avl .pair { flex:1; align-content:space-around; } html:not(.tv) .avl .pair > div:last-child .value { font-size:4rem; line-height:1.05; } }
+html.tv .card.c2.solo .value.big { font-size:9.5rem; line-height:.95; } html.tv .has-x .value.big { font-size:7.4rem; line-height:.95; } html.tv .has-x .tvx { margin-top:auto; margin-bottom:auto; } html.tv .has-x .tvx .value.nm:not(.sm) { font-size:2.05rem !important; }
+.mdl.deep .box { width:min(100%,980px); max-height:92vh; overflow:auto; } .mdl.deep .list { overflow:visible; min-height:0; } .mdl.deep .find { order:2; } .mdl.deep .list { order:3; } @media (max-width:760px) { .mdl.deep .list { overflow-x:auto; flex:none; } }
+#bkD h4 { margin:0 0 6px; font-size:.95rem; font-weight:900; } .dtiles { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:12px; } .dtiles > div, .dbox { background:var(--soft); border-radius:10px; padding:10px 12px; } .dtiles span { display:block; font-size:.78rem; font-weight:700; color:var(--text-2); } .dtiles b { font-size:1.45rem; font-weight:900; } .dtiles b.bad { color:var(--bad); }
+.dbox { margin-top:10px; } .dtwo { display:grid; grid-template-columns:1fr 1fr; gap:10px; } .dbox table { width:100%; border-collapse:collapse; font-size:.88rem; } .dbox td { padding:5px 6px; font-weight:700; border-top:1px solid var(--border); } .dbox td + td { text-align:right; white-space:nowrap; }
+.dr { display:grid; grid-template-columns:6.4rem 1fr 4.6rem 4.2rem; gap:10px; align-items:center; padding:4px 6px; font-size:.86rem; font-weight:700; border-radius:6px; } .dr > div { height:.8rem; } .dr i { display:block; height:100%; background:var(--red); border-radius:0 4px 4px 0; } .dr b { text-align:right; font-weight:900; } .dr em { font-style:normal; color:var(--text-2); text-align:right; }
+[data-df] { cursor:pointer; } [data-df]:hover, [data-df].on { background:var(--card); } [data-df].on { box-shadow:inset 3px 0 0 var(--red); } .dfil { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:16px; min-height:34px; } #bkD .dfil h4 { margin:0; }
+@media (max-width:640px) { .dtiles { grid-template-columns:1fr 1fr; } .dtwo { grid-template-columns:1fr; gap:0; } .dr { grid-template-columns:5.2rem 1fr 4rem; } .dr em { display:none; } }
 .auditbtn { margin-top:8px; align-self:flex-start; }
 @media (max-width:520px) { .mdl { padding:0; align-items:flex-end; } .mdl .box { border-radius:14px 14px 0 0; max-height:92vh; padding:16px 14px; } .mdl .list table { font-size:.84rem; } .mdl .list td, .mdl .list th { padding:7px 5px; } }
 /* ---- hub sign-in and admin's hub logins ---- */
@@ -309,11 +318,28 @@ html:not(.tv) .card.net[data-p] > .label::after { color:#fff; }
 .value.nm.of { font-size:1.15rem !important; }
 html.tv .tvx { border-top:1px solid var(--border); margin-top:.55rem; padding-top:.45rem; } html.tv .tvx > span { display:block; font-size:1.1rem; font-weight:800; color:var(--text-2); } html.tv .tvx .value.nm { font-size:1.75rem !important; line-height:1.14; margin-top:.1rem; } html.tv .tvx .value.nm.of { font-size:1.45rem !important; } html.tv .tvx .value.nm.sm { font-size:1.3rem !important; }
 .pair .addbtn { display:block; }
+/* % of fleet, bigger ready number, cards filled to the bottom */
+.big2 { display:flex; align-items:center; justify-content:space-between; flex:1; } .big2 .value.xl { font-size:8.4rem; line-height:.95; margin-left:-.04em; } .big2 .value.xl.d3 { font-size:6rem; } .big2 .pct { text-align:right; margin-left:10px; }
+.pct b { display:block; font-size:2.1rem; font-weight:900; line-height:1.05; letter-spacing:-.02em; font-variant-numeric:tabular-nums; } .pct span { display:block; font-size:.78rem; font-weight:700; color:var(--text-2); white-space:nowrap; } .cards > .c5:nth-child(2) .pct b, .cards > .c5:nth-child(2) .pct span { color:#fff; }
+html:not(.tv) .cards > .c5:nth-child(2) .split { flex:1; } html:not(.tv) .oosn .value.xl { font-size:5rem; line-height:1; } html:not(.tv) .oosn .value.xl.d3 { font-size:4.2rem; } html:not(.tv) .cards > .c5:nth-child(2) .bars { align-self:stretch; justify-content:space-evenly; } html:not(.tv) .cards > .c5:nth-child(2) .bar { font-size:.88rem; grid-template-columns:5.2rem 1fr 2rem; } html:not(.tv) .cards > .c5:nth-child(2) .bar b { font-size:1.15rem; } html:not(.tv) .cards > .c5:nth-child(2) .bar div { height:.9rem; }
+html:not(.tv) .chip b { font-size:1.75rem; } html:not(.tv) .chip span { font-size:.8rem; }
+@media (min-width:1181px) { html:not(.tv) .cards > .card { align-self:stretch !important; } html:not(.tv) .cards > .card .tblwrap { flex:1; } html:not(.tv) .cards > .card .tblwrap > table { height:100%; } html:not(.tv) .aud .pair { flex:1; align-content:center; } html:not(.tv) .aud .pair .value { font-size:2.9rem; } html:not(.tv) .kpis .label { white-space:nowrap; letter-spacing:-.03em; } }
+@media (max-width:640px) { html:not(.tv) .big2 .value.xl { font-size:5.4rem; } }
+html.tv .big2 .value.xl { font-size:10.6rem; line-height:.9; margin-top:0; } html.tv .big2 .value.xl.d3 { font-size:7.7rem; } html.tv .pct b { font-size:3rem; line-height:1; } html.tv .pct span { font-size:1.1rem; line-height:1.2; } html.tv .cards > .c5:nth-child(2) .split { flex:1; } html.tv .oosn .pct { display:flex; align-items:baseline; margin-top:.3rem; } html.tv .oosn .pct b { font-size:2.3rem; margin-right:.5rem; } html.tv .oosn .value.xl.d3 { font-size:6.4rem; }
+html.tv .cards > .c5:nth-child(2) .bars { align-self:stretch; justify-content:space-evenly; padding:.2rem 0; }
+html.tv .tblwrap { flex:1; min-height:0; } html.tv .tblwrap > table { height:100%; } html.tv .tblwrap.rw table { font-size:1.55rem; } html.tv .techcols { flex:1; min-height:0; }
+html.tv .aud .pair .value { font-size:4.4rem; line-height:1; } html.tv .aud .pair { flex:1; align-content:center; margin-top:0; }
+@media (min-width:1181px) { .cards > .c5.n4 { grid-column:span 4; } } html.tv .cards > .c5.n4 { grid-column:span 4; }
+.dmg.wide { grid-column:1 / -1; border-top:1px solid var(--border); padding-top:10px; } .dh { display:flex; justify-content:space-between; align-items:flex-end; } .dh .sub { text-align:right; }
+.dch { display:flex; align-items:flex-end; margin-top:12px; border-bottom:0; } .dch > div { flex:1; min-width:0; text-align:center; margin:0 3px; } .dch b { display:block; font-size:.8rem; font-weight:800; line-height:1.25; } .dch i { display:block; background:#eda3a6; border-radius:4px 4px 0 0; } .dch .now i { background:#d3222a; } .pair .dch span, .dch span { display:block; font-size:.72rem; font-weight:700; color:var(--text-2); margin-top:3px; white-space:nowrap; }
+html.tv .prow { display:flex; align-items:center; } html.tv .prow > div + div { flex:1; min-width:0; margin-left:1.2rem; } html.tv .prow .value { font-size:3.3rem; } html.tv .prow .sub { white-space:nowrap; margin-top:.15rem; font-size:.95rem; }
+html.tv .has-ch .tvx { margin-top:.3rem; padding-top:.3rem; } html.tv .has-ch .dh span { display:block; font-size:1.1rem; font-weight:800; color:var(--text-2); } html.tv .has-ch .tvx.dmg .value { font-size:2.3rem; line-height:1; } html.tv .has-ch .dh .sub { line-height:1.15; }
+html.tv .dch { margin-top:.5rem; } html.tv .dch b { font-size:1.1rem; line-height:1.15; } html.tv .dch span { font-size:.95rem; margin-top:.05rem; line-height:1.15; } html.tv .has-ch .dch + .sub { margin-top:.4rem; font-size:.95rem; white-space:nowrap; }
 .mis { display:flex; align-items:center; justify-content:space-between; margin-top:8px; padding:4px 12px; border-radius:10px; font-weight:900; background:#fdecec; color:#b3151c; } .mis span { font-size:.95rem; } .mis b { font-size:1.7rem; line-height:1.2; }
 .mis.good { background:#e6f6ec; color:#11703a; } .mis.warn { background:#fff3d6; color:#8a5300; } html.tv .mis { margin-top:.4rem; padding:.15rem 1rem; border-radius:.7rem; } html.tv .mis span { font-size:1.3rem; } html.tv .mis b { font-size:2.5rem; line-height:1.1; }
 html.tv .tvx.dmg .value { font-size:2.7rem; line-height:1.05; } html.tv .tvx.dmg .sub { margin-top:0; } .dmg .value { white-space:nowrap; } html.tv .card.has-dmg .value.big { font-size:4.3rem; margin-top:.1rem; } html.tv .card.has-dmg .tvx { margin-top:.35rem; padding-top:.3rem; }
 @media (max-width:640px) { html:not(.tv) .dmg .value { font-size:1.35rem; } }
-html.tv .hoff { flex:1; min-width:0; margin:0 2rem; padding:.45rem 1.3rem .5rem; border-radius:.8rem; background:#fff; color:#16181d; align-self:center; } html.tv .hoff > span { display:block; font-size:1rem; font-weight:900; color:#d3222a; } html.tv .hoff div { font-size:1.65rem; font-weight:900; line-height:1.15; overflow-wrap:anywhere; } html.tv .hoff.md div { font-size:1.25rem; } html.tv .hoff.lg div { font-size:1rem; }
+html.tv .hoff { flex:1; min-width:0; margin:0 2rem; padding:.45rem 1.3rem .5rem; border-radius:.8rem; background:#fff; color:#16181d; align-self:center; } html.tv .hoff > span { display:block; font-size:1rem; font-weight:900; color:#d3222a; } html.tv .hoff div { font-size:1.65rem; font-weight:900; line-height:1.15; overflow-wrap:anywhere; } html.tv .hoff.md div { font-size:1.25rem; } html.tv .hoff.lg div { font-size:.95rem; line-height:1.1; }
 html.tv .card.has-x .value.big { font-size:5rem; margin-top:.1rem; line-height:1; } html.tv .card.has-x .sub { margin-top:.1rem; }
 @media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
 </style>
@@ -366,6 +392,7 @@ html.tv .card.has-x .value.big { font-size:5rem; margin-top:.1rem; line-height:1
 <div class="mdl" id="bkModal"><div class="box" role="dialog" aria-modal="true" aria-labelledby="bkT">
   <div class="top"><div><h3 id="bkT"></h3><p id="bkS"></p></div><button class="btn" id="bkX" type="button">Close</button></div>
   <div class="find"><input type="search" id="bkQ" placeholder="Search bike number" aria-label="Search bike number"><button class="btn" id="bkCsv" type="button">Download</button></div>
+  <div id="bkD"></div>
   <div class="list" id="bkL"></div>
 </div></div>
 <div class="mdl" id="enModal"><form class="box" id="enF" role="dialog" aria-modal="true" aria-labelledby="enT">
@@ -493,7 +520,13 @@ function render() {
   const sgn = (n) => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n);
   /* damage leakage this month: damage | collected | Bounce Shield | leakage | leakage from today's job cards */
   const dm = D.damage ? D.damage.split('|').map(Number) : null;
+  /* damage leakage per day, 14 days, today last; the chart shows the last 7 */
+  const dd = dm && D.damage_days ? D.damage_days.split(',').map(Number) : null, d7 = dd && dd.length === 14 ? dd.slice(7) : null, sum7 = (a) => a.reduce((x, y) => x + y, 0);
+  const kTxt = (v) => v >= 100000 ? (v / 100000).toFixed(1).replace('.0', '') + 'L' : v >= 10000 ? Math.round(v / 1000) + 'k' : v >= 1000 ? (v / 1000).toFixed(1).replace('.0', '') + 'k' : v;
+  const dChart = d7 ? `<div class="dch">${d7.map((v, i) => `<div class="${i === 6 ? 'now' : ''}" title="${rs(v)}"><b>${kTxt(v)}</b><i style="height:${(v > 0 ? Math.max(.12, v / Math.max(1, ...d7) * (TV ? 3.2 : 4.4)) : .06).toFixed(2)}rem"></i><span>${i === 6 ? 'Today' : new Date(addDay(today, i - 6) + 'T00:00:00Z').toLocaleDateString('en-IN', { weekday: 'short', timeZone: 'UTC' })}</span></div>`).join('')}</div>` : '';
+  const dBox = d7 ? `<span>Damage leakage this month</span><div class="dh"><div><div class="value${dm[3] > 0 ? ' bad' : ''}">${rs(dm[3])}</div></div><div class="sub">Today ${rs(dm[4])}<br>Last 7 days ${rs(sum7(d7))}</div></div>${dChart}` : '';
   const go = (p) => TV ? '' : ` data-p="${esc(p)}" tabindex="0" role="button"`;
+  const pctB = (n) => fleet ? `<div class="pct"><b>${Math.round(100 * n / fleet)}%</b><span>of ${fleet} bikes</span></div>` : '';
   const chips = (o, p) => `<div class="chips">${SEG.map(([k, l]) => `<div class="chip"${go(p + '::' + k)}><b>${o.s[k]}</b><span>${l}</span></div>`).join('')}</div>`;
   const kpi = (label, v, sub, cls, op, box, p) => `<div class="card ${box || ''}"${p ? go(p) : ''}${op ? ` data-op="${op}"` : ''}><div class="label">${label}</div><div class="value ${cls || ''}">${v}</div><div class="sub">${sub}</div></div>`;
   const has = (v) => v !== undefined && v !== null && v !== '';
@@ -525,15 +558,15 @@ function render() {
   </header>
 
   <div class="cards">
-    <div class="card c3"${go('rfd')}><div class="label">Ready to deploy (RFD)</div><div class="value xl good">${rfd.tot}</div>${fleet ? `<div class="sub">${Math.round(100 * rfd.tot / fleet)}% of ${fleet} bikes</div>` : ''}${chips(rfd, 'rfd')}</div>
-    <div class="card c5"${go('oos')}><div class="label">Out of service (OOS)</div>
-      <div class="split"><div class="value xl bad">${oos.tot}</div>
+    <div class="card c3"${go('rfd')}><div class="label">Ready to deploy (RFD)</div><div class="big2"><div class="value xl good${rfd.tot > 99 ? ' d3' : ''}">${rfd.tot}</div>${pctB(rfd.tot)}</div>${chips(rfd, 'rfd')}</div>
+    <div class="card c5${d7 ? ' n4' : ''}"${go('oos')}><div class="label">Out of service (OOS)</div>
+      <div class="split"><div class="oosn"><div class="value xl bad${oos.tot > 99 ? ' d3' : ''}">${oos.tot}</div>${pctB(oos.tot)}</div>
         <div class="bars">${age.map(([a, n], i) => `<div class="bar"${go('oos:' + a)}><span>${a.replace('above', '>')}</span><div><i style="width:${Math.round(100 * n / maxAge)}%;background:${i === 4 ? 'var(--pink)' : i === 3 ? 'var(--amber)' : 'var(--sky)'}"></i></div><b>${n}</b></div>`).join('')}</div></div>
       ${chips(oos, 'oos')}</div>
-    ${TV && has(techShown) ? `<div class="card c2${ops.length ? ' has-x' : ''}"><div class="label">Technicians today</div><div class="value big">${esc(techShown)}</div>${ops.length ? `<div class="tvx"><span>Ops Executives</span>${stackL(ops, ops.length > 2 || ops.some((x) => x.length > 16) ? 'sm' : '', 4)}</div>` : '<div class="sub">working on job cards</div>'}</div>`
-      : `<div class="card c2"${go('tech')}><div class="label">Available today</div><div class="pair" style="grid-template-columns:1fr"><div><span>Ops Executives</span>${ops.length ? stackL(ops, '', 4) : D.can_enter && !TV ? '' : `<div class="value">${val('')}</div>`}${!TV && D.can_enter ? `<button class="btn red addbtn" type="button" data-enter="enOps">${ops.length ? 'Change' : '+ Add names'}</button>` : ''}</div><div${go('tech')}><span>Technicians servicing</span><div class="value">${val(techShown)}</div></div></div></div>`}
-    <div class="card c2${dm ? ' has-dmg' : ''}"${PF ? go('parts') : ''}><div class="label">${TV ? 'Parts (MSL)' : 'Parts &amp; offers'}</div>${TV ? `<div class="value big">${partsTxt}</div>${partsBar}${dm ? `<div class="tvx dmg"><span>Damage leakage (loss)</span><div class="value${dm[3] > 0 ? ' bad' : ''}">${rs(dm[3])}</div><div class="sub">this month · today ${rs(dm[4])}</div></div>` : ''}`
-      : `<div class="pair" style="grid-template-columns:1fr"><div><span>Parts (MSL)</span><div class="value">${partsTxt}</div>${partsBar}</div>${dm ? `<div class="dmg"${go('dmg')}><span>Damage leakage (loss)</span><div class="value${dm[3] > 0 ? ' bad' : ''}">${rs(dm[3])}</div><div class="sub">this month · today ${rs(dm[4])}</div></div>` : ''}<div><span>Offers</span>${offers.length ? stackL(offers, 'of', 9) : D.can_enter ? '' : `<div class="value">${val('')}</div>`}${D.can_enter ? `<button class="btn red addbtn" type="button" data-enter="enOf">${offers.length ? 'Change' : '+ Add offers'}</button>` : ''}</div></div>`}</div>
+    ${TV && has(techShown) ? `<div class="card c2${ops.length ? ' has-x' : ' solo'}"><div class="label">Technicians today</div><div class="value big">${esc(techShown)}</div>${ops.length ? `<div class="tvx"><span>Ops Executives</span>${stackL(ops, ops.length > 2 || ops.some((x) => x.length > 16) ? 'sm' : '', 4)}</div>` : '<div class="sub">working on job cards</div>'}</div>`
+      : `<div class="card c2 avl${d7 ? ' full' : ''}"${go('tech')}><div class="label">Available today</div><div class="pair" style="grid-template-columns:1fr"><div><span>Ops Executives</span>${ops.length ? stackL(ops, '', 4) : D.can_enter && !TV ? '' : `<div class="value">${val('')}</div>`}${!TV && D.can_enter ? `<button class="btn red addbtn" type="button" data-enter="enOps">${ops.length ? 'Change' : '+ Add names'}</button>` : ''}</div><div${go('tech')}><span>Technicians servicing</span><div class="value">${val(techShown)}</div></div></div></div>`}
+    <div class="card ${d7 ? 'c3 has-ch' : dm ? 'c2 has-dmg' : 'c2'}"${PF ? go('parts') : ''}><div class="label">${TV ? 'Parts (MSL)' : 'Parts &amp; offers'}</div>${TV && d7 ? `<div class="prow"><div class="value">${partsTxt}</div><div>${partsBar.replace(' parts at MSL', '')}</div></div><div class="tvx dmg">${dBox}</div>` : TV ? `<div class="value big">${partsTxt}</div>${partsBar}${dm ? `<div class="tvx dmg"><span>Damage leakage this month</span><div class="value${dm[3] > 0 ? ' bad' : ''}">${rs(dm[3])}</div><div class="sub">this month · today ${rs(dm[4])}</div></div>` : ''}`
+      : `<div class="pair"${d7 ? '' : ' style="grid-template-columns:1fr"'}><div><span>Parts (MSL)</span><div class="value">${partsTxt}</div>${partsBar}</div>${dm && !d7 ? `<div class="dmg"${go('dmg')}><span>Damage leakage this month</span><div class="value${dm[3] > 0 ? ' bad' : ''}">${rs(dm[3])}</div><div class="sub">this month · today ${rs(dm[4])}</div></div>` : ''}<div><span>Offers</span>${offers.length ? stackL(offers, 'of', 9) : D.can_enter ? '' : `<div class="value">${val('')}</div>`}${D.can_enter ? `<button class="btn red addbtn" type="button" data-enter="enOf">${offers.length ? 'Change' : '+ Add offers'}</button>` : ''}</div>${d7 ? `<div class="dmg wide"${go('dmg')}>${dBox}</div>` : ''}</div>`}</div>
 
     <div class="kpis flow">
       ${kpi('Deployment', noDep ? '<span class="na">—</span>' : dep, 'handed to riders today', '', '', '', 'dep')}
@@ -553,7 +586,7 @@ function render() {
     <div class="card c5"${go('rfd')} style="--k:var(--violet)"><div class="label">Runway · days of ready bikes left</div>
       <div class="tblwrap rw"><table><thead><tr><th></th><th>RFD</th><th>Needed</th><th>Runway</th><th>+50% OOS</th><th></th></tr></thead><tbody>${SEG.map(([k, l]) => { const p = proj(k), rd = p ? rfd.s[k] / p : null, ro = p ? (rfd.s[k] + (oosFix(k)) / 2) / p : null, sv = !p ? ['', 'No demand'] : rfd.s[k] === 0 ? ['crit', 'Critical'] : rd < 1 ? ['high', 'High risk'] : rd < 2 ? ['risk', 'At risk'] : ['ok', 'OK']; return `<tr${go('rfd::' + k)}><td>${l}</td><td>${rfd.s[k]}</td><td>${hasProj ? p : '<span class="na">—</span>'}</td><td><b>${dTxt(rd)}</b></td><td>${dTxt(ro)}</td><td>${hasProj ? `<span class="sv ${sv[0]}">${sv[1]}</span>` : ''}</td></tr>`; }).join('')}</tbody></table></div>
       <div class="sub">Needed = bikes to keep ready per day · Runway = RFD ÷ Needed</div></div>
-    <div class="card c3"${go('audit')} style="--k:var(--slate)"><div class="label">EOD fleet audit</div>
+    <div class="card c3 aud"${go('audit')} style="--k:var(--slate)"><div class="label">EOD fleet audit</div>
       <div class="pair"><div><span>System</span><div class="value">${sys}</div></div><div><span>Physical</span>${phys === null ? '<div class="note">Not counted yet</div>' : `<div class="value">${phys}</div>`}</div></div>
       ${phys === null ? '' : `<div class="mis ${pd ? 'bad' : split ? 'warn' : 'good'}"><span>Mismatch</span><b>${sgn(pd)}</b></div>`}<div class="sub">${phys === null ? 'System = RFD + OOS' : (split ? `RFD ${sgn(Number(m.physical_rfd) - snap[0])}, OOS ${sgn(Number(m.physical_oos) - snap[1])}` : pd === 0 ? 'Matches the system' : `${Math.abs(pd)} ${pd < 0 ? 'less' : 'more'} than the system`) + cAt}</div>${!TV && D.can_enter ? `<button class="btn red auditbtn" type="button" data-enter="enR">${phys === null ? 'Enter physical count' : 'Change the count'}</button>` : ''}</div>
     <div class="card c4"${go('tech')} style="--k:var(--indigo)"><div class="label">Technician productivity · bikes today</div>
@@ -688,12 +721,38 @@ const LIST = {
     return t.concat(byK('job').filter((i) => i.y && (n ? i.y === n : D.rows.some((r) => r.metric === 'tech_bikes' && r.detail === i.y)) && !seen.has(i.y + i.r)).map((i) => ({ ...i, old: 1 })));
   }, (i) => { const [s, d] = (i.x || '').split('|'); return [i.y || '', when(i.t), STAGE[s] || s, i.old ? 'Open from earlier' : d ? 'Done' : 'Working on it']; }, 1],
 };
+/* damage leakage in depth: totals, day by day, why, model, parts, then every job card. Click a day / reason / model / part to filter the list. */
+function dmgDetail(L, cells) {
+  const q = D.damage.split('|').map(Number), days = (D.damage_days || '').split(',').map(Number).slice(-7), today = opDay(nowD());
+  const I = L.map((i) => { const [a, c, w] = (i.x || '').split('|'), y = (i.y || '').length > 159 ? (i.y || '').replace(/,[^,]*$/, '') : i.y || ''; return { i, loss: a - c, why: w || 'Other', model: segName(i.s), parts: [...new Set(y.split(', ').map((x) => x.trim()).filter(Boolean))], day: opDay(new Date(i.t.replace(' ', 'T') + ':00+05:30')) }; });
+  const dn = (d) => d === today ? 'Today' : new Date(d + 'T00:00:00Z').toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+  const by = (f) => { const o = {}; I.forEach((x) => f(x).forEach((k) => { o[k] = o[k] || [0, 0]; o[k][0]++; o[k][1] += x.loss; })); return Object.entries(o).sort((a, b) => b[1][1] - a[1][1]); };
+  const pt = by((x) => x.parts).sort((a, b) => b[1][0] - a[1][0]).slice(0, 8), mx = Math.max(1, ...days);
+  const tile = (l, v, c) => `<div><span>${l}</span><b class="${c || ''}">${v}</b></div>`;
+  const box = (t, h, R) => `<div class="dbox"><h4>${t}</h4><table><tbody>${R.length ? R.map(h).join('') : '<tr><td>None</td></tr>'}</tbody></table></div>`;
+  const row = (f) => ([k, [n, v]]) => `<tr data-df="${f}" data-dv="${esc(k)}" tabindex="0"><td>${esc(k)}</td><td>${n} ${n === 1 ? 'card' : 'cards'}</td>${f === 'part' ? '' : `<td><b>${rs(v)}</b></td>`}</tr>`;
+  const mon = nowD().toLocaleDateString('en-IN', { month: 'long', timeZone: 'Asia/Kolkata' });
+  $('bkS').textContent = `${HUB} · ${mon} · recovery bikes not included`;
+  $('bkD').innerHTML = `<div class="dtiles">${tile('Loss this month', rs(q[3]), 'bad')}${tile('Loss today', rs(q[4]))}${tile('Total damage', rs(q[0]))}${tile('Collected from riders', rs(q[1]))}${tile('Covered by Bounce Shield', rs(q[2]))}${tile('Job cards with loss', I.length)}</div>
+    <div class="dbox"><h4>Last 7 days · ${rs(days.reduce((a, b) => a + b, 0))}</h4>${days.length === 7 ? days.map((v, k) => { const d = addDay(today, k - 6), n = I.filter((x) => x.day === d).length; return `<div class="dr" data-df="day" data-dv="${d}" tabindex="0"><span>${dn(d)}</span><div><i style="width:${v > 0 ? Math.max(1, Math.round(100 * v / mx)) : 0}%"></i></div><b>${rs(v)}</b><em>${n ? n + (n === 1 ? ' card' : ' cards') : ''}</em></div>`; }).join('') : ''}</div>
+    <div class="dtwo">${box('Why it was not collected', row('why'), by((x) => [x.why]))}${box('By model', row('model'), by((x) => [x.model]))}</div>
+    ${box('Most damaged parts', row('part'), pt)}
+    <div class="dfil"><h4 id="dfT"></h4><button class="btn" type="button" id="dfX">Show all</button></div>`;
+  const show = (f, v) => {
+    const S = I.filter((x) => !f || (f === 'part' ? x.parts.includes(v) : x[f] === v));
+    bkRows = S.map((x) => [x.i.r, x.model, ...cells(x.i)]); $('dfX').style.display = f ? '' : 'none';
+    $('dfT').textContent = `${f ? (f === 'day' ? dn(v) : v) : 'All job cards this month'} · ${S.length} ${S.length === 1 ? 'job card' : 'job cards'} · ${rs(S.reduce((a, x) => a + x.loss, 0))}${f === 'part' ? ' (whole job cards)' : ''}`;
+    $('bkD').querySelectorAll('[data-df]').forEach((e) => e.classList.toggle('on', !!f && e.dataset.df === f && e.dataset.dv === v)); drawList();
+  };
+  const pick = (e) => { const t = e.target.closest('[data-df]'); if (!t) return; show(t.dataset.df, t.dataset.dv); $('dfT').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+  $('bkD').onclick = pick; $('bkD').onkeydown = (e) => { if (e.key === 'Enter') pick(e); }; $('dfX').onclick = () => show(); show();
+}
 const drawList = () => {
   const q = $('bkQ').value.trim().toLowerCase(), R = bkRows.filter((r) => !q || r.join(' ').toLowerCase().includes(q));
   $('bkL').innerHTML = R.length ? `<table><thead><tr>${bkHead.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${R.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>` : `<div class="empty">${bkRows.length ? 'Nothing matches your search.' : bkName === 'parts' ? 'Every part is at MSL.' : 'No bikes in this list.'}</div>`;
 };
 async function openList(p) {
-  const [key, arg, sg] = p.split(':'); $('bkQ').value = ''; bkRows = []; bkName = key; $('bkModal').classList.add('on'); $('bkX').focus();
+  const [key, arg, sg] = p.split(':'); $('bkQ').value = ''; bkRows = []; bkName = key; $('bkD').innerHTML = ''; $('bkModal').classList.toggle('deep', key === 'dmg'); $('bkModal').classList.add('on'); $('bkX').focus();
   if (key === 'fleet') {
     const c = {}; D.rows.filter((r) => r.hub_name === HUB && r.metric === 'status').forEach((r) => { c[r.detail] = (c[r.detail] || 0) + r.n; });
     bkHead = ['Status', 'Bikes']; bkRows = Object.entries(c).sort((a, b) => b[1] - a[1]).map(([k, n]) => [stLbl(k), n]);
@@ -718,7 +777,7 @@ async function openList(p) {
   const L = pick(arg).filter((i) => !sg || i.s === sg).sort((a, b) => key === 'rfd' || key === 'oos' || key === 'pdi' ? (a.t || '').localeCompare(b.t || '') : (b.t || '').localeCompare(a.t || ''));
   bkHead = ['Bike', 'Model', ...head]; bkRows = L.map((i) => [i.r, segName(i.s), ...cells(i)]);
   $('bkS').textContent = `${hub} · ${L.length} ${key === 'dmg' ? (L.length === 1 ? 'job card' : 'job cards') : L.length === 1 ? 'bike' : 'bikes'}`; drawList();
-  if (key === 'dmg' && D.damage) { const q = D.damage.split('|').map(Number); $('bkS').textContent += ` · damage ${rs(q[0])}, collected ${rs(q[1])}, Bounce Shield ${rs(q[2])}, loss ${rs(q[3])}`; }
+  if (key === 'dmg' && D.damage) dmgDetail(L, cells);
 }
 $('bkQ').oninput = drawList; $('bkX').onclick = () => $('bkModal').classList.remove('on');
 $('bkCsv').onclick = () => {
