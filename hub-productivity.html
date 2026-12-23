@@ -866,7 +866,14 @@ $('enF').onsubmit = async (e) => {
   if (a !== (m.physical_rfd || '') || b !== (m.physical_oos || '')) S.push(['physical_sys', a === '' ? '' : sysNow().join('/')], ['physical_rfd', a], ['physical_oos', b], ['physical', a === '' ? '' : String(Number(a) + Number(b))]);
   if (!S.length) { $('enM').textContent = 'Nothing to save yet.'; return; }
   $('enGo').disabled = true; $('enM').textContent = 'Saving…';
-  for (const [k, v] of S) { const { error } = await window.__save(hub, k, v); if (error) { $('enGo').disabled = false; $('enM').textContent = 'Not saved: ' + error.message; return; } }
+  for (const [k, v] of S) { const { error } = await window.__save(hub, k, v); if (error) {
+      $('enGo').disabled = false;
+      if (!/not signed in|JWT|expired|permission denied/i.test(error.message)) { $('enM').textContent = 'Not saved: ' + error.message; return; }
+      window.__pend = { hub, S }; $('enM').textContent = ''; $('enModal').classList.remove('on'); $('board').classList.add('hidden'); $('login').classList.remove('hidden');
+      if (HUBS.includes(hub)) $('lhub').value = hub;
+      $('msg').textContent = 'You were signed out. Enter your PIN and your changes will be saved.'; $('lpin').focus(); return;
+    }
+  }
   $('enGo').disabled = false; await window.__load(); $('enModal').classList.remove('on');
 };
 if (!TV) {
@@ -961,8 +968,8 @@ async function start() {
   const load = async () => {
     const { data, error } = await db.rpc('hub_board', { p_hub: HUB || null });
     if (error && HUB && /not allowed for this hub/.test(error.message)) { HUB = ''; return load(); }   /* signed in for another hub: show that hub */
-    if (error && D && !/not signed in|not set up|JWT|expired/i.test(error.message)) return;            /* short network problem: keep the last numbers */
-    if (error) { $('board').classList.add('hidden'); $('login').classList.remove('hidden'); $('msg').textContent = /not signed in/.test(error.message) ? '' : /not set up/.test(error.message) ? 'Please sign in with your hub and PIN.' : error.message; return; }
+    if (error && D && !/not signed in|not set up|JWT|expired|permission denied/i.test(error.message)) return;            /* short network problem: keep the last numbers */
+    if (error) { $('board').classList.add('hidden'); $('login').classList.remove('hidden'); $('msg').textContent = /not signed in|JWT|expired|permission denied/i.test(error.message) ? (D ? 'You were signed out. Please enter your PIN again.' : '') : /not set up/.test(error.message) ? 'Please sign in with your hub and PIN.' : error.message; return; }
     if (!TV && data.hub_login && !data.can_enter) {   /* this browser has the TV login, which cannot open bike details: ask for the manager PIN */
       D = null; $('board').classList.add('hidden'); $('login').classList.remove('hidden'); if (HUBS.includes(data.hubs[0]) && !$('lhub').value) $('lhub').value = data.hubs[0];
       $('msg').textContent = 'This browser is signed in with the TV PIN. Enter the manager PIN to see the bike details.'; return;
@@ -1009,7 +1016,13 @@ async function start() {
       if (error) { $('msg').textContent = /invalid/i.test(error.message) ? (TV ? 'Wrong TV PIN for ' : 'Wrong manager PIN for ') + h + ', or its login is not created yet.' : error.message; return; }
       try { localStorage.setItem('hub-login', h); } catch (x) {}
       HUB = h; const u = new URL(location.href); u.searchParams.set('hub', h); history.replaceState(null, '', u);
-      await load(); requestRefresh(); return;
+      await load();
+      const pd = window.__pend; window.__pend = null;
+      if (pd && pd.hub === HUB && D && D.can_enter) {
+        let bad = ''; for (const [k, v] of pd.S) { const r = await window.__save(pd.hub, k, v); if (r.error) { bad = r.error.message; break; } }
+        await load(); alert(bad ? 'Your changes were not saved: ' + bad : 'Your changes are saved.');
+      }
+      requestRefresh(); return;
     }
     const idv = $('idv').value.trim(), digits = idv.replace(/\D/g, ''), pw = $('pw').value, phone = !idv.includes('@') && digits.length >= 10;
     const { error } = await db.auth.signInWithPassword(phone ? { email: digits.slice(-10) + '@agent.bounce.invalid', password: /^\d{6}$/.test(pw.trim()) ? `Bnc!${pw.trim()}#rA` : pw } : { email: idv, password: pw });
