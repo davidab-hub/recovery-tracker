@@ -515,6 +515,8 @@ function render() {
   const rfd = stat('RFD'), oos = stat('OOS');
   const typeToday = (t) => sum((r) => r.metric === 'oos_type' && r.detail === t && r.day === today);
   const fleet = sum((r) => r.metric === 'status'), pdi = stat('pdi').tot, recOpen = sum((r) => r.metric === 'rec_no_tripend');
+  /* how many of the open trips are from earlier days (a day runs 7 am to 7 am) */
+  const recOld = rows.some((r) => r.metric === 'rec_open_old') ? Math.min(recOpen, sum((r) => r.metric === 'rec_open_old')) : null, recSub = recOld === null || !recOpen ? 'booking still open' : !recOld ? 'all from today' : recOld === recOpen ? 'all from earlier days' : `${recOpen - recOld} today · ${recOld} older`;
   const PF = D.parts && D.parts.total > 0 ? D.parts : null;   /* numbers from the Parts Dashboard file; else the live system stock */
   const partsTot = PF ? PF.total : sum((r) => r.metric === 'parts_total'), partsIn = PF ? PF.ok : sum((r) => r.metric === 'parts_in_stock');
   const techList = rows.filter((r) => r.metric === 'tech_bikes' && r.day === today).map((r) => ({ name: r.detail, bikes: r.n, done: (rows.find((x) => x.metric === 'tech_done' && x.day === today && x.detail === r.detail) || {}).n || 0 })).sort((x, y) => y.bikes - x.bikes || y.done - x.done);
@@ -609,7 +611,7 @@ function render() {
       ${kpi('Prebooking Today', preTot, 'paid, waiting for the rider', '', '', '', 'pre')}
       ${kpi('Running Repair', typeToday('Running Repair'), 'in-trip issues today', '', '', '', 'rr')}
       ${kpi('Service Quality', hasSvc ? svc : '<span class="na">—</span>', 'back within 7 days', '', '', '', 'svc')}
-      ${kpi('Recovered, trip end not done', recOpen, 'booking still open', recOpen > 0 ? 'bad' : '', '', '', 'ro')}
+      ${kpi('Recovered, trip end not done', recOpen, recSub, recOpen > 0 ? 'bad' : '', '', '', 'ro')}
       ${kpi('PDI', pdi, 'pre-delivery inspection', '', '', '', 'pdi')}
     </div>
     ${fbCard}
