@@ -1,0 +1,16 @@
+{
+  "id": "hub-productivity.html",
+  "name": "Bounce Hub Productivity",
+  "short_name": "Bounce Hub",
+  "description": "Your hub's live numbers: ready bikes, OOS, recoveries, technicians and more.",
+  "start_url": "hub-productivity.html",
+  "scope": "hub-productivity.html",
+  "display": "standalone",
+  "background_color": "#d32029",
+  "theme_color": "#d32029",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

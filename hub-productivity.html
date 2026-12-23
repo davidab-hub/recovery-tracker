@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bounce Hub Productivity</title>
+<link rel="manifest" href="hub.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bounce Hub">
+<meta name="theme-color" content="#d32029">
 <script>
   (function () {
     var h = document.documentElement, q = location.search;
@@ -302,7 +307,8 @@ html.tv .sx { font-size:.95em; letter-spacing:-.02em; } html.tv .techcols.six ta
 @media (max-width:520px) { .mdl { padding:0; align-items:flex-end; } .mdl .box { border-radius:14px 14px 0 0; max-height:92vh; padding:16px 14px; } .mdl .list table { font-size:.84rem; } .mdl .list td, .mdl .list th { padding:7px 5px; } }
 /* ---- hub sign-in and admin's hub logins ---- */
 #login form { border-top:.45rem solid var(--red); border-radius:14px; } #login h2 { font-size:1.5rem; font-weight:900; } #login label { font-weight:800; font-size:.92rem; margin-bottom:-6px; } #login select { font:inherit; font-size:16px; padding:13px; border-radius:12px; border:1px solid var(--border); background:var(--input); color:var(--text); width:100%; }
-#login button[type=submit] { background:var(--red); font-weight:800; } #login .lnk { background:none; border:0; color:var(--text-2); font-size:.88rem; font-weight:700; text-decoration:underline; padding:4px; cursor:pointer; } #login #msg { font-weight:700; } #login :focus-visible { outline:3px solid var(--blue); outline-offset:2px; }
+#login button[type=submit] { background:var(--red); font-weight:800; } #login .dl { background:none; border:2px solid var(--red); color:var(--red); font-weight:800; } #login .dl.hidden { display:none; } #inModal ol { margin:12px 0 0; padding-left:1.3rem; display:grid; gap:.6rem; font-size:1rem; } #inModal p { margin:.2rem 0 0; }
+#login .lnk { background:none; border:0; color:var(--text-2); font-size:.88rem; font-weight:700; text-decoration:underline; padding:4px; cursor:pointer; } #login #msg { font-weight:700; } #login :focus-visible { outline:3px solid var(--blue); outline-offset:2px; }
 html.tv #login form { width:min(100%,34rem); padding:2.4rem; gap:1.1rem; } html.tv #login h2 { font-size:2.4rem; } html.tv #login label { font-size:1.35rem; } html.tv #login select, html.tv #login input, html.tv #login button[type=submit] { font-size:1.6rem; padding:1rem; } html.tv #login .lnk, html.tv #login #msg { font-size:1.15rem; }
 html.hubuser .side, html.hubuser .tabs-top { display:none !important; } html.hubuser .app { display:block !important; } html.hubuser .content { margin-left:0 !important; }
 #hlL table td { vertical-align:middle; } #hlL input { width:7.5rem; } #hlL .okk { color:#15803d; font-weight:800; } #hlM { margin:10px 0 0; font-weight:700; font-size:.88rem; min-height:1.2em; }
@@ -379,12 +385,15 @@ html.tv .card.has-x .value.big { font-size:5rem; margin-top:.1rem; line-height:1
     <div id="lfAdm" class="hidden" style="display:grid;gap:12px"><label for="idv">Phone number or email</label><input id="idv" autocomplete="username">
     <label for="pw">PIN or password</label><input id="pw" type="password" autocomplete="current-password"></div>
     <button type="submit" id="lgo">Sign in</button><div id="msg" role="alert"></div>
+    <button type="button" class="dl hidden" data-install>⬇ Download the app</button>
     <button type="button" class="lnk" id="lsw">Admin sign-in</button>
   </form>
 </div>
 <div id="board" class="page hidden"></div>
  </main></div>
 </div>
+<div class="mdl" id="inModal"><div class="box" role="dialog" aria-label="Download the app" style="max-width:430px">
+  <div class="top"><div><h3>Download the Bounce Hub app</h3><p>It takes a few seconds and always shows the live data.</p></div><button class="btn" id="inX" type="button">Close</button></div><ol id="inL"></ol></div></div>
 <div id="tvModal"><div class="box" role="dialog" aria-label="Connect to TV">
   <h3>Connect <span id="tvHubName"></span> to a TV</h3>
   <p>The TV shows only the dashboard: no tables, no charts, no menu.</p>
@@ -567,7 +576,7 @@ function render() {
   <header class="hero">
     <div class="hrow">
       <div>${TV ? '<img class="tvlogo" src="logo.png" alt="" onerror="this.remove()">' : ''}<div class="eyebrow">Bounce Hub Productivity</div><div class="hubline"><h1>${esc(HUB)}</h1>${hubPick}</div><span class="sub">${dateTxt}</span></div>
-      ${TV && offers.length ? `<div class="hoff${offers.join("").length > 130 ? " lg" : offers.join("").length > 62 ? " md" : ""}"><span>Offers</span><div>${offers.map(esc).join(" &nbsp;•&nbsp; ")}</div></div>` : ""}<div class="hact">${TV ? `<span class="clk" id="fleetTv" style="font-size:1.5rem">Total fleet ${fleet}</span><span class="clk" id="clk"></span>` : ''}${TV ? '' : `${D.admin ? '<button class="tbtn" type="button" data-hublogins style="font-size:.8rem;font-weight:700">Hub logins</button><button class="tbtn" type="button" data-msl title="Upload the MSL file from the Parts Dashboard" style="font-size:.8rem;font-weight:700">Upload MSL</button>' : ''}${D.can_enter ? '<button class="tbtn" type="button" data-enter style="font-size:.8rem;font-weight:700">✎ Update today</button>' : ''}<button class="tbtn" id="tvBtn" type="button" style="font-size:.8rem;font-weight:600">📺 Connect to TV</button>`}<span class="synced ${stale ? 'old' : ''}"><i></i>${REFRESHING ? 'Refreshing from Metabase… · ' : (stale ? 'Data is old · ' : '')}Updated ${upd}</span>${TV ? '' : '<button class="tbtn" id="rfBtn" type="button" title="Get fresh data from Metabase now" aria-label="Refresh now">↻</button>'}${TV ? '' : `<button class="tbtn" id="thm" aria-label="Light or dark">${dark ? '☀' : '☾'}</button>${D.hub_login ? '<button class="tbtn" type="button" data-out id="outBtn">Log out</button>' : ''}`}</div>
+      ${TV && offers.length ? `<div class="hoff${offers.join("").length > 130 ? " lg" : offers.join("").length > 62 ? " md" : ""}"><span>Offers</span><div>${offers.map(esc).join(" &nbsp;•&nbsp; ")}</div></div>` : ""}<div class="hact">${TV ? `<span class="clk" id="fleetTv" style="font-size:1.5rem">Total fleet ${fleet}</span><span class="clk" id="clk"></span>` : ''}${TV ? '' : `${D.admin ? '<button class="tbtn" type="button" data-hublogins style="font-size:.8rem;font-weight:700">Hub logins</button><button class="tbtn" type="button" data-msl title="Upload the MSL file from the Parts Dashboard" style="font-size:.8rem;font-weight:700">Upload MSL</button>' : ''}${D.can_enter ? '<button class="tbtn" type="button" data-enter style="font-size:.8rem;font-weight:700">✎ Update today</button>' : ''}<button class="tbtn" id="tvBtn" type="button" style="font-size:.8rem;font-weight:600">📺 Connect to TV</button>`}<span class="synced ${stale ? 'old' : ''}"><i></i>${REFRESHING ? 'Refreshing from Metabase… · ' : (stale ? 'Data is old · ' : '')}Updated ${upd}</span>${TV ? '' : '<button class="tbtn" id="rfBtn" type="button" title="Get fresh data from Metabase now" aria-label="Refresh now">↻</button>'}${TV ? '' : `<button class="tbtn" id="thm" aria-label="Light or dark">${dark ? '☀' : '☾'}</button>${D.hub_login && canInstall() ? '<button class="tbtn" type="button" data-install style="font-size:.8rem;font-weight:700">⬇ Download app</button>' : ''}${D.hub_login ? '<button class="tbtn" type="button" data-out id="outBtn">Log out</button>' : ''}`}</div>
     </div>
     <div class="glance">
       <div${go('fleet')}><b>${fleet}</b><span>Total fleet</span></div>
@@ -1057,6 +1066,27 @@ async function start() {
   if (s.session) { await load(); requestRefresh(); if (!TV) { castResume(); if (/[?&]connect=1/.test(location.search)) openTv(); } } else $('login').classList.remove('hidden');
   setInterval(() => { if (!$('board').classList.contains('hidden')) load(); }, 5 * 60 * 1000);
   try { await navigator.wakeLock?.request('screen'); } catch (e) {}
+}
+/* ---- install the hub page as an app (phone or laptop, never on the TV). Uses the same service worker as the other Bounce apps ---- */
+let inEvt = null;
+const inFramed = (() => { try { return window.top !== window; } catch (e) { return true; } })();
+function canInstall() { return !TV && !inFramed && !(matchMedia('(display-mode: standalone)').matches || navigator.standalone === true); }
+const inShow = () => document.querySelectorAll('[data-install]').forEach((b) => b.classList.toggle('hidden', !canInstall()));
+async function doInstall() {
+  if (inEvt) { const e = inEvt; inEvt = null; e.prompt(); try { await e.userChoice; } catch (x) {} return; }
+  const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), phone = /Android|Mobile/i.test(ua), other = /FBAN|FBAV|Instagram|Line\/|WhatsApp|wv\)/i.test(ua);
+  $('inL').innerHTML = (ios ? [other ? 'Open this link in <b>Safari</b> first.' : '', 'Tap the <b>Share</b> button in Safari.', 'Tap <b>Add to Home Screen</b>, then <b>Add</b>.', 'Open <b>Bounce Hub</b> from the home screen and enter your PIN once more.']
+    : phone ? [other ? 'Open this link in <b>Chrome</b> first.' : '', 'Tap the <b>⋮</b> menu at the top right of Chrome.', 'Tap <b>Install app</b> or <b>Add to Home screen</b>, then <b>Install</b>.', 'Open <b>Bounce Hub</b> from the home screen.']
+    : ['Open this page in <b>Chrome</b> or <b>Edge</b>.', 'Click the <b>install icon</b> at the right end of the address bar. If it is not there, open the <b>⋮</b> menu and look for <b>Install</b>.', 'Click <b>Install</b>. <b>Bounce Hub</b> then opens from the desktop or Start menu.']).filter(Boolean).map((x) => `<li>${x}</li>`).join('');
+  $('inModal').classList.add('on'); $('inX').focus();
+}
+if (!TV) {
+  if ('serviceWorker' in navigator && !DEMO) navigator.serviceWorker.register('agent-sw.js').catch(() => {});
+  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); inEvt = e; inShow(); });
+  window.addEventListener('appinstalled', () => { inEvt = null; document.querySelectorAll('[data-install]').forEach((b) => b.classList.add('hidden')); });
+  document.addEventListener('click', (e) => { if (e.target.closest('[data-install]')) doInstall(); else if (e.target.id === 'inX' || e.target.id === 'inModal') $('inModal').classList.remove('on'); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('inModal').classList.remove('on'); });
+  inShow();
 }
 /* ---- full screen on the TV: starts on Sign in, or with the button / the remote's OK key ---- */
 const fsRoot = document.documentElement, fsReq = fsRoot.requestFullscreen || fsRoot.webkitRequestFullscreen;
