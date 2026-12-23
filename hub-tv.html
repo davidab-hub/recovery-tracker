@@ -2433,6 +2433,81 @@ html:not(.tv) .card.net[data-p] > .label::after {
   font-size: .8rem;
   margin-top: 4px;
 }
+.value.nm {
+  font-size: 1.45rem !important;
+  font-weight: 900;
+  line-height: 1.2;
+}
+.value.nm div {
+  overflow-wrap: anywhere;
+}
+.value.nm div + div {
+  margin-top: .12rem;
+}
+.value.nm.of {
+  font-size: 1.15rem !important;
+}
+html.tv .tvx {
+  border-top: 1px solid var(--border);
+  margin-top: .55rem;
+  padding-top: .45rem;
+}
+html.tv .tvx > span {
+  display: block;
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--text-2);
+}
+html.tv .tvx .value.nm {
+  font-size: 1.75rem !important;
+  line-height: 1.14;
+  margin-top: .1rem;
+}
+html.tv .tvx .value.nm.of {
+  font-size: 1.45rem !important;
+}
+html.tv .tvx .value.nm.sm {
+  font-size: 1.3rem !important;
+}
+.pair .addbtn {
+  display: block;
+}
+html.tv .hoff {
+  flex: 1;
+  min-width: 0;
+  margin: 0 2rem;
+  padding: .45rem 1.3rem .5rem;
+  border-radius: .8rem;
+  background: #fff;
+  color: #16181d;
+  align-self: center;
+}
+html.tv .hoff > span {
+  display: block;
+  font-size: 1rem;
+  font-weight: 900;
+  color: #d3222a;
+}
+html.tv .hoff div {
+  font-size: 1.65rem;
+  font-weight: 900;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+html.tv .hoff.md div {
+  font-size: 1.25rem;
+}
+html.tv .hoff.lg div {
+  font-size: 1rem;
+}
+html.tv .card.has-x .value.big {
+  font-size: 5rem;
+  margin-top: .1rem;
+  line-height: 1;
+}
+html.tv .card.has-x .sub {
+  margin-top: .1rem;
+}
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
@@ -2493,6 +2568,7 @@ html:not(.tv) .card.net[data-p] > .label::after {
 <div class="mdl" id="enModal"><form class="box" id="enF" role="dialog" aria-modal="true" aria-labelledby="enT">
   <div class="top"><div><h3 id="enT">Update today</h3><p id="enS"></p></div><button class="btn" id="enX" type="button">Close</button></div>
   <label class="f" for="enOps">Ops Executives</label><div class="names" id="enOpsL"></div><div class="adder"><input type="text" id="enOps" maxlength="40" placeholder="Type a name" autocomplete="off"><button class="btn" type="button" id="enOpsAdd">Add</button></div><p class="hint">These names stay every day until you change them.</p>
+  <label class="f" for="enOf">Offers running at the hub</label><div class="names" id="enOfL"></div><div class="adder"><input type="text" id="enOf" maxlength="70" placeholder="For example: 10% off weekly plan" autocomplete="off"><button class="btn" type="button" id="enOfAdd">Add</button></div><p class="hint">Offers stay every day until you remove them.</p>
   <div id="enTk"></div>
   <label class="f">Physical fleet count</label>
   <div class="two"><div><span id="enRl">RFD counted</span><input type="number" id="enR" min="0" max="5000" step="1" inputmode="numeric" aria-label="RFD bikes counted"></div><div><span id="enOl">OOS counted</span><input type="number" id="enO" min="0" max="5000" step="1" inputmode="numeric" aria-label="OOS bikes counted"></div></div>
@@ -2503,6 +2579,7 @@ html:not(.tv) .card.net[data-p] > .label::after {
   <div class="top"><div><h3 id="hlT">Hub logins</h3><p>The TV PIN only shows the dashboard on the TV. The manager PIN is for the laptop. A new PIN signs out whoever used the old one.</p></div><button class="btn" id="hlX" type="button">Close</button></div>
   <p id="hlM" role="status"></p><div class="list" id="hlL"></div>
 </div></div>
+<input type="file" id="mslF" accept=".csv,text/csv" class="hidden" aria-label="MSL file">
 <div id="demoTag" class="demo hidden">PREVIEW with real numbers from 21 Dec, 1:20 pm</div>
 
 <script>(function(){if(typeof globalThis==='undefined')window.globalThis=window;
@@ -2594,16 +2671,17 @@ function render() {
   const rfd = stat("RFD"), oos = stat("OOS");
   const typeToday = (t) => sum((r) => r.metric === "oos_type" && r.detail === t && r.day === today);
   const fleet = sum((r) => r.metric === "status"), pdi = stat("pdi").tot, recOpen = sum((r) => r.metric === "rec_no_tripend");
-  const partsTot = sum((r) => r.metric === "parts_total"), partsIn = sum((r) => r.metric === "parts_in_stock");
+  const PF = D.parts && D.parts.total > 0 ? D.parts : null;
+  const partsTot = PF ? PF.total : sum((r) => r.metric === "parts_total"), partsIn = PF ? PF.ok : sum((r) => r.metric === "parts_in_stock");
   const techList = rows.filter((r) => r.metric === "tech_bikes" && r.day === today).map((r) => ({ name: r.detail, bikes: r.n, done: (rows.find((x) => x.metric === "tech_done" && x.day === today && x.detail === r.detail) || {}).n || 0 })).sort((x, y) => y.bikes - x.bikes || y.done - x.done);
   const present = m.tech_present ? m.tech_present.split("|") : null;
   techList.forEach((t) => {
     t.open = (rows.find((x) => x.metric === "tech_open" && x.day === today && x.detail === t.name) || {}).n;
   });
   (present || []).forEach((n) => {
-    if (!techList.some((t) => sameN(t.name, n))) techList.push({ name: n, bikes: 0, done: 0, open: 0 });
+    if (!techList.some((t) => likeN(t.name, n))) techList.push({ name: n, bikes: 0, done: 0, open: 0 });
   });
-  const techShow = techList.filter((t) => t.bikes > 0 || !present || present.includes(t.name)), hasOpen = techShow.some((t) => t.open !== void 0);
+  const techShow = techList.filter((t) => t.bikes > 0 || !present || present.some((n) => likeN(n, t.name))), hasOpen = techShow.some((t) => t.open !== void 0);
   const noDep = DEMO && HUB !== "RR Nagar";
   const dep = sum((r) => r.metric === "deployed" && r.day === today), sub = sum((r) => r.metric === "submission" && r.day === today), exch = sum((r) => r.metric === "exchange" && r.day === today), recIn = sum((r) => r.metric === "recovery_in" && r.day === today), net = dep - sub - exch - recIn;
   const hasSvc = rows.some((r) => r.metric === "service_7d"), svc = sum((r) => r.metric === "service_7d" && r.day === today);
@@ -2624,18 +2702,24 @@ function render() {
   const chips = (o, p) => '<div class="chips">'.concat(SEG.map(([k, l]) => '<div class="chip"'.concat(go(p + "::" + k), "><b>").concat(o.s[k], "</b><span>").concat(l, "</span></div>")).join(""), "</div>");
   const kpi = (label, v, sub2, cls, op, box, p) => '<div class="card '.concat(box || "", '"').concat(p ? go(p) : "").concat(op ? ' data-op="'.concat(op, '"') : "", '><div class="label">').concat(label, '</div><div class="value ').concat(cls || "", '">').concat(v, '</div><div class="sub">').concat(sub2, "</div></div>");
   const has = (v) => v !== void 0 && v !== null && v !== "";
+  const splitL = (t, by) => (t || "").split(by).map((x) => x.trim()).filter(Boolean);
+  const stackL = (L, cls, max) => {
+    const n = TV ? max : 99, S = L.length > n ? L.slice(0, n - 1).concat("+".concat(L.length - n + 1, " more")) : L;
+    return '<div class="value nm '.concat(cls, '">').concat(S.map((x) => "<div>".concat(esc(x), "</div>")).join(""), "</div>");
+  };
+  const ops = splitL(m.ops_exec, ","), offers = splitL(m.offers_vis, "|");
   const partsTxt = partsTot ? Math.round(100 * partsIn / partsTot) + "%" : val(m.parts_vis);
-  const partsBar = partsTot ? '<div class="meter"><i style="width:'.concat(Math.round(100 * partsIn / partsTot), '%"></i></div><div class="sub">').concat(partsIn, " of ").concat(partsTot, " parts at MSL</div>") : "";
+  const partsBar = partsTot ? '<div class="meter"><i style="width:'.concat(Math.round(100 * partsIn / partsTot), '%"></i></div><div class="sub">').concat(partsIn, " of ").concat(partsTot, " parts at MSL").concat(PF ? " · " + when(new Date(new Date(PF.as_of).getTime() + 198e5).toISOString()) : "", "</div>") : "";
   const hubs = (D.hubs || []).slice().sort();
   const hubPick = hubs.length > 1 ? '<select id="hubSel" aria-label="Hub">'.concat(hubs.map((h) => "<option ".concat(h === HUB ? "selected" : "", ">").concat(esc(h), "</option>")).join(""), "</select>") : "";
   const stale = !!D.synced_at && !DEMO && Date.now() - new Date(D.synced_at).getTime() > 45 * 6e4;
   const dateTxt = nowD().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
   const upd = D.synced_at ? new Date(D.synced_at).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" }) : "—";
   const dark = document.documentElement.getAttribute("data-theme") === "dark";
-  $("board").innerHTML = '\n  <header class="hero">\n    <div class="hrow">\n      <div>'.concat(TV ? '<img class="tvlogo" src="logo.png" alt="" onerror="this.remove()">' : "", '<div class="eyebrow">Bounce Hub Productivity</div><div class="hubline"><h1>').concat(esc(HUB), "</h1>").concat(hubPick, '</div><span class="sub">').concat(dateTxt, '</span></div>\n      <div class="hact">').concat(TV ? '<span class="clk" id="fleetTv" style="font-size:1.5rem">Total fleet '.concat(fleet, '</span><span class="clk" id="clk"></span>') : "").concat(TV ? "" : "".concat(D.admin ? '<button class="tbtn" type="button" data-hublogins style="font-size:.8rem;font-weight:700">Hub logins</button>' : "").concat(D.can_enter ? '<button class="tbtn" type="button" data-enter style="font-size:.8rem;font-weight:700">✎ Update today</button>' : "", '<button class="tbtn" id="tvBtn" type="button" style="font-size:.8rem;font-weight:600">📺 Connect to TV</button>'), '<span class="synced ').concat(stale ? "old" : "", '"><i></i>').concat(REFRESHING ? "Refreshing from Metabase… · " : stale ? "Data is old · " : "", "Updated ").concat(upd, "</span>").concat(TV ? "" : '<button class="tbtn" id="rfBtn" type="button" title="Get fresh data from Metabase now" aria-label="Refresh now">↻</button>').concat(TV ? "" : '<button class="tbtn" id="thm" aria-label="Light or dark">'.concat(dark ? "☀" : "☾", "</button>").concat(D.hub_login ? '<button class="tbtn" type="button" data-out id="outBtn">Log out</button>' : ""), '</div>\n    </div>\n    <div class="glance">\n      <div').concat(go("fleet"), "><b>").concat(fleet, "</b><span>Total fleet</span></div>\n      <div").concat(go("rfd"), "><b>").concat(rfd.tot, "</b><span>Ready (RFD)</span></div>\n      <div").concat(go("oos"), "><b>").concat(oos.tot, "</b><span>Out of service</span></div>\n      <div").concat(go("dep"), "><b>").concat(noDep ? "—" : dep, "</b><span>Deployed today</span></div>\n      <div").concat(go("pre"), "><b>").concat(preTot, '</b><span>Prebooked today</span></div>\n    </div>\n  </header>\n\n  <div class="cards">\n    <div class="card c3"').concat(go("rfd"), '><div class="label">Ready to deploy (RFD)</div><div class="value xl good">').concat(rfd.tot, "</div>").concat(fleet ? '<div class="sub">'.concat(Math.round(100 * rfd.tot / fleet), "% of ").concat(fleet, " bikes</div>") : "").concat(chips(rfd, "rfd"), '</div>\n    <div class="card c5"').concat(go("oos"), '><div class="label">Out of service (OOS)</div>\n      <div class="split"><div class="value xl bad">').concat(oos.tot, '</div>\n        <div class="bars">').concat(age.map(([a, n], i) => '<div class="bar"'.concat(go("oos:" + a), "><span>").concat(a.replace("above", ">"), '</span><div><i style="width:').concat(Math.round(100 * n / maxAge), "%;background:").concat(i === 4 ? "var(--pink)" : i === 3 ? "var(--amber)" : "var(--sky)", '"></i></div><b>').concat(n, "</b></div>")).join(""), "</div></div>\n      ").concat(chips(oos, "oos"), "</div>\n    ").concat(TV && has(techShown) ? '<div class="card c2"><div class="label">Technicians today</div><div class="value big">'.concat(esc(techShown), '</div><div class="sub">').concat(has(m.ops_exec) ? "Ops Executives: ".concat(esc(m.ops_exec)) : "working on job cards", "</div></div>") : '<div class="card c2"'.concat(go("tech"), '><div class="label">Available today</div><div class="pair" style="grid-template-columns:1fr"><div><span>Ops Executives</span>').concat(has(m.ops_exec) || !D.can_enter ? '<div class="value'.concat(/[^\d]/.test(m.ops_exec || "") ? " nm" : "", '">').concat(val(m.ops_exec), "</div>") : "").concat(!TV && D.can_enter ? '<button class="btn red addbtn" type="button" data-enter>'.concat(has(m.ops_exec) ? "Change" : "+ Add names", "</button>") : "", "</div><div").concat(go("tech"), '><span>Technicians servicing</span><div class="value">').concat(val(techShown), "</div></div></div></div>"), '\n    <div class="card c2"><div class="label">').concat(TV && !has(m.offers_vis) ? "Parts (MSL)" : "Parts &amp; offers", "</div>").concat(TV && !has(m.offers_vis) ? '<div class="value big">'.concat(partsTxt, "</div>").concat(partsBar) : '<div class="pair" style="grid-template-columns:1fr"><div><span>Parts (MSL)</span><div class="value">'.concat(partsTxt, "</div>").concat(partsBar, '</div><div><span>Offers</span><div class="value">').concat(val(m.offers_vis), "</div></div></div>"), '</div>\n\n    <div class="kpis flow">\n      ').concat(kpi("Deployment", noDep ? '<span class="na">—</span>' : dep, "handed to riders today", "", "", "", "dep"), "\n      ").concat(kpi("Submission", sub, "returned by riders today", "", "−", "", "sub"), "\n      ").concat(kpi("Exchange", exch, "exchanged at the hub today", "", "−", "", "exch"), "\n      ").concat(kpi("Recovery", recIn, "recovered, moved to hub today", "", "−", "", "rec"), "\n      ").concat(kpi("Net Deployment", noDep ? '<span class="na">—</span>' : (net > 0 ? "+" : net < 0 ? "−" : "") + Math.abs(net), net < 0 ? "more bikes came in than went out" : net > 0 ? "more bikes went out than came in" : "bikes out equals bikes in", "", "=", "net" + (!noDep && net < 0 ? " neg" : ""), "net"), '\n    </div>\n    <div class="kpis">\n      ').concat(kpi("Prebooking Today", preTot, "paid, waiting for the rider", "", "", "", "pre"), "\n      ").concat(kpi("Running Repair", typeToday("Running Repair"), "in-trip issues today", "", "", "", "rr"), "\n      ").concat(kpi("Service Quality", hasSvc ? svc : '<span class="na">—</span>', "back within 7 days", "", "", "", "svc"), "\n      ").concat(kpi("Recovered, trip end not done", recOpen, "booking still open", recOpen > 0 ? "bad" : "", "", "", "ro"), "\n      ").concat(kpi("PDI", pdi, "pre-delivery inspection", "", "", "", "pdi"), '\n    </div>\n\n    <div class="card c5"').concat(go("rfd"), ' style="--k:var(--violet)"><div class="label">Runway · days of ready bikes left</div>\n      <div class="tblwrap rw"><table><thead><tr><th></th><th>RFD</th><th>Needed</th><th>Runway</th><th>+50% OOS</th><th></th></tr></thead><tbody>').concat(SEG.map(([k, l]) => {
+  $("board").innerHTML = '\n  <header class="hero">\n    <div class="hrow">\n      <div>'.concat(TV ? '<img class="tvlogo" src="logo.png" alt="" onerror="this.remove()">' : "", '<div class="eyebrow">Bounce Hub Productivity</div><div class="hubline"><h1>').concat(esc(HUB), "</h1>").concat(hubPick, '</div><span class="sub">').concat(dateTxt, "</span></div>\n      ").concat(TV && offers.length ? '<div class="hoff'.concat(offers.join("").length > 130 ? " lg" : offers.join("").length > 62 ? " md" : "", '"><span>Offers</span><div>').concat(offers.map(esc).join(" &nbsp;•&nbsp; "), "</div></div>") : "", '<div class="hact">').concat(TV ? '<span class="clk" id="fleetTv" style="font-size:1.5rem">Total fleet '.concat(fleet, '</span><span class="clk" id="clk"></span>') : "").concat(TV ? "" : "".concat(D.admin ? '<button class="tbtn" type="button" data-hublogins style="font-size:.8rem;font-weight:700">Hub logins</button><button class="tbtn" type="button" data-msl title="Upload the MSL file from the Parts Dashboard" style="font-size:.8rem;font-weight:700">Upload MSL</button>' : "").concat(D.can_enter ? '<button class="tbtn" type="button" data-enter style="font-size:.8rem;font-weight:700">✎ Update today</button>' : "", '<button class="tbtn" id="tvBtn" type="button" style="font-size:.8rem;font-weight:600">📺 Connect to TV</button>'), '<span class="synced ').concat(stale ? "old" : "", '"><i></i>').concat(REFRESHING ? "Refreshing from Metabase… · " : stale ? "Data is old · " : "", "Updated ").concat(upd, "</span>").concat(TV ? "" : '<button class="tbtn" id="rfBtn" type="button" title="Get fresh data from Metabase now" aria-label="Refresh now">↻</button>').concat(TV ? "" : '<button class="tbtn" id="thm" aria-label="Light or dark">'.concat(dark ? "☀" : "☾", "</button>").concat(D.hub_login ? '<button class="tbtn" type="button" data-out id="outBtn">Log out</button>' : ""), '</div>\n    </div>\n    <div class="glance">\n      <div').concat(go("fleet"), "><b>").concat(fleet, "</b><span>Total fleet</span></div>\n      <div").concat(go("rfd"), "><b>").concat(rfd.tot, "</b><span>Ready (RFD)</span></div>\n      <div").concat(go("oos"), "><b>").concat(oos.tot, "</b><span>Out of service</span></div>\n      <div").concat(go("dep"), "><b>").concat(noDep ? "—" : dep, "</b><span>Deployed today</span></div>\n      <div").concat(go("pre"), "><b>").concat(preTot, '</b><span>Prebooked today</span></div>\n    </div>\n  </header>\n\n  <div class="cards">\n    <div class="card c3"').concat(go("rfd"), '><div class="label">Ready to deploy (RFD)</div><div class="value xl good">').concat(rfd.tot, "</div>").concat(fleet ? '<div class="sub">'.concat(Math.round(100 * rfd.tot / fleet), "% of ").concat(fleet, " bikes</div>") : "").concat(chips(rfd, "rfd"), '</div>\n    <div class="card c5"').concat(go("oos"), '><div class="label">Out of service (OOS)</div>\n      <div class="split"><div class="value xl bad">').concat(oos.tot, '</div>\n        <div class="bars">').concat(age.map(([a, n], i) => '<div class="bar"'.concat(go("oos:" + a), "><span>").concat(a.replace("above", ">"), '</span><div><i style="width:').concat(Math.round(100 * n / maxAge), "%;background:").concat(i === 4 ? "var(--pink)" : i === 3 ? "var(--amber)" : "var(--sky)", '"></i></div><b>').concat(n, "</b></div>")).join(""), "</div></div>\n      ").concat(chips(oos, "oos"), "</div>\n    ").concat(TV && has(techShown) ? '<div class="card c2'.concat(ops.length ? " has-x" : "", '"><div class="label">Technicians today</div><div class="value big">').concat(esc(techShown), "</div>").concat(ops.length ? '<div class="tvx"><span>Ops Executives</span>'.concat(stackL(ops, ops.length > 2 || ops.some((x) => x.length > 16) ? "sm" : "", 4), "</div>") : '<div class="sub">working on job cards</div>', "</div>") : '<div class="card c2"'.concat(go("tech"), '><div class="label">Available today</div><div class="pair" style="grid-template-columns:1fr"><div><span>Ops Executives</span>').concat(ops.length ? stackL(ops, "", 4) : D.can_enter && !TV ? "" : '<div class="value">'.concat(val(""), "</div>")).concat(!TV && D.can_enter ? '<button class="btn red addbtn" type="button" data-enter="enOps">'.concat(ops.length ? "Change" : "+ Add names", "</button>") : "", "</div><div").concat(go("tech"), '><span>Technicians servicing</span><div class="value">').concat(val(techShown), "</div></div></div></div>"), '\n    <div class="card c2"').concat(PF ? go("parts") : "", '><div class="label">').concat(TV ? "Parts (MSL)" : "Parts &amp; offers", "</div>").concat(TV ? '<div class="value big">'.concat(partsTxt, "</div>").concat(partsBar) : '<div class="pair" style="grid-template-columns:1fr"><div><span>Parts (MSL)</span><div class="value">'.concat(partsTxt, "</div>").concat(partsBar, "</div><div><span>Offers</span>").concat(offers.length ? stackL(offers, "of", 9) : D.can_enter ? "" : '<div class="value">'.concat(val(""), "</div>")).concat(D.can_enter ? '<button class="btn red addbtn" type="button" data-enter="enOf">'.concat(offers.length ? "Change" : "+ Add offers", "</button>") : "", "</div></div>"), '</div>\n\n    <div class="kpis flow">\n      ').concat(kpi("Deployment", noDep ? '<span class="na">—</span>' : dep, "handed to riders today", "", "", "", "dep"), "\n      ").concat(kpi("Submission", sub, "returned by riders today", "", "−", "", "sub"), "\n      ").concat(kpi("Exchange", exch, "exchanged at the hub today", "", "−", "", "exch"), "\n      ").concat(kpi("Recovery", recIn, "recovered, moved to hub today", "", "−", "", "rec"), "\n      ").concat(kpi("Net Deployment", noDep ? '<span class="na">—</span>' : (net > 0 ? "+" : net < 0 ? "−" : "") + Math.abs(net), net < 0 ? "more bikes came in than went out" : net > 0 ? "more bikes went out than came in" : "bikes out equals bikes in", "", "=", "net" + (!noDep && net < 0 ? " neg" : ""), "net"), '\n    </div>\n    <div class="kpis">\n      ').concat(kpi("Prebooking Today", preTot, "paid, waiting for the rider", "", "", "", "pre"), "\n      ").concat(kpi("Running Repair", typeToday("Running Repair"), "in-trip issues today", "", "", "", "rr"), "\n      ").concat(kpi("Service Quality", hasSvc ? svc : '<span class="na">—</span>', "back within 7 days", "", "", "", "svc"), "\n      ").concat(kpi("Recovered, trip end not done", recOpen, "booking still open", recOpen > 0 ? "bad" : "", "", "", "ro"), "\n      ").concat(kpi("PDI", pdi, "pre-delivery inspection", "", "", "", "pdi"), '\n    </div>\n\n    <div class="card c5"').concat(go("rfd"), ' style="--k:var(--violet)"><div class="label">Runway · days of ready bikes left</div>\n      <div class="tblwrap rw"><table><thead><tr><th></th><th>RFD</th><th>Needed</th><th>Runway</th><th>+50% OOS</th><th></th></tr></thead><tbody>').concat(SEG.map(([k, l]) => {
     const p = proj(k), rd = p ? rfd.s[k] / p : null, ro = p ? (rfd.s[k] + oosFix(k) / 2) / p : null, sv = !p ? ["", "No demand"] : rfd.s[k] === 0 ? ["crit", "Critical"] : rd < 1 ? ["high", "High risk"] : rd < 2 ? ["risk", "At risk"] : ["ok", "OK"];
     return "<tr".concat(go("rfd::" + k), "><td>").concat(l, "</td><td>").concat(rfd.s[k], "</td><td>").concat(hasProj ? p : '<span class="na">—</span>', "</td><td><b>").concat(dTxt(rd), "</b></td><td>").concat(dTxt(ro), "</td><td>").concat(hasProj ? '<span class="sv '.concat(sv[0], '">').concat(sv[1], "</span>") : "", "</td></tr>");
-  }).join(""), '</tbody></table></div>\n      <div class="sub">Needed = bikes to keep ready per day · Runway = RFD ÷ Needed</div></div>\n    <div class="card c3"').concat(go("audit"), ' style="--k:var(--slate)"><div class="label">EOD fleet audit</div>\n      <div class="pair"><div><span>System</span><div class="value">').concat(sys, "</div></div><div><span>Physical</span>").concat(phys === null ? '<div class="note">Not counted yet</div>' : '<div class="value">'.concat(phys, "</div>"), '</div></div>\n      <div class="sub">').concat(phys === null ? "System = RFD + OOS" : (split ? "RFD ".concat(m.physical_rfd, " of ").concat(snap[0], ", OOS ").concat(m.physical_oos, " of ").concat(snap[1]) : pd === 0 ? "Matches the system" : "".concat(Math.abs(pd), " ").concat(pd < 0 ? "less" : "more", " than the system")) + cAt, "</div>").concat(!TV && D.can_enter ? '<button class="btn red auditbtn" type="button" data-enter>'.concat(phys === null ? "Enter physical count" : "Change the count", "</button>") : "", '</div>\n    <div class="card c4"').concat(go("tech"), ' style="--k:var(--indigo)"><div class="label">Technician productivity · bikes today</div>\n      ').concat(techShow.length ? '<div class="techcols'.concat(techShow.length > 5 ? " many" : techShow.length > 4 ? " mid" : "", '">').concat((TV && techShow.length > 5 ? [techShow.slice(0, Math.ceil(techShow.length / 2)), techShow.slice(Math.ceil(techShow.length / 2))] : [techShow]).map((L) => '<div class="tblwrap"><table><thead><tr><th>Technician</th><th>Bikes</th><th>Done</th>'.concat(hasOpen && !(TV && techShow.length > 5) ? "<th>Open</th>" : "").concat(techShow.length > 4 ? "" : "<th></th>", "</tr></thead><tbody>").concat(L.map((t) => {
+  }).join(""), '</tbody></table></div>\n      <div class="sub">Needed = bikes to keep ready per day · Runway = RFD ÷ Needed</div></div>\n    <div class="card c3"').concat(go("audit"), ' style="--k:var(--slate)"><div class="label">EOD fleet audit</div>\n      <div class="pair"><div><span>System</span><div class="value">').concat(sys, "</div></div><div><span>Physical</span>").concat(phys === null ? '<div class="note">Not counted yet</div>' : '<div class="value">'.concat(phys, "</div>"), '</div></div>\n      <div class="sub">').concat(phys === null ? "System = RFD + OOS" : (split ? "RFD ".concat(m.physical_rfd, " of ").concat(snap[0], ", OOS ").concat(m.physical_oos, " of ").concat(snap[1]) : pd === 0 ? "Matches the system" : "".concat(Math.abs(pd), " ").concat(pd < 0 ? "less" : "more", " than the system")) + cAt, "</div>").concat(!TV && D.can_enter ? '<button class="btn red auditbtn" type="button" data-enter="enR">'.concat(phys === null ? "Enter physical count" : "Change the count", "</button>") : "", '</div>\n    <div class="card c4"').concat(go("tech"), ' style="--k:var(--indigo)"><div class="label">Technician productivity · bikes today</div>\n      ').concat(techShow.length ? '<div class="techcols'.concat(techShow.length > 5 ? " many" : techShow.length > 4 ? " mid" : "", '">').concat((TV && techShow.length > 5 ? [techShow.slice(0, Math.ceil(techShow.length / 2)), techShow.slice(Math.ceil(techShow.length / 2))] : [techShow]).map((L) => '<div class="tblwrap"><table><thead><tr><th>Technician</th><th>Bikes</th><th>Done</th>'.concat(hasOpen && !(TV && techShow.length > 5) ? "<th>Open</th>" : "").concat(techShow.length > 4 ? "" : "<th></th>", "</tr></thead><tbody>").concat(L.map((t) => {
     var _a;
     return "<tr".concat(t.bikes ? "" : ' class="zero"').concat(go("tech:" + t.name), "><td>").concat(esc(t.name), "</td><td><b>").concat(t.bikes, "</b></td><td>").concat(t.done, "</td>").concat(hasOpen && !(TV && techShow.length > 5) ? "<td>".concat((_a = t.open) != null ? _a : "", "</td>") : "").concat(techShow.length > 4 ? "" : '<td class="prog"><div class="meter"><i style="width:'.concat(t.bikes ? Math.min(100, Math.round(100 * t.done / t.bikes)) : 0, '%"></i></div></td>'), "</tr>");
   }).join(""), "</tbody></table></div>")).join(""), '</div><div class="sub">').concat(hasOpen && !(TV && techShow.length > 5) ? "Bikes = moved today · Done = sent to FIQC or closed · Open = in hand now" : "Done = repair finished or job card closed since 7 am", "</div>") : D.jc && D.jc.length ? '<div class="tblwrap"><table><thead><tr><th>Technician</th><th>Cards</th></tr></thead><tbody>'.concat(D.jc.slice(0, 6).map((j) => "<tr><td>".concat(esc(j.technician), "</td><td><b>").concat(j.cards, "</b></td></tr>")).join(""), "</tbody></table></div>") : '<div class="empty">No job cards yet for this hub today.</div>', "</div>\n  </div>").concat(TV ? "" : fullData(today, tomorrow));
@@ -2918,7 +3002,7 @@ const LIST = {
 };
 const drawList = () => {
   const q = $("bkQ").value.trim().toLowerCase(), R = bkRows.filter((r) => !q || r.join(" ").toLowerCase().includes(q));
-  $("bkL").innerHTML = R.length ? "<table><thead><tr>".concat(bkHead.map((h) => "<th>".concat(h, "</th>")).join(""), "</tr></thead><tbody>").concat(R.map((r) => "<tr>".concat(r.map((c) => "<td>".concat(esc(c), "</td>")).join(""), "</tr>")).join(""), "</tbody></table>") : '<div class="empty">'.concat(bkRows.length ? "No bike matches your search." : "No bikes in this list.", "</div>");
+  $("bkL").innerHTML = R.length ? "<table><thead><tr>".concat(bkHead.map((h) => "<th>".concat(h, "</th>")).join(""), "</tr></thead><tbody>").concat(R.map((r) => "<tr>".concat(r.map((c) => "<td>".concat(esc(c), "</td>")).join(""), "</tr>")).join(""), "</tbody></table>") : '<div class="empty">'.concat(bkRows.length ? "Nothing matches your search." : bkName === "parts" ? "Every part is at MSL." : "No bikes in this list.", "</div>");
 };
 async function openList(p) {
   const [key, arg, sg] = p.split(":");
@@ -2938,8 +3022,9 @@ async function openList(p) {
     $("bkS").textContent = HUB + " · " + bkRows.reduce((a, r) => a + r[1], 0) + " bikes";
     return drawList();
   }
-  const [title, head, pick, cells, needsQuery] = LIST[key], hub = HUB;
+  const [title, head, pick, cells, needsQuery] = LIST[key] || ["Parts below MSL"], hub = HUB;
   $("bkT").textContent = (key === "tech" && arg ? arg : title) + (key === "oos" && arg ? " · " + arg.replace("above", ">") : "") + (sg ? " · " + segName(sg) : "");
+  $("bkQ").placeholder = key === "parts" ? "Search part" : "Search bike number";
   $("bkS").textContent = hub;
   $("bkL").innerHTML = '<div class="empty">Loading bikes…</div>';
   if (BK.hub !== hub || BK.at !== D.synced_at) {
@@ -2948,9 +3033,19 @@ async function openList(p) {
       $("bkL").innerHTML = '<div class="empty">The bikes could not be loaded: '.concat(esc(error.message), "</div>");
       return;
     }
-    BK = { hub, items: data && data.items || [], at: D.synced_at, has: !!data };
+    BK = { hub, items: data && data.items || [], at: D.synced_at, has: !!data, parts: data && data.parts };
   }
   if (bkName !== key || HUB !== hub) return;
+  if (key === "parts") {
+    if (!BK.parts) {
+      $("bkL").innerHTML = '<div class="empty">The list of short parts comes with the next MSL file upload.</div>';
+      return;
+    }
+    bkHead = ["Part no.", "Part", "Stock", "MSL", "Short by"];
+    bkRows = BK.parts.map((x) => [x.n, x.p || "", x.s, x.m, x.m - x.s]).sort((a, b) => (a[2] > 0) - (b[2] > 0) || b[4] - a[4]);
+    $("bkS").textContent = "".concat(hub, " · ").concat(bkRows.length, " ").concat(bkRows.length === 1 ? "part" : "parts");
+    return drawList();
+  }
   const wait = !BK.has || needsQuery && !BK.items.some((i) => ["job", "deploy", "sub", "pre", "tech"].includes(i.k));
   if (wait) {
     $("bkL").innerHTML = '<div class="empty">The bike list is not here yet. It comes with the next data update.</div>';
@@ -2974,6 +3069,18 @@ $("bkCsv").onclick = () => {
 let enTouched = false, enNames = [], enTech = [];
 const splitN = (t, by) => (t || "").split(by).map((x) => x.trim()).filter(Boolean);
 const sameN = (a, b) => a.toLowerCase() === b.toLowerCase();
+const likeN = (a, b) => {
+  const x = a.toLowerCase().replace(/[^a-z]/g, ""), y = b.toLowerCase().replace(/[^a-z]/g, "");
+  if (x === y) return x !== "" || a === b;
+  if (Math.min(x.length, y.length) < 9 || Math.abs(x.length - y.length) > 2) return false;
+  let p = Array.from({ length: y.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= x.length; i++) {
+    const c = [i];
+    for (let j = 1; j <= y.length; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (x[i - 1] === y[j - 1] ? 0 : 1));
+    p = c;
+  }
+  return p[y.length] <= 2;
+};
 const drawNames = () => {
   $("enOpsL").innerHTML = enNames.map((n, i) => '<span class="nm1">'.concat(esc(n), '<button type="button" data-rm="').concat(i, '" aria-label="Remove ').concat(esc(n), '">✕</button></span>')).join("");
 };
@@ -3002,14 +3109,43 @@ $("enOpsL").onclick = (e) => {
     drawNames();
   }
 };
+let enOff = [];
+const drawOff = () => {
+  $("enOfL").innerHTML = enOff.map((n, i) => '<span class="nm1">'.concat(esc(n), '<button type="button" data-rm="').concat(i, '" aria-label="Remove ').concat(esc(n), '">✕</button></span>')).join("");
+};
+const addOff = () => {
+  const n = $("enOf").value.replace(/\|/g, " ").trim();
+  $("enOf").value = "";
+  $("enM").textContent = "";
+  if (n && !enOff.some((x) => sameN(x, n))) enOff.push(n);
+  drawOff();
+};
+$("enOfAdd").onclick = () => {
+  addOff();
+  $("enOf").focus();
+};
+$("enOf").onkeydown = (e) => {
+  if (e.key === "Enter" && $("enOf").value.trim()) {
+    e.preventDefault();
+    addOff();
+  }
+};
+$("enOfL").onclick = (e) => {
+  const b = e.target.closest("[data-rm]");
+  if (b) {
+    enOff.splice(Number(b.dataset.rm), 1);
+    drawOff();
+  }
+};
 const addTech = () => {
   const i = $("enTn"), n = i.value.replace(/[|~]/g, " ").trim();
   if (!n) return;
   i.value = "";
   enTouched = true;
-  const have = [...$("enTk").querySelectorAll("input[type=checkbox]")].find((x) => sameN(x.value, n));
+  const have = [...$("enTk").querySelectorAll("input[type=checkbox]")].find((x) => likeN(x.value, n));
   if (have) {
     have.checked = true;
+    $("enM").textContent = have.value + " is already in the list. Ticked.";
     return;
   }
   $("enTl").insertAdjacentHTML("beforeend", '<label><input type="checkbox" value="'.concat(esc(n), '" checked>').concat(esc(n), "</label>"));
@@ -3030,18 +3166,21 @@ function enTotal() {
   const d = Number(a) + Number(b) - r - o, ok = Number(a) === r && Number(b) === o;
   $("enTot").textContent = "Total ".concat(Number(a) + Number(b), " · system ").concat(r + o, " · ") + (ok ? "matches" : d === 0 ? "total matches, but RFD and OOS do not" : "".concat(Math.abs(d), " ").concat(d < 0 ? "less" : "more", " than the system"));
 }
-function openEntry() {
+function openEntry(at) {
   const m = D.manual || {}, [r, o] = sysNow(), P = m.tech_present ? m.tech_present.split("|") : [], T = techNow();
-  T.push(...P.filter((n) => !T.some((t) => t.detail === n)).map((n) => ({ detail: n, n: 0 })));
+  T.push(...P.filter((n) => !T.some((t) => likeN(t.detail, n))).map((n) => ({ detail: n, n: 0 })));
   $("enS").textContent = HUB + " · for today, until 7 am";
   enNames = splitN(m.ops_exec, ",");
   $("enOps").value = "";
   drawNames();
+  enOff = splitN(m.offers_vis, "|");
+  $("enOf").value = "";
+  drawOff();
   $("enR").value = m.physical_rfd || "";
   $("enO").value = m.physical_oos || "";
   $("enRl").textContent = "RFD counted (system ".concat(r, ")");
   $("enOl").textContent = "OOS counted (system ".concat(o, ")");
-  $("enTk").innerHTML = '<label class="f">Technicians working today</label><div class="tk" id="enTl">'.concat(T.map((t) => '<label><input type="checkbox" value="'.concat(esc(t.detail), '" ').concat(t.n > 0 || P.includes(t.detail) ? "checked" : "", " ").concat(t.n > 0 ? "disabled" : "", ">").concat(esc(t.detail), "</label>")).join(""), '</div><p class="hint">Anyone who moved a job card today is ticked already. Tick the others who are at the hub.</p><div class="adder" style="margin-top:8px"><input type="text" id="enTn" maxlength="40" placeholder="Technician not in the list? Type the name" autocomplete="off"><button class="btn" type="button" id="enTa">Add</button></div>');
+  $("enTk").innerHTML = '<label class="f">Technicians working today</label><div class="tk" id="enTl">'.concat(T.map((t) => '<label><input type="checkbox" value="'.concat(esc(t.detail), '" ').concat(t.n > 0 || P.some((n) => likeN(n, t.detail)) ? "checked" : "", " ").concat(t.n > 0 ? "disabled" : "", ">").concat(esc(t.detail), "</label>")).join(""), '</div><p class="hint">Anyone who moved a job card today is ticked already. Tick the others who are at the hub.</p><div class="adder" style="margin-top:8px"><input type="text" id="enTn" maxlength="40" placeholder="Technician not in the list? Type the name" autocomplete="off"><button class="btn" type="button" id="enTa">Add</button></div>');
   $("enTa").onclick = addTech;
   $("enTn").onkeydown = (e) => {
     if (e.key === "Enter" && $("enTn").value.trim()) {
@@ -3056,7 +3195,7 @@ function openEntry() {
   $("enM").textContent = "";
   enTotal();
   $("enModal").classList.add("on");
-  $("enOps").focus();
+  $(at || "enOps").focus();
 }
 $("enR").oninput = enTotal;
 $("enO").oninput = enTotal;
@@ -3069,6 +3208,7 @@ $("enF").onsubmit = async (e) => {
     return;
   }
   addNames();
+  addOff();
   if ($("enTn").value.trim()) addTech();
   const ops = enNames.join(", ");
   if (ops.length > 300) {
@@ -3076,6 +3216,12 @@ $("enF").onsubmit = async (e) => {
     return;
   }
   if (ops !== splitN(m.ops_exec, ",").join(", ")) S.push(["ops_exec", ops]);
+  const off = enOff.join(" | ");
+  if (off.length > 180) {
+    $("enM").textContent = "Too much text for the TV. Please shorten the offers.";
+    return;
+  }
+  if (off !== splitN(m.offers_vis, "|").join(" | ")) S.push(["offers_vis", off]);
   if (enTouched) S.push(["tech_present", [...$("enTk").querySelectorAll("input:checked")].map((x) => x.value).join("|")]);
   if (a !== (m.physical_rfd || "") || b !== (m.physical_oos || "")) S.push(["physical_sys", a === "" ? "" : sysNow().join("/")], ["physical_rfd", a], ["physical_oos", b], ["physical", a === "" ? "" : String(Number(a) + Number(b))]);
   if (!S.length) {
@@ -3099,8 +3245,10 @@ $("enF").onsubmit = async (e) => {
 if (!TV) {
   document.addEventListener("click", (e) => {
     if (e.target.id === "bkModal" || e.target.id === "enModal" || e.target.id === "hlModal") return e.target.classList.remove("on");
-    if (e.target.closest("[data-enter]")) return openEntry();
+    const en = e.target.closest("[data-enter]");
+    if (en) return openEntry(en.dataset.enter);
     if (e.target.closest("[data-hublogins]")) return openHubLogins();
+    if (e.target.closest("[data-msl]")) return $("mslF").click();
     if (e.target.closest("[data-out]")) return window.__out();
     const c = e.target.closest("#board [data-p]");
     if (c && D) openList(c.dataset.p);
@@ -3177,6 +3325,71 @@ $("hlL").onclick = async (e) => {
   }
   openHubLogins("".concat(hub, " ").concat(who, " login is ready. PIN: ").concat(pin, ". Note it now, it is not shown again."));
 };
+const csvRows = (t) => {
+  const R = [];
+  let r = [], c = "", q = false;
+  t = t.replace(/^\ufeff/, "");
+  for (let i = 0; i < t.length; i++) {
+    const h = t[i];
+    if (q) {
+      if (h === '"') {
+        if (t[i + 1] === '"') {
+          c += '"';
+          i++;
+        } else q = false;
+      } else c += h;
+    } else if (h === '"') q = true;
+    else if (h === ",") {
+      r.push(c);
+      c = "";
+    } else if (h === "\n") {
+      r.push(c.replace(/\r$/, ""));
+      R.push(r);
+      r = [];
+      c = "";
+    } else c += h;
+  }
+  if (c || r.length) {
+    r.push(c.replace(/\r$/, ""));
+    R.push(r);
+  }
+  return R;
+};
+async function readMsl(file) {
+  const R = csvRows(await file.text()), H = (R.shift() || []).map((x) => x.trim().toLowerCase()), at = (n) => H.indexOf(n);
+  const c = { hub: at("hub"), part: at("part"), no: at("part no."), msl: at("msl"), st: at("closing stock") };
+  if (c.hub < 0 || c.no < 0 || c.msl < 0 || c.st < 0) throw new Error("This is not the MSL file. Export it from the Parts Dashboard, MSL Fulfillment.");
+  const M = {}, seen = /* @__PURE__ */ new Set();
+  R.forEach((r) => {
+    const hub = (r[c.hub] || "").trim(), m = Number(r[c.msl]), s = Number(r[c.st]) || 0, k = hub + "|" + r[c.no];
+    if (!hub || !(m > 0) || seen.has(k)) return;
+    seen.add(k);
+    const x = M[hub] = M[hub] || { hub, ok: 0, total: 0, short: [] };
+    x.total++;
+    if (s >= m) x.ok++;
+    else x.short.push({ p: (c.part >= 0 ? r[c.part] : "").trim(), n: r[c.no].trim(), m, s });
+  });
+  const L = Object.values(M).filter((x) => HUBS.includes(x.hub));
+  if (!L.length) throw new Error("No hub from our list is in this file.");
+  if (L.some((x) => x.ok === 0 && x.total > 5)) throw new Error('This file has only the short parts. In the Parts Dashboard turn off "short only", then export again.');
+  return L;
+}
+$("mslF").onchange = async () => {
+  const f = $("mslF").files[0];
+  $("mslF").value = "";
+  if (!f) return;
+  try {
+    const L = await readMsl(f), miss = HUBS.filter((h) => !L.some((x) => x.hub === h)), me = L.find((x) => x.hub === HUB);
+    if (!confirm("Update Parts (MSL) for ".concat(L.length, " of ").concat(HUBS.length, " hubs?") + (me ? "\n".concat(HUB, ": ").concat(me.ok, " of ").concat(me.total, " parts at MSL") : "") + (miss.length ? "\nNot in this file, stays as it is: ".concat(miss.join(", ")) : ""))) return;
+    const { data, error } = await window.__parts(L);
+    if (error) throw error;
+    BK.hub = "";
+    await window.__load();
+    alert("Done. Parts (MSL) is updated for ".concat(data, " hubs."));
+  } catch (e) {
+    alert("Not updated. " + e.message);
+  }
+};
 function tick() {
   const e = $("clk");
   if (e) e.textContent = nowD().toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
@@ -3248,6 +3461,7 @@ async function start() {
     }
     return { error: m };
   };
+  window.__parts = (rows) => db.rpc("hub_board_parts_save", { p_rows: rows });
   window.__save = (h, k, v) => db.rpc("hub_board_save", { p_hub: h, p_key: k, p_value: v });
   const requestRefresh = async () => {
     const prev = D && D.synced_at;
