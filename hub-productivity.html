@@ -287,6 +287,15 @@ html.tv .card.c2.solo .value.big { font-size:9.5rem; line-height:.95; } html.tv 
 .dr { display:grid; grid-template-columns:6.4rem 1fr 4.6rem 4.2rem; gap:10px; align-items:center; padding:4px 6px; font-size:.86rem; font-weight:700; border-radius:6px; } .dr > div { height:.8rem; } .dr i { display:block; height:100%; background:var(--red); border-radius:0 4px 4px 0; } .dr b { text-align:right; font-weight:900; } .dr em { font-style:normal; color:var(--text-2); text-align:right; }
 [data-df] { cursor:pointer; } [data-df]:hover, [data-df].on { background:var(--card); } [data-df].on { box-shadow:inset 3px 0 0 var(--red); } .dfil { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:16px; min-height:34px; } #bkD .dfil h4 { margin:0; }
 @media (max-width:640px) { .dtiles { grid-template-columns:1fr 1fr; } .dtwo { grid-template-columns:1fr; gap:0; } .dr { grid-template-columns:5.2rem 1fr 4rem; } .dr em { display:none; } }
+.fbm .value { font-size:4.4rem; line-height:1; } .fbm .value i { font-style:normal; color:var(--red); font-size:.62em; margin-left:.12em; vertical-align:.12em; } .fbm { flex:1; display:flex; flex-direction:column; justify-content:center; } .fbr { border-top:1px solid var(--border); padding-top:8px; } .fbr > div { display:flex; justify-content:space-between; align-items:baseline; padding:3px 0; } .fbr span { font-size:.86rem; font-weight:800; color:var(--text-2); } .fbr b { font-size:1.25rem; font-weight:900; white-space:nowrap; }
+.cards > .fb { grid-column:1 / -1; }
+@media (min-width:1181px) { .cards > .kpis.nar { grid-column:1 / span 10; } .cards > .fb { grid-column:11 / -1; grid-row:2 / span 2; } .kpis.nar { gap:8px; } html:not(.tv) .kpis.nar .card { padding-left:13px; padding-right:10px; } html:not(.tv) .kpis.nar.flow .card[data-op] { padding-left:20px; } html:not(.tv) .kpis.nar .label { font-size:.84rem; } html:not(.tv) .kpis.nar:not(.flow) .label { font-size:.8rem; letter-spacing:-.045em; } }
+html.tv .cards > .kpis.nar { grid-column:1 / span 10; } html.tv .cards > .fb { grid-column:11 / -1; grid-row:2 / span 2; } html.tv .kpis.nar { gap:.5rem; } html.tv .kpis.nar.flow { gap:1rem; } html.tv .kpis.nar .card { padding-left:1rem; padding-right:.6rem; } html.tv .kpis.nar.flow .card[data-op] { padding-left:1.6rem; } html.tv .kpis.nar.flow .card[data-op]::after { left:-.55rem; width:2.1rem; height:2.1rem; font-size:1.6rem; } html.tv .kpis.nar:not(.flow) .label { font-size:1.08rem; letter-spacing:-.035em; }
+html.tv .fbm .value { font-size:6.6rem; line-height:.95; } html.tv .fb .sub { font-size:1.05rem; } html.tv .fbr { padding-top:.35rem; } html.tv .fbr > div { padding:.1rem 0; } html.tv .fbr span { font-size:1.08rem; } html.tv .fbr b { font-size:1.75rem; line-height:1.2; }
+.mdl.nof .find { display:none; } .mdl.nof .list { margin-top:10px; }
+/* the bars grow to fill the card */
+.dch { align-items:stretch !important; height:7.4rem; } .dch > div { display:flex; flex-direction:column; } .dch u, .dch i { flex-shrink:1; flex-basis:0; min-height:0; } .dch i { min-height:2px; } .dch b, .dch span { flex:none; }
+html.tv .has-ch .tvx.dmg { flex:1; min-height:0; display:flex; flex-direction:column; } html.tv .dch { flex:1; height:auto; min-height:0; margin-top:.3rem; }
 .auditbtn { margin-top:8px; align-self:flex-start; }
 @media (max-width:520px) { .mdl { padding:0; align-items:flex-end; } .mdl .box { border-radius:14px 14px 0 0; max-height:92vh; padding:16px 14px; } .mdl .list table { font-size:.84rem; } .mdl .list td, .mdl .list th { padding:7px 5px; } }
 /* ---- hub sign-in and admin's hub logins ---- */
@@ -523,7 +532,7 @@ function render() {
   /* damage leakage per day, 14 days, today last; the chart shows the last 7 */
   const dd = dm && D.damage_days ? D.damage_days.split(',').map(Number) : null, d7 = dd && dd.length === 14 ? dd.slice(7) : null, sum7 = (a) => a.reduce((x, y) => x + y, 0);
   const kTxt = (v) => v >= 100000 ? (v / 100000).toFixed(1).replace('.0', '') + 'L' : v >= 10000 ? Math.round(v / 1000) + 'k' : v >= 1000 ? (v / 1000).toFixed(1).replace('.0', '') + 'k' : v;
-  const dChart = d7 ? `<div class="dch">${d7.map((v, i) => `<div class="${i === 6 ? 'now' : ''}" title="${rs(v)}"><b>${kTxt(v)}</b><i style="height:${(v > 0 ? Math.max(.12, v / Math.max(1, ...d7) * (TV ? 3.2 : 4.4)) : .06).toFixed(2)}rem"></i><span>${i === 6 ? 'Today' : new Date(addDay(today, i - 6) + 'T00:00:00Z').toLocaleDateString('en-IN', { weekday: 'short', timeZone: 'UTC' })}</span></div>`).join('')}</div>` : '';
+  const dChart = d7 ? `<div class="dch">${d7.map((v, i) => `<div class="${i === 6 ? 'now' : ''}" title="${rs(v)}"><u style="flex-grow:${(1 - v / Math.max(1, ...d7)).toFixed(3)}"></u><b>${kTxt(v)}</b><i style="flex-grow:${(v / Math.max(1, ...d7)).toFixed(3)}"></i><span>${i === 6 ? 'Today' : new Date(addDay(today, i - 6) + 'T00:00:00Z').toLocaleDateString('en-IN', { weekday: 'short', timeZone: 'UTC' })}</span></div>`).join('')}</div>` : '';
   const dBox = d7 ? `<span>Damage leakage this month</span><div class="dh"><div><div class="value${dm[3] > 0 ? ' bad' : ''}">${rs(dm[3])}</div></div><div class="sub">Today ${rs(dm[4])}<br>Last 7 days ${rs(sum7(d7))}</div></div>${dChart}` : '';
   const go = (p) => TV ? '' : ` data-p="${esc(p)}" tabindex="0" role="button"`;
   const pctB = (n) => fleet ? `<div class="pct"><b>${Math.round(100 * n / fleet)}%</b><span>of ${fleet} bikes</span></div>` : '';
@@ -536,6 +545,9 @@ function render() {
   const ops = splitL(m.ops_exec, ','), offers = splitL(m.offers_vis, '|');
   const partsTxt = partsTot ? Math.round(100 * partsIn / partsTot) + '%' : val(m.parts_vis);
   const partsBar = partsTot ? `<div class="meter"><i style="width:${Math.round(100 * partsIn / partsTot)}%"></i></div><div class="sub">${partsIn} of ${partsTot} parts at MSL${PF ? ' · ' + when(new Date(new Date(PF.as_of).getTime() + 19800000).toISOString()) : ''}</div>` : '';
+  /* rider rating of this hub: stars from Bike Exchange + Running Repair feedback */
+  const RT = D.rating && D.rating.n > 0 ? D.rating : null, st1 = (x, n) => n ? `★ ${(x / n).toFixed(1)}` : '<span class="na">—</span>';
+  const fbCard = RT ? `<div class="card fb"${go('rate')}><div class="label">Customer Feedback</div><div class="fbm"><div class="value">${Number(RT.avg).toFixed(1)}<i>★</i></div><div class="sub">${RT.n} ${RT.n === 1 ? 'rating' : 'ratings'} in ${new Date(RT.as_of).toLocaleDateString('en-IN', { month: 'long', timeZone: 'Asia/Kolkata' })}</div></div><div class="fbr"><div><span>Exchange</span><b>${st1(RT.x_sum, RT.x_n)}</b></div><div><span>Running Repair</span><b>${st1(RT.r_sum, RT.r_n)}</b></div></div></div>` : '';
   const hubs = (D.hubs || []).slice().sort();
   const hubPick = hubs.length > 1 ? `<select id="hubSel" aria-label="Hub">${hubs.map((h) => `<option ${h === HUB ? 'selected' : ''}>${esc(h)}</option>`).join('')}</select>` : '';
   const stale = !!D.synced_at && !DEMO && (Date.now() - new Date(D.synced_at).getTime() > 45 * 60000);
@@ -568,20 +580,21 @@ function render() {
     <div class="card ${d7 ? 'c3 has-ch' : dm ? 'c2 has-dmg' : 'c2'}"${PF ? go('parts') : ''}><div class="label">${TV ? 'Parts (MSL)' : 'Parts &amp; offers'}</div>${TV && d7 ? `<div class="prow"><div class="value">${partsTxt}</div><div>${partsBar.replace(' parts at MSL', '')}</div></div><div class="tvx dmg">${dBox}</div>` : TV ? `<div class="value big">${partsTxt}</div>${partsBar}${dm ? `<div class="tvx dmg"><span>Damage leakage this month</span><div class="value${dm[3] > 0 ? ' bad' : ''}">${rs(dm[3])}</div><div class="sub">this month · today ${rs(dm[4])}</div></div>` : ''}`
       : `<div class="pair"${d7 ? '' : ' style="grid-template-columns:1fr"'}><div><span>Parts (MSL)</span><div class="value">${partsTxt}</div>${partsBar}</div>${dm && !d7 ? `<div class="dmg"${go('dmg')}><span>Damage leakage this month</span><div class="value${dm[3] > 0 ? ' bad' : ''}">${rs(dm[3])}</div><div class="sub">this month · today ${rs(dm[4])}</div></div>` : ''}<div><span>Offers</span>${offers.length ? stackL(offers, 'of', 9) : D.can_enter ? '' : `<div class="value">${val('')}</div>`}${D.can_enter ? `<button class="btn red addbtn" type="button" data-enter="enOf">${offers.length ? 'Change' : '+ Add offers'}</button>` : ''}</div>${d7 ? `<div class="dmg wide"${go('dmg')}>${dBox}</div>` : ''}</div>`}</div>
 
-    <div class="kpis flow">
+    <div class="kpis flow${RT ? ' nar' : ''}">
       ${kpi('Deployment', noDep ? '<span class="na">—</span>' : dep, 'handed to riders today', '', '', '', 'dep')}
       ${kpi('Submission', sub, 'returned by riders today', '', '−', '', 'sub')}
       ${kpi('Exchange', exch, 'exchanged at the hub today', '', '−', '', 'exch')}
-      ${kpi('Recovery', recIn, 'recovered, moved to hub today', '', '−', '', 'rec')}
-      ${kpi('Net Deployment', noDep ? '<span class="na">—</span>' : (net > 0 ? '+' : net < 0 ? '−' : '') + Math.abs(net), net < 0 ? 'more bikes came in than went out' : net > 0 ? 'more bikes went out than came in' : 'bikes out equals bikes in', '', '=', 'net' + (!noDep && net < 0 ? ' neg' : ''), 'net')}
+      ${kpi('Recovery', recIn, 'moved to hub today', '', '−', '', 'rec')}
+      ${kpi('Net Deployment', noDep ? '<span class="na">—</span>' : (net > 0 ? '+' : net < 0 ? '−' : '') + Math.abs(net), net < 0 ? 'more bikes in than out' : net > 0 ? 'more bikes out than in' : 'bikes out equals bikes in', '', '=', 'net' + (!noDep && net < 0 ? ' neg' : ''), 'net')}
     </div>
-    <div class="kpis">
+    <div class="kpis${RT ? ' nar' : ''}">
       ${kpi('Prebooking Today', preTot, 'paid, waiting for the rider', '', '', '', 'pre')}
       ${kpi('Running Repair', typeToday('Running Repair'), 'in-trip issues today', '', '', '', 'rr')}
       ${kpi('Service Quality', hasSvc ? svc : '<span class="na">—</span>', 'back within 7 days', '', '', '', 'svc')}
       ${kpi('Recovered, trip end not done', recOpen, 'booking still open', recOpen > 0 ? 'bad' : '', '', '', 'ro')}
       ${kpi('PDI', pdi, 'pre-delivery inspection', '', '', '', 'pdi')}
     </div>
+    ${fbCard}
 
     <div class="card c5"${go('rfd')} style="--k:var(--violet)"><div class="label">Runway · days of ready bikes left</div>
       <div class="tblwrap rw"><table><thead><tr><th></th><th>RFD</th><th>Needed</th><th>Runway</th><th>+50% OOS</th><th></th></tr></thead><tbody>${SEG.map(([k, l]) => { const p = proj(k), rd = p ? rfd.s[k] / p : null, ro = p ? (rfd.s[k] + (oosFix(k)) / 2) / p : null, sv = !p ? ['', 'No demand'] : rfd.s[k] === 0 ? ['crit', 'Critical'] : rd < 1 ? ['high', 'High risk'] : rd < 2 ? ['risk', 'At risk'] : ['ok', 'OK']; return `<tr${go('rfd::' + k)}><td>${l}</td><td>${rfd.s[k]}</td><td>${hasProj ? p : '<span class="na">—</span>'}</td><td><b>${dTxt(rd)}</b></td><td>${dTxt(ro)}</td><td>${hasProj ? `<span class="sv ${sv[0]}">${sv[1]}</span>` : ''}</td></tr>`; }).join('')}</tbody></table></div>
@@ -752,11 +765,19 @@ const drawList = () => {
   $('bkL').innerHTML = R.length ? `<table><thead><tr>${bkHead.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${R.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>` : `<div class="empty">${bkRows.length ? 'Nothing matches your search.' : bkName === 'parts' ? 'Every part is at MSL.' : 'No bikes in this list.'}</div>`;
 };
 async function openList(p) {
-  const [key, arg, sg] = p.split(':'); $('bkQ').value = ''; bkRows = []; bkName = key; $('bkD').innerHTML = ''; $('bkModal').classList.toggle('deep', key === 'dmg'); $('bkModal').classList.add('on'); $('bkX').focus();
+  const [key, arg, sg] = p.split(':'); $('bkQ').value = ''; bkRows = []; bkName = key; $('bkD').innerHTML = ''; $('bkModal').classList.toggle('deep', key === 'dmg'); $('bkModal').classList.remove('nof'); $('bkModal').classList.add('on'); $('bkX').focus();
   if (key === 'fleet') {
     const c = {}; D.rows.filter((r) => r.hub_name === HUB && r.metric === 'status').forEach((r) => { c[r.detail] = (c[r.detail] || 0) + r.n; });
     bkHead = ['Status', 'Bikes']; bkRows = Object.entries(c).sort((a, b) => b[1] - a[1]).map(([k, n]) => [stLbl(k), n]);
     $('bkT').textContent = 'Total fleet by status'; $('bkS').textContent = HUB + ' · ' + bkRows.reduce((a, r) => a + r[1], 0) + ' bikes'; return drawList();
+  }
+  if (key === 'rate' && D.rating) {
+    const t = D.rating, S = t.stars || [], mx = Math.max(1, ...S), a = new Date(t.as_of), av = (s, n) => n ? '★ ' + (s / n).toFixed(1) : '—', tz = { timeZone: 'Asia/Kolkata' };
+    $('bkT').textContent = 'Rider rating'; $('bkS').textContent = `${HUB} · ${a.toLocaleDateString('en-IN', { month: 'long', ...tz })} · counted up to ${a.toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', ...tz })}`;
+    $('bkModal').classList.add('nof');
+    $('bkD').innerHTML = `<div class="dtiles"><div><span>Overall</span><b class="bad">★ ${Number(t.avg).toFixed(1)} / 5</b></div><div><span>Rider ratings</span><b>${t.n}</b></div><div><span>1 or 2 stars</span><b>${t.x_low + t.r_low}</b></div></div>
+      <div class="dbox"><h4>Stars given</h4>${[5, 4, 3, 2, 1].map((k) => `<div class="dr"><span>${k} ${k === 1 ? 'star' : 'stars'}</span><div><i style="width:${Math.round(100 * (S[k - 1] || 0) / mx)}%"></i></div><b>${S[k - 1] || 0}</b><em>${Math.round(100 * (S[k - 1] || 0) / t.n)}%</em></div>`).join('')}</div>`;
+    bkHead = ['Feedback', 'Rating', 'Riders rated', '1 or 2 stars']; bkRows = [['Bike Exchange', av(t.x_sum, t.x_n), t.x_n, t.x_low], ['Running Repair', av(t.r_sum, t.r_n), t.r_n, t.r_low]]; return drawList();
   }
   const [title, head, pick, cells, needsQuery] = LIST[key] || ['Parts below MSL'], hub = HUB;
   $('bkT').textContent = (key === 'tech' && arg ? arg : title) + (key === 'oos' && arg ? ' · ' + arg.replace('above', '>') : '') + (sg ? ' · ' + segName(sg) : '');
