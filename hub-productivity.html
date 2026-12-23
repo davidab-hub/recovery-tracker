@@ -299,6 +299,11 @@ html.hubuser .side, html.hubuser .tabs-top { display:none !important; } html.hub
 .rw td, .rw th { white-space:nowrap; } html:not(.tv) .rw td, html:not(.tv) .rw th { padding-left:4px; padding-right:4px; } html:not(.tv) .rw th { letter-spacing:0; }
 .rw .sv { display:inline-block; min-width:4.6em; text-align:center; font-weight:900; font-size:.86em; line-height:1.3; padding:.12em .55em; border-radius:.4em; background:#e8eaee; color:#16181d; } .rw .sv.crit { background:#d3222a; color:#fff; } .rw .sv.high { background:#ffd9db; color:#a3141b; } .rw .sv.risk { background:#ffe7b3; color:#6b4300; } .rw .sv.ok { background:#d8f3e0; color:#14592c; }
 html:not(.tv) .card.net[data-p] > .label::after { color:#fff; }
+#outBtn { background:#fff; color:#d3222a; border-color:#fff; font-size:.85rem; font-weight:900; padding:8px 16px; } #outBtn:hover { background:#ffe3e4; }
+/* manager's form: name lists */
+#enModal .adder { display:flex; gap:8px; } #enModal .adder input { flex:1; min-width:0; } #enModal .names { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px; } #enModal .names:empty { display:none; }
+#enModal .nm1 { display:inline-flex; align-items:center; gap:4px; background:var(--soft); border:1px solid var(--border); border-radius:999px; padding:3px 4px 3px 12px; font-weight:800; font-size:.9rem; } #enModal .nm1 button { border:0; background:none; color:var(--red); font:inherit; font-size:1.05rem; line-height:1; padding:4px 8px; cursor:pointer; }
+.addbtn { padding:5px 12px; font-size:.8rem; margin-top:4px; }
 @media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
 </style>
 </head>
@@ -354,7 +359,7 @@ html:not(.tv) .card.net[data-p] > .label::after { color:#fff; }
 </div></div>
 <div class="mdl" id="enModal"><form class="box" id="enF" role="dialog" aria-modal="true" aria-labelledby="enT">
   <div class="top"><div><h3 id="enT">Update today</h3><p id="enS"></p></div><button class="btn" id="enX" type="button">Close</button></div>
-  <label class="f" for="enOps">Ops executive name</label><input type="text" id="enOps" maxlength="80" placeholder="For two people, put a comma between names" autocomplete="off">
+  <label class="f" for="enOps">Ops Executives</label><div class="names" id="enOpsL"></div><div class="adder"><input type="text" id="enOps" maxlength="40" placeholder="Type a name" autocomplete="off"><button class="btn" type="button" id="enOpsAdd">Add</button></div><p class="hint">These names stay every day until you change them.</p>
   <div id="enTk"></div>
   <label class="f">Physical fleet count</label>
   <div class="two"><div><span id="enRl">RFD counted</span><input type="number" id="enR" min="0" max="5000" step="1" inputmode="numeric" aria-label="RFD bikes counted"></div><div><span id="enOl">OOS counted</span><input type="number" id="enO" min="0" max="5000" step="1" inputmode="numeric" aria-label="OOS bikes counted"></div></div>
@@ -451,6 +456,7 @@ function render() {
   const techList = rows.filter((r) => r.metric === 'tech_bikes' && r.day === today).map((r) => ({ name: r.detail, bikes: r.n, done: (rows.find((x) => x.metric === 'tech_done' && x.day === today && x.detail === r.detail) || {}).n || 0 })).sort((x, y) => y.bikes - x.bikes || y.done - x.done);
   const present = m.tech_present ? m.tech_present.split('|') : null;
   techList.forEach((t) => { t.open = (rows.find((x) => x.metric === 'tech_open' && x.day === today && x.detail === t.name) || {}).n; });
+  (present || []).forEach((n) => { if (!techList.some((t) => sameN(t.name, n))) techList.push({ name: n, bikes: 0, done: 0, open: 0 }); });
   const techShow = techList.filter((t) => t.bikes > 0 || !present || present.includes(t.name)), hasOpen = techShow.some((t) => t.open !== undefined);
   const noDep = DEMO && HUB !== 'RR Nagar';
   const dep = sum((r) => r.metric === 'deployed' && r.day === today), sub = sum((r) => r.metric === 'submission' && r.day === today), exch = sum((r) => r.metric === 'exchange' && r.day === today), recIn = sum((r) => r.metric === 'recovery_in' && r.day === today), net = dep - sub - exch - recIn;
@@ -485,7 +491,7 @@ function render() {
   <header class="hero">
     <div class="hrow">
       <div>${TV ? '<img class="tvlogo" src="logo.png" alt="" onerror="this.remove()">' : ''}<div class="eyebrow">Bounce Hub Productivity</div><div class="hubline"><h1>${esc(HUB)}</h1>${hubPick}</div><span class="sub">${dateTxt}</span></div>
-      <div class="hact">${TV ? `<span class="clk" id="fleetTv" style="font-size:1.5rem">Total fleet ${fleet}</span><span class="clk" id="clk"></span>` : ''}${TV ? '' : `${D.admin ? '<button class="tbtn" type="button" data-hublogins style="font-size:.8rem;font-weight:700">Hub logins</button>' : ''}${D.can_enter ? '<button class="tbtn" type="button" data-enter style="font-size:.8rem;font-weight:700">✎ Update today</button>' : ''}<button class="tbtn" id="tvBtn" type="button" style="font-size:.8rem;font-weight:600">📺 Connect to TV</button>`}<span class="synced ${stale ? 'old' : ''}"><i></i>${REFRESHING ? 'Refreshing from Metabase… · ' : (stale ? 'Data is old · ' : '')}Updated ${upd}</span>${TV ? '' : '<button class="tbtn" id="rfBtn" type="button" title="Get fresh data from Metabase now" aria-label="Refresh now">↻</button>'}${TV ? '' : `<button class="tbtn" id="thm" aria-label="Light or dark">${dark ? '☀' : '☾'}</button>${D.hub_login ? '<button class="tbtn" type="button" data-out style="font-size:.8rem;font-weight:700">Sign out</button>' : ''}`}</div>
+      <div class="hact">${TV ? `<span class="clk" id="fleetTv" style="font-size:1.5rem">Total fleet ${fleet}</span><span class="clk" id="clk"></span>` : ''}${TV ? '' : `${D.admin ? '<button class="tbtn" type="button" data-hublogins style="font-size:.8rem;font-weight:700">Hub logins</button>' : ''}${D.can_enter ? '<button class="tbtn" type="button" data-enter style="font-size:.8rem;font-weight:700">✎ Update today</button>' : ''}<button class="tbtn" id="tvBtn" type="button" style="font-size:.8rem;font-weight:600">📺 Connect to TV</button>`}<span class="synced ${stale ? 'old' : ''}"><i></i>${REFRESHING ? 'Refreshing from Metabase… · ' : (stale ? 'Data is old · ' : '')}Updated ${upd}</span>${TV ? '' : '<button class="tbtn" id="rfBtn" type="button" title="Get fresh data from Metabase now" aria-label="Refresh now">↻</button>'}${TV ? '' : `<button class="tbtn" id="thm" aria-label="Light or dark">${dark ? '☀' : '☾'}</button>${D.hub_login ? '<button class="tbtn" type="button" data-out id="outBtn">Log out</button>' : ''}`}</div>
     </div>
     <div class="glance">
       <div${go('fleet')}><b>${fleet}</b><span>Total fleet</span></div>
@@ -502,8 +508,8 @@ function render() {
       <div class="split"><div class="value xl bad">${oos.tot}</div>
         <div class="bars">${age.map(([a, n], i) => `<div class="bar"${go('oos:' + a)}><span>${a.replace('above', '>')}</span><div><i style="width:${Math.round(100 * n / maxAge)}%;background:${i === 4 ? 'var(--pink)' : i === 3 ? 'var(--amber)' : 'var(--sky)'}"></i></div><b>${n}</b></div>`).join('')}</div></div>
       ${chips(oos, 'oos')}</div>
-    ${TV && has(techShown) ? `<div class="card c2"><div class="label">Technicians today</div><div class="value big">${esc(techShown)}</div><div class="sub">${has(m.ops_exec) ? `Ops exec: ${esc(m.ops_exec)}` : 'working on job cards'}</div></div>`
-      : `<div class="card c2"${go('tech')}><div class="label">Available today</div><div class="pair" style="grid-template-columns:1fr"><div><span>Ops exec</span><div class="value${/[^\d]/.test(m.ops_exec || '') ? ' nm' : ''}">${val(m.ops_exec)}</div></div><div${go('tech')}><span>Technicians servicing</span><div class="value">${val(techShown)}</div></div></div></div>`}
+    ${TV && has(techShown) ? `<div class="card c2"><div class="label">Technicians today</div><div class="value big">${esc(techShown)}</div><div class="sub">${has(m.ops_exec) ? `Ops Executives: ${esc(m.ops_exec)}` : 'working on job cards'}</div></div>`
+      : `<div class="card c2"${go('tech')}><div class="label">Available today</div><div class="pair" style="grid-template-columns:1fr"><div><span>Ops Executives</span>${has(m.ops_exec) || !D.can_enter ? `<div class="value${/[^\d]/.test(m.ops_exec || '') ? ' nm' : ''}">${val(m.ops_exec)}</div>` : ''}${!TV && D.can_enter ? `<button class="btn red addbtn" type="button" data-enter>${has(m.ops_exec) ? 'Change' : '+ Add names'}</button>` : ''}</div><div${go('tech')}><span>Technicians servicing</span><div class="value">${val(techShown)}</div></div></div></div>`}
     <div class="card c2"><div class="label">${TV && !has(m.offers_vis) ? 'Parts (MSL)' : 'Parts &amp; offers'}</div>${TV && !has(m.offers_vis) ? `<div class="value big">${partsTxt}</div>${partsBar}`
       : `<div class="pair" style="grid-template-columns:1fr"><div><span>Parts (MSL)</span><div class="value">${partsTxt}</div>${partsBar}</div><div><span>Offers</span><div class="value">${val(m.offers_vis)}</div></div></div>`}</div>
 
@@ -691,7 +697,19 @@ $('bkCsv').onclick = () => {
   const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `${HUB}-${$('bkT').textContent}-${opDay(nowD())}.csv`.replace(/[^\w.-]+/g, '-'); a.click();
 };
 /* ---- manager's form: ops executive, who is working, physical count ---- */
-let enTouched = false;
+let enTouched = false, enNames = [], enTech = [];
+const splitN = (t, by) => (t || '').split(by).map((x) => x.trim()).filter(Boolean);
+const sameN = (a, b) => a.toLowerCase() === b.toLowerCase();
+const drawNames = () => { $('enOpsL').innerHTML = enNames.map((n, i) => `<span class="nm1">${esc(n)}<button type="button" data-rm="${i}" aria-label="Remove ${esc(n)}">✕</button></span>`).join(''); };
+const addNames = () => { splitN($('enOps').value, ',').forEach((n) => { if (!enNames.some((x) => sameN(x, n))) enNames.push(n); }); $('enOps').value = ''; $('enM').textContent = ''; drawNames(); };
+$('enOpsAdd').onclick = () => { addNames(); $('enOps').focus(); };
+$('enOps').onkeydown = (e) => { if (e.key === 'Enter' && $('enOps').value.trim()) { e.preventDefault(); addNames(); } };
+$('enOpsL').onclick = (e) => { const b = e.target.closest('[data-rm]'); if (b) { enNames.splice(Number(b.dataset.rm), 1); drawNames(); } };
+const addTech = () => {
+  const i = $('enTn'), n = i.value.replace(/[|~]/g, ' ').trim(); if (!n) return; i.value = ''; enTouched = true;
+  const have = [...$('enTk').querySelectorAll('input[type=checkbox]')].find((x) => sameN(x.value, n)); if (have) { have.checked = true; return; }
+  $('enTl').insertAdjacentHTML('beforeend', `<label><input type="checkbox" value="${esc(n)}" checked>${esc(n)}</label>`);
+};
 const techNow = () => D.rows.filter((r) => r.hub_name === HUB && r.metric === 'tech_bikes' && r.day === opDay(nowD()));
 const sysNow = () => ['RFD', 'OOS'].map((s) => D.rows.filter((r) => r.hub_name === HUB && r.metric === 'status' && r.detail === s).reduce((a, r) => a + r.n, 0));
 function enTotal() {
@@ -703,18 +721,21 @@ function enTotal() {
   $('enTot').textContent = `Total ${Number(a) + Number(b)} · system ${r + o} · ` + (ok ? 'matches' : d === 0 ? 'total matches, but RFD and OOS do not' : `${Math.abs(d)} ${d < 0 ? 'less' : 'more'} than the system`);
 }
 function openEntry() {
-  const m = D.manual || {}, [r, o] = sysNow(), T = techNow(), P = m.tech_present ? m.tech_present.split('|') : [];
-  $('enS').textContent = HUB + ' · for today, until 7 am'; $('enOps').value = m.ops_exec || ''; $('enR').value = m.physical_rfd || ''; $('enO').value = m.physical_oos || '';
+  const m = D.manual || {}, [r, o] = sysNow(), P = m.tech_present ? m.tech_present.split('|') : [], T = techNow(); T.push(...P.filter((n) => !T.some((t) => t.detail === n)).map((n) => ({ detail: n, n: 0 })));
+  $('enS').textContent = HUB + ' · for today, until 7 am'; enNames = splitN(m.ops_exec, ','); $('enOps').value = ''; drawNames(); $('enR').value = m.physical_rfd || ''; $('enO').value = m.physical_oos || '';
   $('enRl').textContent = `RFD counted (system ${r})`; $('enOl').textContent = `OOS counted (system ${o})`;
-  $('enTk').innerHTML = T.length ? `<label class="f">Technicians working today</label><div class="tk">${T.map((t) => `<label><input type="checkbox" value="${esc(t.detail)}" ${t.n > 0 || P.includes(t.detail) ? 'checked' : ''} ${t.n > 0 ? 'disabled' : ''}>${esc(t.detail)}</label>`).join('')}</div><p class="hint">Anyone who moved a job card today is ticked already.</p>` : '';
-  enTouched = false; $('enTk').onchange = () => { enTouched = true; };
+  $('enTk').innerHTML = `<label class="f">Technicians working today</label><div class="tk" id="enTl">${T.map((t) => `<label><input type="checkbox" value="${esc(t.detail)}" ${t.n > 0 || P.includes(t.detail) ? 'checked' : ''} ${t.n > 0 ? 'disabled' : ''}>${esc(t.detail)}</label>`).join('')}</div><p class="hint">Anyone who moved a job card today is ticked already. Tick the others who are at the hub.</p><div class="adder" style="margin-top:8px"><input type="text" id="enTn" maxlength="40" placeholder="Technician not in the list? Type the name" autocomplete="off"><button class="btn" type="button" id="enTa">Add</button></div>`;
+  $('enTa').onclick = addTech; $('enTn').onkeydown = (e) => { if (e.key === 'Enter' && $('enTn').value.trim()) { e.preventDefault(); addTech(); } };
+  enTouched = false; $('enTk').onchange = (e) => { if (e.target.type === 'checkbox') enTouched = true; };
   $('enM').textContent = ''; enTotal(); $('enModal').classList.add('on'); $('enOps').focus();
 }
 $('enR').oninput = enTotal; $('enO').oninput = enTotal; $('enX').onclick = () => $('enModal').classList.remove('on');
 $('enF').onsubmit = async (e) => {
   e.preventDefault(); const m = D.manual || {}, a = $('enR').value.trim(), b = $('enO').value.trim(), hub = HUB, S = [];
   if ((a === '') !== (b === '')) { $('enM').textContent = 'Enter both RFD and OOS, or leave both empty.'; return; }
-  if ($('enOps').value.trim() !== (m.ops_exec || '')) S.push(['ops_exec', $('enOps').value.trim()]);
+  addNames(); if ($('enTn').value.trim()) addTech();
+  const ops = enNames.join(', '); if (ops.length > 300) { $('enM').textContent = 'Too many names. Please shorten the list.'; return; }
+  if (ops !== splitN(m.ops_exec, ',').join(', ')) S.push(['ops_exec', ops]);
   if (enTouched) S.push(['tech_present', [...$('enTk').querySelectorAll('input:checked')].map((x) => x.value).join('|')]);
   if (a !== (m.physical_rfd || '') || b !== (m.physical_oos || '')) S.push(['physical_sys', a === '' ? '' : sysNow().join('/')], ['physical_rfd', a], ['physical_oos', b], ['physical', a === '' ? '' : String(Number(a) + Number(b))]);
   if (!S.length) { $('enM').textContent = 'Nothing to save yet.'; return; }
