@@ -3641,13 +3641,27 @@ const jobCells = (i) => {
   return [STAGE[j.x] || j.x || "No open job card", j.y || (j.x ? "Not assigned" : "")];
 };
 const byK = (k) => BK.items.filter((i) => i.k === k);
+const readyAt = (i) => {
+  const q = byK("ret").find((x) => x.r === i.r), a = (i.t || "").replace("T", " ").slice(0, 16);
+  return q && q.t > a ? { ...i, t: q.t } : i;
+};
+const nowAt = (i) => {
+  const s = byK("st").find((x) => x.r === i.r);
+  if (s) return stLbl(s.x);
+  const d = byK("deploy").filter((x) => x.r === i.r && x.t >= i.t).sort((a, b) => b.t.localeCompare(a.t))[0];
+  return d ? "Given to next rider, " + when(d.t) : "With a rider";
+};
+const subJob = (i) => {
+  const j = jobOf(i.r);
+  return j.x ? jobCells(i) : [i.x === "nojc" ? "No job card raised" : i.x === "jc" ? "Closed" : "No open job card", ""];
+};
 const LIST = {
-  rfd: ["Ready to deploy (RFD)", ["Ready since"], () => byK("st").filter((i) => i.x === "RFD"), (i) => [when(i.t)]],
+  rfd: ["Ready to deploy (RFD)", ["Ready since"], () => byK("st").filter((i) => i.x === "RFD").map(readyAt), (i) => [when(i.t)]],
   oos: ["Out of service (OOS)", ["OOS since", "Reason", "Job card stage", "Technician"], (a) => byK("st").filter((i) => i.x === "OOS" && (!a || i.y === a)), (i) => [when(i.t), i.z === "Unknown" ? "" : TYPE_LBL[i.z] || i.z || "", ...jobCells(i)]],
-  audit: ["EOD fleet audit · bikes to count", ["Status", "Since"], () => byK("st").filter((i) => i.x === "RFD" || i.x === "OOS").sort((a, b) => (b.x || "").localeCompare(a.x || "")), (i) => [stLbl(i.x), when(i.t)]],
+  audit: ["EOD fleet audit · bikes to count", ["Status", "Since"], () => byK("st").filter((i) => i.x === "RFD" || i.x === "OOS").sort((a, b) => (b.x || "").localeCompare(a.x || "")), (i) => [stLbl(i.x), when(i.x === "RFD" ? readyAt(i).t : i.t)]],
   pdi: ["PDI", ["In PDI since"], () => byK("st").filter((i) => i.x === "pdi"), (i) => [when(i.t)]],
   dep: ["Deployment today", ["Handed over"], () => byK("deploy"), (i) => [when(i.t)], 1],
-  sub: ["Submission today", ["Returned", "Job card stage", "Technician"], () => byK("sub"), (i) => [when(i.t), ...jobCells(i)], 1],
+  sub: ["Submission today", ["Returned by rider", "Where it is now", "Job card", "Technician"], () => byK("sub"), (i) => [when(i.t), nowAt(i), ...subJob(i)], 1],
   exch: ["Exchange today", ["Exchanged", "Bike given instead"], () => byK("exch"), (i) => [when(i.t), i.x || ""], 1],
   net: ["Net Deployment today", ["Type", "Time"], () => [["deploy", "Deployment (+)"], ["sub", "Submission (−)"], ["exch", "Exchange (−)"], ["rec", "Recovery (−)"]].reduce((a, [k, l]) => a.concat(byK(k).map((i) => ({ ...i, ty: l }))), []), (i) => [i.ty, when(i.t)], 1],
   rec: ["Recovery today", ["Reached hub", "Status now", "Job card stage", "Technician"], () => byK("rec"), (i) => [when(i.t), stLbl(i.x), ...jobCells(i)]],
