@@ -278,7 +278,7 @@ html:not(.tv) .card[data-p] > .label::after { content:'\203A'; float:right; colo
 #enModal .tk { display:grid; grid-template-columns:1fr 1fr; gap:6px 12px; } #enModal .tk label { display:flex; gap:8px; align-items:center; font-weight:700; font-size:.9rem; padding:4px 0; } #enModal .tk input { width:18px; height:18px; accent-color:var(--red); } #enModal .hint { font-size:.8rem; font-weight:600; color:var(--text-2); margin:5px 0 0; }
 #enModal .tot { margin-top:8px; font-weight:800; font-size:.92rem; } #enModal .row { display:flex; gap:8px; justify-content:flex-end; align-items:center; margin-top:16px; } #enModal .row span { flex:1; font-size:.85rem; font-weight:700; } .btn.red { background:var(--red); border-color:var(--red); color:#fff; font-weight:800; } .btn.red:disabled { opacity:.6; }
 html:not(.tv) .card.c5[data-p] > .label::after { color:#fff; } html.tv .techcols.mid table { font-size:1.22rem; } html.tv .techcols.mid td { padding-top:.08rem !important; padding-bottom:.08rem !important; }
-.dh .sub { white-space:nowrap; margin-top:0; } .mdl.deep .list td:nth-child(4) { white-space:normal; min-width:11rem; } @media (max-width:640px) { .cards > .c2.full { grid-column:1 / -1; } }
+.dh .sub { white-space:nowrap; margin-top:0; } .mdl.deep .list td:nth-child(4) { white-space:normal; min-width:11rem; } .mdl.svc .list td { white-space:normal; vertical-align:top; } .mdl.svc .list td:nth-child(4) { min-width:0; } .mdl.svc .list td:nth-child(5) { min-width:9rem; } .mdl.svc .list td:nth-child(7) { min-width:11rem; } .mdl.svc .list th, .mdl.svc .list td { padding-left:.35rem; padding-right:.35rem; } .mdl.svc .list td:nth-child(-n+4) { white-space:nowrap; } @media (max-width:640px) { .mdl.svc .list thead { display:none; } .mdl.svc .list table, .mdl.svc .list tbody, .mdl.svc .list tr, .mdl.svc .list td { display:block; min-width:0 !important; } .mdl.svc .list tr { border-bottom:1px solid var(--line, #ddd); padding:.6rem 0; } .mdl.svc .list td { border:0; padding:.1rem 0; white-space:normal !important; } .mdl.svc .list td:nth-child(2) { display:none; } .mdl.svc .list td:not(:first-child):empty { display:none; } .mdl.svc .list td:nth-child(3)::before { content:'Came back: '; } .mdl.svc .list td:nth-child(4)::before { content:'Rider had it: '; } .mdl.svc .list td:nth-child(5)::before { content:'Last job card: '; } .mdl.svc .list td:nth-child(6)::before { content:'Serviced by: '; } .mdl.svc .list td:nth-child(7)::before { content:'Work done: '; } .mdl.svc .list td:nth-child(8)::before { content:'Status now: '; } .mdl.svc .list td::before { color:var(--text-2); } } @media (max-width:640px) { .cards > .c2.full { grid-column:1 / -1; } }
 @media (min-width:1181px) { html:not(.tv) .avl .pair { flex:1; align-content:space-around; } html:not(.tv) .avl .pair > div:last-child .value { font-size:4rem; line-height:1.05; } }
 html.tv .card.c2.solo .value.big { font-size:9.5rem; line-height:.95; } html.tv .has-x .value.big { font-size:7.4rem; line-height:.95; } html.tv .has-x .tvx { margin-top:auto; margin-bottom:auto; } html.tv .has-x .tvx .value.nm:not(.sm) { font-size:2.05rem !important; }
 .mdl.deep .box { width:min(100%,980px); max-height:92vh; overflow:auto; } .mdl.deep .list { overflow:visible; min-height:0; } .mdl.deep .find { order:2; } .mdl.deep .list { order:3; } @media (max-width:760px) { .mdl.deep .list { overflow-x:auto; flex:none; } }
@@ -442,6 +442,8 @@ const opDay = (d) => new Date(d.getTime() + 330 * 60000 - 7 * 3600000).toISOStri
 const addDay = (s, n) => { const t = new Date(s + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
 let D = null;
 
+/* Recovery = every bike recovered today and brought to this hub (recovered_day). recovery_in is the older count, used only if the new one is missing. */
+const recM = () => D.rows.some((r) => r.metric === 'recovered_day') ? 'recovered_day' : 'recovery_in';
 const TYPES = ['Rider Submission', 'Running Repair', 'Bike Exchange', 'Recovery'];
 const TYPE_LBL = { 'Rider Submission': 'Rider submission', 'Running Repair': 'Running Repair', 'Bike Exchange': 'Exchange', 'Recovery': 'Recovery' };
 function modelTable(today, tomorrow) {
@@ -450,7 +452,7 @@ function modelTable(today, tomorrow) {
   const noDep = DEMO && HUB !== 'RR Nagar';
   return SEG.map(([k, l]) => {
     const rfd = sm(k, (r) => r.metric === 'status' && r.detail === 'RFD'), oos = sm(k, (r) => r.metric === 'status' && r.detail === 'OOS');
-    const dep = sm(k, (r) => r.metric === 'deployed' && r.day === today), sub = sm(k, (r) => r.metric === 'submission' && r.day === today), exo = sm(k, (r) => (r.metric === 'exchange' || r.metric === 'recovery_in') && r.day === today);
+    const dep = sm(k, (r) => r.metric === 'deployed' && r.day === today), sub = sm(k, (r) => r.metric === 'submission' && r.day === today), exo = sm(k, (r) => (r.metric === 'exchange' || r.metric === recM()) && r.day === today);
     const pT = sm(k, (r) => r.metric === 'prebooking' && r.day === today), pM = sm(k, (r) => r.metric === 'prebooking' && r.day === tomorrow), pMp = sm(k, (r) => r.metric === 'prebooking' && r.day === tomorrow && paid.test(r.detail));
     const age = AGE.map((a) => sm(k, (r) => r.metric === 'oos_age' && r.detail === a));
     const typ = TYPES.map((t) => sm(k, (r) => r.metric === 'oos_type' && r.detail === t && r.day === today));
@@ -517,7 +519,7 @@ function render() {
   if (roT.length) techShow.sort((x, y) => (isOff(x.name) && !x.bikes ? 1 : 0) - (isOff(y.name) && !y.bikes ? 1 : 0));
   const techOff = roT.length ? techShow.filter((t) => isOff(t.name) && !t.bikes).length : 0;
   const noDep = DEMO && HUB !== 'RR Nagar';
-  const dep = sum((r) => r.metric === 'deployed' && r.day === today), sub = sum((r) => r.metric === 'submission' && r.day === today), exch = sum((r) => r.metric === 'exchange' && r.day === today), recIn = sum((r) => r.metric === 'recovery_in' && r.day === today), net = dep - sub - exch - recIn;
+  const dep = sum((r) => r.metric === 'deployed' && r.day === today), sub = sum((r) => r.metric === 'submission' && r.day === today), exch = sum((r) => r.metric === 'exchange' && r.day === today), recIn = sum((r) => r.metric === recM() && r.day === today), net = dep - sub - exch - recIn;
   const hasSvc = rows.some((r) => r.metric === 'service_7d'), svc = sum((r) => r.metric === 'service_7d' && r.day === today);
   const paid = /^payment confirmed/;
   /* runway: same rule as the Bounce Runway Live sheet */
@@ -591,7 +593,7 @@ function render() {
       ${kpi('Deployment', noDep ? '<span class="na">—</span>' : dep, 'handed to riders today', '', '', '', 'dep')}
       ${kpi('Submission', sub, sub > 0 && D.sub_out > 0 ? `<span class=sx>returned · ${Math.min(sub, D.sub_out)} already deployed</span>` : 'returned by riders today', '', '−', '', 'sub')}
       ${kpi('Exchange', exch, 'exchanged at the hub today', '', '−', '', 'exch')}
-      ${kpi('Recovery', recIn, 'moved to hub today', '', '−', '', 'rec')}
+      ${kpi('Recovery', recIn, 'brought to hub today', '', '−', '', 'rec')}
       ${kpi('Net Deployment', noDep ? '<span class="na">—</span>' : (net > 0 ? '+' : net < 0 ? '−' : '') + Math.abs(net), net < 0 ? 'more bikes in than out' : net > 0 ? 'more bikes out than in' : 'bikes out equals bikes in', '', '=', 'net' + (!noDep && net < 0 ? ' neg' : ''), 'net')}
     </div>
     <div class="kpis${RT ? ' nar' : ''}">
@@ -720,6 +722,8 @@ const when = (t) => {
 let BK = { hub: '', items: null, at: '' }, bkRows = [], bkHead = [], bkName = '';
 const jobOf = (r) => BK.items.find((i) => i.k === 'job' && i.r === r) || {};
 const jobCells = (i) => { const j = jobOf(i.r); return [STAGE[j.x] || j.x || 'No open job card', j.y || (j.x ? 'Not assigned' : '')]; };
+/* old cards store names like 'AWAZ PASHA RR NAGAR' or 'GOPINATH - YESHWANTHPUR' */
+const techNm = (n) => { n = (n || '').trim(); if (n !== n.toUpperCase()) return n; n = n.split(' - ')[0].replace(/ RR NAGAR$/, ''); return n.toLowerCase().replace(/(^|\s)\S/g, (c) => c.toUpperCase()); };
 const byK = (k) => BK.items.filter((i) => i.k === k);
 /* a ready bike that a rider returned after its last status change is ready since that return */
 const readyAt = (i) => { const q = byK('ret').find((x) => x.r === i.r), a = (i.t || '').replace('T', ' ').slice(0, 16); return q && q.t > a ? { ...i, t: q.t } : i; };
@@ -736,10 +740,14 @@ const LIST = {
   dep: ['Deployment today', ['Handed over'], () => byK('deploy'), (i) => [when(i.t)], 1],
   sub: ['Submission today', ['Returned by rider', 'Where it is now', 'Job card', 'Technician'], () => byK('sub'), (i) => [when(i.t), nowAt(i), ...subJob(i)], 1],
   exch: ['Exchange today', ['Exchanged', 'Bike given instead'], () => byK('exch'), (i) => [when(i.t), i.x || ''], 1],
-  net: ['Net Deployment today', ['Type', 'Time'], () => [['deploy', 'Deployment (+)'], ['sub', 'Submission (−)'], ['exch', 'Exchange (−)'], ['rec', 'Recovery (−)']].reduce((a, [k, l]) => a.concat(byK(k).map((i) => ({ ...i, ty: l }))), []), (i) => [i.ty, when(i.t)], 1],
-  rec: ['Recovery today', ['Reached hub', 'Status now', 'Job card stage', 'Technician'], () => byK('rec'), (i) => [when(i.t), stLbl(i.x), ...jobCells(i)]],
+  net: ['Net Deployment today', ['Type', 'Time'], () => [['deploy', 'Deployment (+)'], ['sub', 'Submission (−)'], ['exch', 'Exchange (−)'], [byK('rcv').length ? 'rcv' : 'rec', 'Recovery (−)']].reduce((a, [k, l]) => a.concat(byK(k).map((i) => ({ ...i, ty: l }))), []), (i) => [i.ty, when(i.t)], 1],
+  rec: ['Recovery today', ['Recovered at', 'Recovered by', 'Status now', 'Job card stage'], () => byK('rcv').length ? byK('rcv') : byK('rec'), (i) => [when(i.t), i.y || '', /^oos$/i.test(i.x || '') ? 'OOS' : stLbl(i.x), jobCells(i)[0]]],
   rr: ['Running Repair today', ['Came in', 'Status now', 'Job card stage', 'Technician'], () => byK('rr'), (i) => [when(i.t), stLbl(i.x), ...jobCells(i)]],
-  svc: ['Service Quality · back within 7 days', ['Came back', 'Days with rider', 'Status now'], () => byK('svc'), (i) => [when(i.t), i.y || '', stLbl(i.x)]],
+  /* with the last job card before this return: who serviced the bike and what was done */
+  svc: ['Service Quality · back within 7 days', ['Came back', 'Rider had it', 'Last job card', 'Serviced by', 'Work done', 'Status now'], () => byK('svc'), (i) => {
+    const j = byK('ljc').find((x) => x.r === i.r), a = j ? (j.x || '').split('|') : [], b = j ? (j.y || '').split('|') : [], w = (b[1] || '').trim();
+    return [when(i.t), i.y ? (Number(i.y) < 0.1 ? 'Under 2 hrs' : i.y + ' days') : '', j ? `${a[0]} · ${a[2] === 'closed' ? 'closed' : (STAGE[a[2]] || 'not closed') + ', raised'} ${when(j.t)}${a[1] && a[1] !== HUB ? ' · ' + a[1] : ''}${a[3] === '1' ? ' · running repair' : ''}` : 'No earlier job card found', j ? techNm(b[0]) || 'Not recorded' : '', j ? (w.length >= 200 ? w.slice(0, w.lastIndexOf(',')) + ' and more' : w) || 'No parts listed' : '', stLbl(i.x)];
+  }],
   ro: ['Recovered, trip end not done', ['Recovered since', 'Status now'], () => byK('ro'), (i) => [when(i.t), stLbl(i.x)]],
   dmg: ['Damage leakage this month', ['Job card closed', 'Damaged parts', 'Damage', 'Collected', 'Loss', 'Why'], () => byK('dmg'), (i) => { const [a, c, w] = (i.x || '').split('|'); return [when(i.t), i.y || '', rs(a), rs(c), rs(a - c), w || '']; }],
   pre: ['Prebooking Today', ['Booked', 'Status', 'Booking ID'], () => byK('pre'), (i) => [when(i.t), i.x || '', i.y || ''], 1],
@@ -779,7 +787,7 @@ const drawList = () => {
   $('bkL').innerHTML = R.length ? `<table><thead><tr>${bkHead.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${R.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>` : `<div class="empty">${bkRows.length ? 'Nothing matches your search.' : bkName === 'parts' ? 'Every part is at MSL.' : 'No bikes in this list.'}</div>`;
 };
 async function openList(p) {
-  const [key, arg, sg] = p.split(':'); $('bkQ').value = ''; bkRows = []; bkName = key; $('bkD').innerHTML = ''; $('bkModal').classList.toggle('deep', key === 'dmg'); $('bkModal').classList.remove('nof'); $('bkModal').classList.add('on'); $('bkX').focus();
+  const [key, arg, sg] = p.split(':'); $('bkQ').value = ''; bkRows = []; bkName = key; $('bkModal').classList.toggle('svc', key === 'svc'); $('bkD').innerHTML = ''; $('bkModal').classList.toggle('deep', key === 'dmg' || key === 'svc'); $('bkModal').classList.remove('nof'); $('bkModal').classList.add('on'); $('bkX').focus();
   if (key === 'fleet') {
     const c = {}; D.rows.filter((r) => r.hub_name === HUB && r.metric === 'status').forEach((r) => { c[r.detail] = (c[r.detail] || 0) + r.n; });
     bkHead = ['Status', 'Bikes']; bkRows = Object.entries(c).sort((a, b) => b[1] - a[1]).map(([k, n]) => [stLbl(k), n]);
