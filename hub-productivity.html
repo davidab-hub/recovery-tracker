@@ -525,8 +525,8 @@ function render() {
   techList.forEach((t) => { t.open = (rows.find((x) => x.metric === 'tech_open' && x.day === today && x.detail === t.name) || {}).n; });
   (present || []).forEach((n) => { if (!techList.some((t) => likeN(t.name, n))) techList.push({ name: n, bikes: 0, done: 0, open: 0 }); });
   const techShow = techList.filter((t) => t.bikes > 0 || !present || present.some((n) => likeN(n, t.name))), hasOpen = techShow.some((t) => t.open !== undefined);
-  if (roT.length) techShow.sort((x, y) => (isOff(x.name) && !x.bikes ? 1 : 0) - (isOff(y.name) && !y.bikes ? 1 : 0));
-  const techOff = roT.length ? techShow.filter((t) => isOff(t.name) && !t.bikes).length : 0;
+  if (roT.length) techShow.sort((x, y) => (isOff(x.name) ? 1 : 0) - (isOff(y.name) ? 1 : 0));
+  const techOff = roT.length ? techShow.filter((t) => isOff(t.name)).length : 0;
   const noDep = DEMO && HUB !== 'RR Nagar';
   const dep = sum((r) => r.metric === 'deployed' && r.day === today), sub = sum((r) => r.metric === 'submission' && r.day === today), exch = sum((r) => r.metric === 'exchange' && r.day === today), recIn = sum((r) => r.metric === recM() && r.day === today), net = dep - sub - exch - recIn;
   const hasSvc = rows.some((r) => r.metric === 'service_7d'), svc = sum((r) => r.metric === 'service_7d' && r.day === today);
