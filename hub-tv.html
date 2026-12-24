@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bounce Hub Productivity (TV)</title>
+<link rel="icon" href="icon-192.png">
 <script>
   (function () {
     var h = document.documentElement, q = location.search;
@@ -543,7 +544,12 @@ html.tv #tvBtn {
   }
 }
 html.wall.tv {
-  font-size: min(.95vw, 1.62vh);
+  font-size: min(.95vw, 1.58vh);
+}
+html.wall.tv .tvlogo {
+  height: 7rem;
+  width: 7rem;
+  border-radius: 1.2rem;
 }
 html.wall.tv,
 html.wall.tv body {
@@ -555,14 +561,14 @@ html.wall.tv .page {
   min-height: 100vh;
 }
 html.wall.tv .hero {
-  height: 6.4rem;
+  height: 8.6rem;
   display: flex;
   flex-direction: column;
   justify-content: center;
 }
 html.wall.tv .cards {
   flex: none;
-  height: calc(100vh - 11.6rem);
+  height: calc(100vh - 13.8rem);
 }
 html.wall.tv .fulldata {
   display: block !important;
@@ -592,8 +598,24 @@ html.wall.tv .hero h1 {
   overflow: hidden;
   clip-path: inset(50%);
 }
+html.wall.tv .hero > .hrow > div:first-child > .sub {
+  font-size: 1.2rem;
+  margin-top: .25rem;
+}
+html.wall.tv .hoff div {
+  font-size: 1.85rem;
+}
+html.wall.tv .hoff.md div {
+  font-size: 1.4rem;
+}
+html.wall.tv .hoff.lg div {
+  font-size: 1.05rem;
+}
+html.wall.tv .hoff > span {
+  font-size: 1.1rem;
+}
 html.wall.tv #hubSel {
-  font-size: 2.1rem;
+  font-size: 2.4rem;
   font-weight: 900;
   padding: .1rem 2.6rem .1rem .7rem;
   min-height: 0;
@@ -618,15 +640,15 @@ html.wall.tv .dbar {
   flex: none;
 }
 html.wall.tv .dbar button {
-  min-width: 3rem;
-  min-height: 3rem;
-  border-radius: .7rem;
-  font-size: 1.9rem;
+  min-width: 3.4rem;
+  min-height: 3.6rem;
+  border-radius: .8rem;
+  font-size: 2.2rem;
 }
 html.wall.tv .dpick {
-  min-height: 3rem;
-  padding: 0 1rem;
-  font-size: 1.25rem;
+  min-height: 3.6rem;
+  padding: 0 1.1rem;
+  font-size: 1.4rem;
   border-radius: .7rem;
   white-space: nowrap;
 }
@@ -638,7 +660,7 @@ html.wall.tv .hoff {
   margin: 0 1.2rem;
 }
 html.wall.tv #fleetTv {
-  font-size: 1.45rem !important;
+  font-size: 1.6rem !important;
   margin-left: 0;
   white-space: nowrap;
 }
@@ -648,7 +670,7 @@ html.wall.tv .synced {
   font-size: 1rem;
 }
 html.wall.tv .hero .eyebrow .wel {
-  font-size: 1.45rem;
+  font-size: 1.75rem;
   font-weight: 900;
   color: #fff;
   line-height: 1.1;
@@ -1985,8 +2007,8 @@ html.tv .tvlogo {
   width: 4.6rem;
   object-fit: contain;
   background: #fff;
-  border-radius: .8rem;
-  padding: .35rem;
+  border-radius: .9rem;
+  padding: 0;
 }
 .flow .card[data-op] {
   padding-left: 22px;
