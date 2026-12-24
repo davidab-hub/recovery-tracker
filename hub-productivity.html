@@ -395,7 +395,7 @@ html.tv .card.has-x .value.big { font-size:5rem; margin-top:.1rem; line-height:1
     <label for="pw">PIN or password</label><input id="pw" type="password" autocomplete="current-password"></div>
     <button type="submit" id="lgo">Sign in</button><div id="msg" role="alert"></div>
     <button type="button" class="dl hidden" data-install>⬇ Download the app</button>
-    <button type="button" class="lnk" id="lsw">Admin sign-in</button>
+    <button type="button" class="lnk" id="lsw">Founder or admin sign-in</button>
   </form>
 </div>
 <div id="board" class="page hidden"></div>
@@ -446,6 +446,7 @@ html.tv .card.has-x .value.big { font-size:5rem; margin-top:.1rem; line-height:1
 <script>
 const DEMO = /[?&]demo/.test(location.search) || !/^https?:$/.test(location.protocol);
 const TV = document.documentElement.classList.contains('tv');
+const MSL_FILE = ['Fathe nagar', 'Gurugram', 'Indirapuram', 'Madhapur', 'Okhla', 'Rohini', 'Sakinaka'];   /* parts stock not in Metabase */
 let HUB = DEMO ? (new URLSearchParams(location.search).get('hub') || 'RR Nagar') : (new URLSearchParams(location.search).get('hub') || '');
 const SUPABASE_URL = 'https://ibsgrnuefzarnxguyfpn.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imlic2dybnVlZnphcm54Z3V5ZnBuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1NzQzMzksImV4cCI6MjEwODE1MDMzOX0.XImDA-444nhb0pLpbx4K6Jn5fsROhG9usviEFX5ATEU';
@@ -585,7 +586,7 @@ function render() {
   const partsBar = partsTot ? `<div class="meter"><i style="width:${Math.round(100 * partsIn / partsTot)}%"></i></div><div class="sub">${partsIn} of ${partsTot} parts at MSL${PF ? ' · ' + when(new Date(new Date(PF.as_of).getTime() + 19800000).toISOString()) : ''}</div>` : '';
   /* rider rating of this hub: stars from Bike Exchange + Running Repair feedback */
   const RT = D.rating && D.rating.n > 0 ? D.rating : null, st1 = (x, n) => n ? `★ ${(x / n).toFixed(1)}` : '<span class="na">—</span>';
-  const fbCard = RT ? `<div class="card fb"${go('rate')}><div class="label">Customer Feedback</div><div class="fbm"><div class="value">${Number(RT.avg).toFixed(1)}<i>★</i></div><div class="sub">${RT.n} ${RT.n === 1 ? 'rating' : 'ratings'} in ${new Date(RT.as_of).toLocaleDateString('en-IN', { month: 'long', timeZone: 'Asia/Kolkata' })}</div></div><div class="fbr"><div><span>Exchange</span><b>${st1(RT.x_sum, RT.x_n)}</b></div><div><span>Running Repair</span><b>${st1(RT.r_sum, RT.r_n)}</b></div></div></div>` : '';
+  const fbCard = RT ? `<div class="card fb"${go('rate')}><div class="label">Customer Feedback</div><div class="fbm"><div class="value">${Number(RT.avg).toFixed(1)}<i>★</i></div><div class="sub">${RT.n} ${RT.n === 1 ? 'rating' : 'ratings'} · 1–${new Date(RT.as_of).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' })}</div></div><div class="fbr"><div><span>Exchange</span><b>${st1(RT.x_sum, RT.x_n)}</b></div><div><span>Running Repair</span><b>${st1(RT.r_sum, RT.r_n)}</b></div></div></div>` : '';
   const hubs = (D.hubs || []).slice().sort();
   const hubPick = hubs.length > 1 ? `<select id="hubSel" aria-label="Hub">${hubs.map((h) => `<option ${h === HUB ? 'selected' : ''}>${esc(h)}</option>`).join('')}</select>` : '';
   const stale = !DAY && !!D.synced_at && !DEMO && (Date.now() - new Date(D.synced_at).getTime() > 45 * 60000);
@@ -596,7 +597,7 @@ function render() {
   <header class="hero">
     <div class="hrow">
       <div>${TV ? '<img class="tvlogo" src="logo.png" alt="" onerror="this.remove()">' : ''}<div class="eyebrow">Bounce Hub Productivity</div><div class="hubline"><h1>${esc(HUB)}</h1>${hubPick}</div><span class="sub">${dateTxt}</span></div>
-      ${TV && offers.length ? `<div class="hoff${offers.join("").length > 130 ? " lg" : offers.join("").length > 62 ? " md" : ""}"><span>Offers</span><div>${offers.map(esc).join(" &nbsp;•&nbsp; ")}</div></div>` : ""}<div class="hact">${TV ? `<span class="clk" id="fleetTv" style="font-size:1.5rem">Total fleet ${fleet}</span><span class="clk" id="clk"></span>` : ''}${TV ? '' : `${D.admin ? '<button class="tbtn" type="button" data-hublogins style="font-size:.8rem;font-weight:700">Hub logins</button><button class="tbtn" type="button" data-msl title="Upload the MSL file from the Parts Dashboard" style="font-size:.8rem;font-weight:700">Upload MSL</button>' : ''}${D.can_enter ? '<button class="tbtn" type="button" data-enter style="font-size:.8rem;font-weight:700">✎ Update today</button>' : ''}<button class="tbtn" type="button" data-tvprev style="font-size:.8rem;font-weight:700">▣ TV preview</button><button class="tbtn" id="tvBtn" type="button" style="font-size:.8rem;font-weight:600">📺 Connect to TV</button>`}<span class="synced ${stale ? 'old' : ''}"><i></i>${REFRESHING ? 'Refreshing from Metabase… · ' : (stale ? 'Data is old · ' : '')}Updated ${upd}</span>${TV ? '' : '<button class="tbtn" id="rfBtn" type="button" title="Get fresh data from Metabase now" aria-label="Refresh now">↻</button>'}${TV ? '' : `<button class="tbtn" id="thm" aria-label="Light or dark">${dark ? '☀' : '☾'}</button>${D.hub_login && canInstall() ? '<button class="tbtn" type="button" data-install style="font-size:.8rem;font-weight:700">⬇ Download app</button>' : ''}${D.hub_login ? '<button class="tbtn" type="button" data-out id="outBtn">Log out</button>' : ''}`}</div>
+      ${TV && offers.length ? `<div class="hoff${offers.join("").length > 130 ? " lg" : offers.join("").length > 62 ? " md" : ""}"><span>Offers</span><div>${offers.map(esc).join(" &nbsp;•&nbsp; ")}</div></div>` : ""}<div class="hact">${TV ? `<span class="clk" id="fleetTv" style="font-size:1.5rem">Total fleet ${fleet}</span><span class="clk" id="clk"></span>` : ''}${TV ? '' : `${D.admin ? '<button class="tbtn" type="button" data-hublogins style="font-size:.8rem;font-weight:700">Hub logins</button>' : ''}${D.admin && MSL_FILE.includes(HUB) ? '<button class="tbtn" type="button" data-msl title="This hub keeps its stock in a sheet, not in Metabase: upload the MSL file from the Parts Dashboard" style="font-size:.8rem;font-weight:700">Upload MSL</button>' : ''}${D.can_enter ? '<button class="tbtn" type="button" data-enter style="font-size:.8rem;font-weight:700">✎ Update today</button>' : ''}<button class="tbtn" type="button" data-tvprev style="font-size:.8rem;font-weight:700">▣ TV preview</button>`}<span class="synced ${stale ? 'old' : ''}"><i></i>${REFRESHING ? 'Refreshing from Metabase… · ' : (stale ? 'Data is old · ' : '')}Updated ${upd}</span>${TV ? '' : '<button class="tbtn" id="rfBtn" type="button" title="Get fresh data from Metabase now" aria-label="Refresh now">↻</button>'}${TV ? '' : `<button class="tbtn" id="thm" aria-label="Light or dark">${dark ? '☀' : '☾'}</button>${(D.hub_login || D.viewer) && canInstall() ? '<button class="tbtn" type="button" data-install style="font-size:.8rem;font-weight:700">⬇ Download app</button>' : ''}${D.hub_login || D.viewer ? '<button class="tbtn" type="button" data-out id="outBtn">Log out</button>' : ''}`}</div>
     </div>
     ${TV ? '' : dayBar()}
     <div class="glance">
@@ -1020,7 +1021,9 @@ $('lh').textContent = TV ? 'Hub TV sign-in' : 'Hub manager sign-in'; $('lpl').te
 const lsGet = (k) => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
 $('lhub').innerHTML += HUBS.map((h) => `<option>${esc(h)}</option>`).join('');
 { const h = HUB || lsGet('hub-login'); if (HUBS.includes(h)) $('lhub').value = h; }
-$('lsw').onclick = () => { admMode = !admMode; $('lfHub').classList.toggle('hidden', admMode); $('lfAdm').classList.toggle('hidden', !admMode); $('lsw').textContent = admMode ? 'Hub sign-in' : 'Admin sign-in'; $('msg').textContent = ''; $(admMode ? 'idv' : 'lhub').focus(); };
+const lhHub = $('lh').textContent;
+$('lsw').onclick = () => { admMode = !admMode; $('lh').textContent = admMode ? 'Bounce Hub Productivity' : lhHub; $('lfHub').classList.toggle('hidden', admMode); $('lfAdm').classList.toggle('hidden', !admMode); $('lsw').textContent = admMode ? 'Hub sign-in' : 'Founder or admin sign-in'; $('msg').textContent = ''; $(admMode ? 'idv' : 'lhub').focus(); };
+if (!TV && (/[?&]signin=email/.test(location.search) || lsGet('hub-signin') === 'email')) $('lsw').onclick();   /* the founder's link opens straight on email + password */
 $('lhub').onchange = () => { $('msg').textContent = ''; if (!TV) $('lpin').focus(); };
 /* ---- admin: create a hub's login or give it a new PIN ---- */
 async function openHubLogins(note) {
@@ -1092,7 +1095,7 @@ async function start() {
     if ((data && data.day || '') !== DAY && !error && DAY) DAY = '';
     if (error && HUB && /not allowed for this hub/.test(error.message)) { HUB = ''; return load(); }   /* signed in for another hub: show that hub */
     if (error && D && !/not signed in|not set up|JWT|expired|permission denied/i.test(error.message)) return;            /* short network problem: keep the last numbers */
-    if (error) { $('board').classList.add('hidden'); $('login').classList.remove('hidden'); $('msg').textContent = /not signed in|JWT|expired|permission denied/i.test(error.message) ? (D ? 'You were signed out. Please enter your PIN again.' : '') : /not set up/.test(error.message) ? 'Please sign in with your hub and PIN.' : error.message; return; }
+    if (error) { $('board').classList.add('hidden'); $('login').classList.remove('hidden'); $('msg').textContent = /not signed in|JWT|expired|permission denied/i.test(error.message) ? (D ? 'You were signed out. Please sign in again.' : '') : /not set up/.test(error.message) ? 'Please sign in with your hub and PIN.' : error.message; return; }
     if (!TV && data.hub_login && !data.can_enter && !data.day) {   /* this browser has the TV login, which cannot open bike details: ask for the manager PIN */
       D = null; $('board').classList.add('hidden'); $('login').classList.remove('hidden'); if (HUBS.includes(data.hubs[0]) && !$('lhub').value) $('lhub').value = data.hubs[0];
       $('msg').textContent = 'This browser is signed in with the TV PIN. Enter the manager PIN to see the bike details.'; return;
@@ -1139,7 +1142,7 @@ async function start() {
       if (!/^\d{6}$/.test(pin)) { $('msg').textContent = 'The PIN is 6 digits.'; $('lpin').focus(); return; }
       $('lgo').disabled = true; const { error } = await db.auth.signInWithPassword({ email: hubEmail(h), password: `Bnc!${pin}#rA` }); $('lgo').disabled = false; $('lpin').value = '';
       if (error) { $('msg').textContent = /invalid/i.test(error.message) ? (TV ? 'Wrong TV PIN for ' : 'Wrong manager PIN for ') + h + ', or its login is not created yet.' : error.message; return; }
-      try { localStorage.setItem('hub-login', h); } catch (x) {}
+      try { localStorage.setItem('hub-login', h); localStorage.removeItem('hub-signin'); } catch (x) {}
       HUB = h; const u = new URL(location.href); u.searchParams.set('hub', h); history.replaceState(null, '', u);
       await load();
       const pd = window.__pend; window.__pend = null;
@@ -1151,7 +1154,7 @@ async function start() {
     }
     const idv = $('idv').value.trim(), digits = idv.replace(/\D/g, ''), pw = $('pw').value, phone = !idv.includes('@') && digits.length >= 10;
     const { error } = await db.auth.signInWithPassword(phone ? { email: digits.slice(-10) + '@agent.bounce.invalid', password: /^\d{6}$/.test(pw.trim()) ? `Bnc!${pw.trim()}#rA` : pw } : { email: idv, password: pw });
-    if (error) $('msg').textContent = error.message; else { await load(); requestRefresh(); }
+    if (error) $('msg').textContent = /invalid login/i.test(error.message) ? 'Wrong email or password. Please try again.' : error.message; else { try { localStorage.setItem('hub-signin', 'email'); } catch (x) {} await load(); requestRefresh(); }
   };
   const { data: s } = await db.auth.getSession();
   if (s.session) { await load(); requestRefresh(); if (!TV) { castResume(); if (/[?&]connect=1/.test(location.search)) openTv(); } } else $('login').classList.remove('hidden');
@@ -1166,7 +1169,7 @@ const inShow = () => document.querySelectorAll('[data-install]').forEach((b) => 
 async function doInstall() {
   if (inEvt) { const e = inEvt; inEvt = null; e.prompt(); try { await e.userChoice; } catch (x) {} return; }
   const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), phone = /Android|Mobile/i.test(ua), other = /FBAN|FBAV|Instagram|Line\/|WhatsApp|wv\)/i.test(ua);
-  $('inL').innerHTML = (ios ? [other ? 'Open this link in <b>Safari</b> first.' : '', 'Tap the <b>Share</b> button in Safari.', 'Tap <b>Add to Home Screen</b>, then <b>Add</b>.', 'Open <b>Bounce Hub</b> from the home screen and enter your PIN once more.']
+  $('inL').innerHTML = (ios ? [other ? 'Open this link in <b>Safari</b> first.' : '', 'Tap the <b>Share</b> button in Safari.', 'Tap <b>Add to Home Screen</b>, then <b>Add</b>.', 'Open <b>Bounce Hub</b> from the home screen and sign in once more.']
     : phone ? [other ? 'Open this link in <b>Chrome</b> first.' : '', 'Tap the <b>⋮</b> menu at the top right of Chrome.', 'Tap <b>Install app</b> or <b>Add to Home screen</b>, then <b>Install</b>.', 'Open <b>Bounce Hub</b> from the home screen.']
     : ['Open this page in <b>Chrome</b> or <b>Edge</b>.', 'Click the <b>install icon</b> at the right end of the address bar. If it is not there, open the <b>⋮</b> menu and look for <b>Install</b>.', 'Click <b>Install</b>. <b>Bounce Hub</b> then opens from the desktop or Start menu.']).filter(Boolean).map((x) => `<li>${x}</li>`).join('');
   $('inModal').classList.add('on'); $('inX').focus();
