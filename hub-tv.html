@@ -5508,6 +5508,7 @@ async function start() {
       if (h.length === 1) HUB = h[0];
       else {
         HUB = h[0] || "";
+        if (canAll()) ALL = true;
         return window.__load();
       }
     }

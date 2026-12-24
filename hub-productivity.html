@@ -1278,7 +1278,7 @@ async function start() {
     if (FV && data.admin) { Object.assign(data, { admin: false, can_enter: false, viewer: true }); WHO = 'Anil'; }   /* admin is looking at the founder's view */
     if (data.viewer && !WHO) { try { const { data: s } = await db.auth.getSession(), u = s.session.user, w = String((u.user_metadata || {}).name || u.email.split('@')[0]).trim().split(/[\s._\d-]+/)[0]; WHO = w.charAt(0).toUpperCase() + w.slice(1).toLowerCase(); } catch (e) {} }
     D = data; document.documentElement.classList.toggle('hubuser', !D.admin); $('login').classList.add('hidden'); $('board').classList.remove('hidden');
-    if (!HUB) { const h = D.hubs || []; if (h.length === 1) HUB = h[0]; else { HUB = h[0] || ''; return window.__load(); } }
+    if (!HUB) { const h = D.hubs || []; if (h.length === 1) HUB = h[0]; else { HUB = h[0] || ''; if (canAll()) ALL = true; return window.__load(); } }   /* no hub in the link: admins and the founder start on all hubs */
     if (ALL) {
       if (!canAll()) ALL = false;
       else {
