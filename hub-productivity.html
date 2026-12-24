@@ -86,6 +86,8 @@ html.tv .fulldata, html.tv #tvBtn { display:none !important; }
 .dbar { display:flex; align-items:center; gap:6px; margin-top:12px; flex-wrap:wrap; } .dbar button { background:rgba(255,255,255,.14); color:#fff; border:1px solid rgba(255,255,255,.3); border-radius:10px; min-width:42px; min-height:40px; font-family:inherit; font-size:1.7rem; font-weight:700; line-height:1; padding:0 0 4px; cursor:pointer; } .dbar button:disabled { opacity:.35; cursor:default; } .dbar .now { font-size:.9rem; font-weight:800; padding:0 14px; background:#fff; color:var(--red); border-color:#fff; }
 .dpick { position:relative; display:inline-flex; align-items:center; min-height:40px; padding:0 14px; border-radius:10px; background:#fff; color:#17181c; font-weight:800; cursor:pointer; } .dpick input { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; border:0; padding:0; } .dpick:focus-within { outline:3px solid rgba(255,255,255,.6); outline-offset:2px; }
 #board.dload { opacity:.5; pointer-events:none; transition:opacity .15s; } .dnote { grid-column:1 / -1; background:var(--card); color:var(--text-2); border-radius:12px; padding:10px 14px; font-size:.92rem; font-weight:600; border-left:5px solid var(--red); } #board.pday .cards .card.c4 { grid-column:1 / -1; }
+#fvBar { position:fixed; left:50%; bottom:5px; transform:translateX(-50%); z-index:50; display:flex; align-items:center; gap:14px; background:#17181c; color:#fff; border-radius:99px; padding:3px 4px 3px 14px; font-size:13px; font-weight:700; white-space:nowrap; box-shadow:0 10px 30px rgba(0,0,0,.35); } #fvBar.hidden { display:none; } #fvBar button { font-family:inherit; font-size:13px; font-weight:800; line-height:1; background:#fff; color:var(--red); border:0; border-radius:99px; padding:8px 13px; cursor:pointer; } @media (max-width:520px) { #fvBar span i { display:none; } }
+@media (min-width:1181px) and (max-width:1560px) { html:not(.hubuser):not(.tv) .big2 .value.xl { font-size:5.6rem; } html:not(.hubuser):not(.tv) .big2 .pct b { font-size:1.6rem; } html:not(.hubuser):not(.tv) .has-ch .dh { flex-wrap:wrap; } }
 html.wall.tv { font-size:min(.95vw, 1.62vh); } html.wall.tv, html.wall.tv body { height:auto; overflow:visible; } html.wall.tv .page { height:auto; min-height:100vh; } html.wall.tv .hero { height:6.4rem; display:flex; flex-direction:column; justify-content:center; }
 html.wall.tv .cards { flex:none; height:calc(100vh - 11.6rem); } html.wall.tv .fulldata { display:block !important; margin-top:1rem; } html.wall.tv .hact { flex-wrap:nowrap; gap:.7rem; margin-left:auto; } html.wall.tv .hact .tbtn { display:inline-block; font-size:1.15rem; font-weight:800; padding:.55rem .9rem; border-radius:.8rem; white-space:nowrap; } html.wall.tv #outBtn { background:#fff; color:var(--red); }
 html.wall.tv .hero h1 { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); } html.wall.tv #hubSel { font-size:2.1rem; font-weight:900; padding:.1rem 2.6rem .1rem .7rem; min-height:0; border-radius:.7rem; max-width:20rem; } html.wall.tv #hubSel option { font-size:16px; font-weight:600; } html.wall.tv .hero .eyebrow, html.wall.tv .hero .sub { white-space:nowrap; } html.wall.tv .hero > .hrow > div:first-child { flex:none; }
@@ -404,7 +406,7 @@ html.tv .card.has-x .value.big { font-size:5rem; margin-top:.1rem; line-height:1
     <button type="button" class="lnk" id="lsw">Founder or admin sign-in</button>
   </form>
 </div>
-<div id="board" class="page hidden"></div>
+<div id="board" class="page hidden"></div><div id="fvBar" class="hidden" role="status"><span><i style="font-style:normal">You are seeing the </i>founder's view</span><button type="button" id="fvBack">Back to my view</button></div>
  </main></div>
 </div>
 <div class="mdl" id="inModal"><div class="box" role="dialog" aria-label="Download the app" style="max-width:430px">
@@ -456,7 +458,7 @@ const TV = document.documentElement.classList.contains('tv');
 const TV0 = TV, wallMq = window.matchMedia('(min-width:1200px) and (min-height:560px) and (min-aspect-ratio:5/4)');
 function setWall(on) {
   const h = document.documentElement; if (TV0) return false;
-  if (h.classList.contains('wall') !== on) { h.classList.toggle('wall', on); h.classList.toggle('tv', on); if (on) h.setAttribute('data-theme', 'light'); }
+  if (h.classList.contains('wall') !== on) { h.classList.toggle('wall', on); h.classList.toggle('tv', on); let dk = false; try { dk = !on && localStorage.getItem('rt-theme') === 'dark'; } catch (e) {} h.setAttribute('data-theme', dk ? 'dark' : 'light'); }
   if (on) h.style.setProperty('--mz', (16 / parseFloat(getComputedStyle(h).fontSize)).toFixed(3)); return on;
 }
 const MSL_FILE = ['Fathe nagar', 'Gurugram', 'Indirapuram', 'Madhapur', 'Okhla', 'Rohini', 'Sakinaka'];   /* parts stock not in Metabase */
@@ -476,7 +478,7 @@ const nowD = () => DAY ? new Date(DAY + 'T13:00:00+05:30') : DEMO ? new Date('20
 const liveDay = () => new Date(Date.now() + 330 * 60000 - 7 * 3600000).toISOString().slice(0, 10);
 const opDay = (d) => new Date(d.getTime() + 330 * 60000 - 7 * 3600000).toISOString().slice(0, 10);
 const addDay = (s, n) => { const t = new Date(s + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
-let D = null, WHO = '';   /* WHO = first name of the person signed in with the founder's view */
+let D = null, FV = false, WHO = '';   /* WHO = first name of the person signed in with the founder's view */
 
 /* Recovery = every bike recovered today and brought to this hub (recovered_day). recovery_in is the older count, used only if the new one is missing. */
 const recM = () => D.rows.some((r) => r.metric === 'recovered_day') ? 'recovered_day' : 'recovery_in';
@@ -611,7 +613,7 @@ function render() {
   <header class="hero">
     <div class="hrow">
       <div>${TV ? '<img class="tvlogo" src="logo.png" alt="" onerror="this.remove()">' : ''}<div class="eyebrow">${!WHO || !D.viewer ? 'Bounce Hub Productivity' : wall ? `<b class="wel">Welcome, ${esc(WHO)}</b>` : `Bounce Hub Productivity · <b>Welcome, ${esc(WHO)}</b>`}</div><div class="hubline"><h1>${esc(HUB)}</h1>${hubPick}</div><span class="sub">${dateTxt}</span></div>${wall ? dayBar() : ''}
-      ${TV && offers.length ? `<div class="hoff${offers.join("").length > 130 ? " lg" : offers.join("").length > 62 ? " md" : ""}"><span>Offers</span><div>${offers.map(esc).join(" &nbsp;•&nbsp; ")}</div></div>` : ""}<div class="hact">${TV ? `<span class="clk" id="fleetTv" style="font-size:1.5rem"${wall ? go('fleet') : ''}>Total fleet ${fleet}</span>${wall ? '' : '<span class="clk" id="clk"></span>'}` : ''}${TV ? '' : `${D.admin ? '<button class="tbtn" type="button" data-hublogins style="font-size:.8rem;font-weight:700">Hub logins</button>' : ''}${D.admin && MSL_FILE.includes(HUB) ? '<button class="tbtn" type="button" data-msl title="This hub keeps its stock in a sheet, not in Metabase: upload the MSL file from the Parts Dashboard" style="font-size:.8rem;font-weight:700">Upload MSL</button>' : ''}${D.can_enter ? '<button class="tbtn" type="button" data-enter style="font-size:.8rem;font-weight:700">✎ Update today</button>' : ''}<button class="tbtn" type="button" data-tvprev style="font-size:.8rem;font-weight:700">▣ TV preview</button>`}<span class="synced ${stale ? 'old' : ''}"><i></i>${REFRESHING ? 'Refreshing from Metabase… · ' : (stale ? 'Data is old · ' : '')}Updated ${upd}</span>${TV0 ? '' : '<button class="tbtn" id="rfBtn" type="button" title="Get fresh data from Metabase now" aria-label="Refresh now">↻</button>'}${wall ? (canInstall() ? '<button class="tbtn" type="button" data-install title="Download the app" aria-label="Download the app">⬇</button>' : '') + '<button class="tbtn" type="button" data-out id="outBtn">Log out</button>' : ''}${TV ? '' : `<button class="tbtn" id="thm" aria-label="Light or dark">${dark ? '☀' : '☾'}</button>${(D.hub_login || D.viewer) && canInstall() ? '<button class="tbtn" type="button" data-install style="font-size:.8rem;font-weight:700">⬇ Download app</button>' : ''}${D.hub_login || D.viewer ? '<button class="tbtn" type="button" data-out id="outBtn">Log out</button>' : ''}`}</div>
+      ${TV && offers.length ? `<div class="hoff${offers.join("").length > 130 ? " lg" : offers.join("").length > 62 ? " md" : ""}"><span>Offers</span><div>${offers.map(esc).join(" &nbsp;•&nbsp; ")}</div></div>` : ""}<div class="hact">${TV ? `<span class="clk" id="fleetTv" style="font-size:1.5rem"${wall ? go('fleet') : ''}>Total fleet ${fleet}</span>${wall ? '' : '<span class="clk" id="clk"></span>'}` : ''}${TV ? '' : `${D.admin ? '<button class="tbtn" type="button" data-hublogins style="font-size:.8rem;font-weight:700">Hub logins</button><button class="tbtn" type="button" data-fv title="See the dashboard exactly as the founder sees it" style="font-size:.8rem;font-weight:700">👁 Founder view</button>' : ''}${D.admin && MSL_FILE.includes(HUB) ? '<button class="tbtn" type="button" data-msl title="This hub keeps its stock in a sheet, not in Metabase: upload the MSL file from the Parts Dashboard" style="font-size:.8rem;font-weight:700">Upload MSL</button>' : ''}${D.can_enter ? '<button class="tbtn" type="button" data-enter style="font-size:.8rem;font-weight:700">✎ Update today</button>' : ''}<button class="tbtn" type="button" data-tvprev style="font-size:.8rem;font-weight:700">▣ TV preview</button>`}<span class="synced ${stale ? 'old' : ''}"><i></i>${REFRESHING ? 'Refreshing from Metabase… · ' : (stale ? 'Data is old · ' : '')}Updated ${upd}</span>${TV0 ? '' : '<button class="tbtn" id="rfBtn" type="button" title="Get fresh data from Metabase now" aria-label="Refresh now">↻</button>'}${wall ? (canInstall() ? '<button class="tbtn" type="button" data-install title="Download the app" aria-label="Download the app">⬇</button>' : '') + '<button class="tbtn" type="button" data-out id="outBtn">Log out</button>' : ''}${TV ? '' : `<button class="tbtn" id="thm" aria-label="Light or dark">${dark ? '☀' : '☾'}</button>${(D.hub_login || D.viewer) && canInstall() ? '<button class="tbtn" type="button" data-install style="font-size:.8rem;font-weight:700">⬇ Download app</button>' : ''}${D.hub_login || D.viewer ? '<button class="tbtn" type="button" data-out id="outBtn">Log out</button>' : ''}`}</div>
     </div>
     ${TV ? '' : dayBar()}
     <div class="glance">
@@ -671,6 +673,17 @@ function render() {
 }
 document.addEventListener('click', (e) => { if (e.target.id === 'menuBtn') document.getElementById('side').classList.toggle('open'); });
 if (!TV0) { const re = () => { if (D && D.viewer && !$('board').classList.contains('hidden') && document.activeElement?.id !== 'dayIn') render(); }; if (wallMq.addEventListener) wallMq.addEventListener('change', re); addEventListener('resize', () => { if (document.documentElement.classList.contains('wall')) setWall(true); }); }
+/* ---- admin: see the founder's view, and come back ---- */
+async function founderView(on) {
+  FV = on; WHO = ''; $('fvBar').classList.toggle('hidden', !on);
+  try { await window.__load(); } catch (e) {}
+  if (D && !!D.viewer !== on) { FV = !on; $('fvBar').classList.toggle('hidden', on); alert('Could not switch the view. Please check the internet and try again.'); }
+  scrollTo(0, 0);
+}
+if (!TV0) document.addEventListener('click', (e) => {
+  if (e.target.closest('[data-fv]')) founderView(true);
+  else if (e.target.id === 'fvBack' || (FV && e.target.closest('[data-out]'))) { e.stopImmediatePropagation(); e.preventDefault(); founderView(false); }
+}, true);
 /* ---- previous days: arrows, a date to pick, and Today ---- */
 const dayName = (d, o) => new Date(d + 'T13:00:00+05:30').toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata', ...o });
 function dayBar() {
@@ -1115,6 +1128,7 @@ async function start() {
       D = null; $('board').classList.add('hidden'); $('login').classList.remove('hidden'); if (HUBS.includes(data.hubs[0]) && !$('lhub').value) $('lhub').value = data.hubs[0];
       $('msg').textContent = 'This browser is signed in with the TV PIN. Enter the manager PIN to see the bike details.'; return;
     }
+    if (FV && data.admin) { Object.assign(data, { admin: false, can_enter: false, viewer: true }); WHO = 'Anil'; }   /* admin is looking at the founder's view */
     if (data.viewer && !WHO) { try { const { data: s } = await db.auth.getSession(), u = s.session.user, w = String((u.user_metadata || {}).name || u.email.split('@')[0]).trim().split(/[\s._\d-]+/)[0]; WHO = w.charAt(0).toUpperCase() + w.slice(1).toLowerCase(); } catch (e) {} }
     D = data; document.documentElement.classList.toggle('hubuser', !D.admin); $('login').classList.add('hidden'); $('board').classList.remove('hidden');
     if (!HUB) { const h = D.hubs || []; if (h.length === 1) HUB = h[0]; else { HUB = h[0] || ''; return window.__load(); } }
