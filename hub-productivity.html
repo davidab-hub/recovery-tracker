@@ -536,6 +536,7 @@ function csvDownload() {
 }
 
 function render() {
+  $('board').classList.remove('pday');   /* the layout of a previous day must never stay on for another day */
   const wall = setWall(!!D.viewer && !D.partial && !D.nodata && wallMq.matches), TV = TV0 || wall;
   const rows = D.rows.filter((r) => !HUB || r.hub_name === HUB), m = (DEMO && HUB !== 'RR Nagar') ? {} : (D.manual || {});
   const today = opDay(nowD()), tomorrow = addDay(today, 1);

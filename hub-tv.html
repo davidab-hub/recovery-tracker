@@ -3910,6 +3910,7 @@ function csvDownload() {
   a.click();
 }
 function render() {
+  $("board").classList.remove("pday");
   const wall = setWall(!!D.viewer && !D.partial && !D.nodata && wallMq.matches), TV2 = TV0 || wall;
   const rows = D.rows.filter((r) => !HUB || r.hub_name === HUB), m = DEMO && HUB !== "RR Nagar" ? {} : D.manual || {};
   const today = opDay(nowD()), tomorrow = addDay(today, 1);
