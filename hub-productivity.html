@@ -90,6 +90,12 @@ html.tv .fulldata, html.tv #tvBtn { display:none !important; }
 #srcBody .srcn { margin:0 0 10px; font-size:.95rem; } #srcBody .bad { color:var(--red); font-weight:800; } #srcBody .na { color:var(--muted, #8a8f98); } #srcBody .card { margin-bottom:12px; } .srcf { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 12px; } .srcf .btn.on { background:var(--red); color:#fff; border-color:var(--red); } .srct tbody tr { cursor:pointer; } .srct tbody tr:hover td, .srct tbody tr.on td { background:rgba(211,34,42,.08); } .srct em { font-style:normal; font-size:.75rem; font-weight:700; color:var(--red); margin-left:4px; } .srcl th, .srcl td { text-align:left !important; white-space:nowrap; } #srcBody .empty { padding:18px 4px; }
 @media (min-width:900px) { html:not(.wall) .mdl.svc .box { width:min(1240px, 96vw); max-width:96vw; } .mdl.svc .list td:nth-child(8) { min-width:7.2rem; } }
 @media (min-width:1181px) and (max-width:1560px) { html:not(.tv) .kpis .card { padding-left:12px; padding-right:8px; } html:not(.tv) .kpis .two { gap:.55rem; } html:not(.tv) .kpis .two i { font-size:.68rem; margin-left:2px; } html:not(.tv) .kpis .label { font-size:.76rem; } html:not(.tv) .kpis .card[data-p=ro] .label { white-space:normal; line-height:1.2; } }
+.allg { display:grid; grid-template-columns:repeat(auto-fit, minmax(158px, 1fr)); gap:12px; margin-top:12px; } .allg .value { font-size:1.85rem; white-space:nowrap; } .alltop { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:12px; margin-top:12px; } .alltop > .card, .allg > .card { min-width:0; }
+.abest .nm1 { display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; margin:6px 0 8px; } .abest .nm1 b { font-size:2.3rem; font-weight:900; line-height:1.05; color:var(--red); } .abest .nm1 span { font-weight:800; font-size:1.1rem; white-space:nowrap; } .abest ul { list-style:none; margin:0; padding:0; } .abest li { display:flex; justify-content:space-between; gap:10px; padding:7px 0; border-top:1px solid var(--border); font-size:.92rem; } .abest li b { white-space:nowrap; } .abest li em { font-style:normal; color:var(--muted); font-weight:600; margin-left:6px; }
+.allv h2 { margin:22px 2px 8px; font-size:1.15rem; font-weight:800; } .allv .ahd { display:flex; align-items:flex-end; justify-content:space-between; gap:10px; flex-wrap:wrap; } .allv .ahd .btn { margin-bottom:8px; } .allv .ahint { margin:0 2px 10px; color:var(--muted); font-size:.85rem; line-height:1.5; }
+.allt td, .allt th { white-space:nowrap; } .allt th button { all:unset; cursor:pointer; font:inherit; color:inherit; } .allt th button:focus-visible { outline:2px solid var(--blue); } .allt th .on { color:var(--red); } .allt tbody tr { cursor:pointer; } .allt tbody tr:hover td { background:rgba(211,34,42,.08); } .allt tfoot td { font-weight:800; border-top:2px solid var(--border); } .allt .hbad { color:var(--red); font-weight:800; } .allt .ptb { display:inline-block; vertical-align:middle; width:70px; height:8px; border-radius:9px; background:var(--soft); overflow:hidden; margin-left:8px; } .allt .ptb i { display:block; height:100%; background:var(--red); } .allt th:first-child, .allt td:first-child { position:sticky; left:0; background:var(--card); z-index:1; } .allt tbody tr:hover td:first-child { background:var(--soft); }
+.ach { display:flex; gap:8px; align-items:flex-end; margin-top:10px; } .ach > div { flex:1; min-width:0; text-align:center; font-size:.78rem; color:var(--muted); font-weight:600; } .ach .bs { display:flex; gap:3px; height:130px; align-items:flex-end; justify-content:center; margin-bottom:5px; } .ach .bs span { flex:1; max-width:34px; display:flex; flex-direction:column; justify-content:flex-end; height:100%; font-size:.72rem; font-weight:800; color:var(--text); } .ach .bs i { display:block; border-radius:4px 4px 0 0; }
+@media (max-width:900px) { .alltop { grid-template-columns:minmax(0,1fr); } .allg { grid-template-columns:repeat(2, minmax(0,1fr)); } .allg .value { font-size:1.55rem; } .ach { gap:4px; } .ach > div { font-size:.64rem; white-space:nowrap; } .ach .bs { gap:2px; } .ach .bs span { font-size:.6rem; } }
 #fvBar { position:fixed; left:50%; bottom:5px; transform:translateX(-50%); z-index:50; display:flex; align-items:center; gap:14px; background:#17181c; color:#fff; border-radius:99px; padding:3px 4px 3px 14px; font-size:13px; font-weight:700; white-space:nowrap; box-shadow:0 10px 30px rgba(0,0,0,.35); } #fvBar.hidden { display:none; } #fvBar button { font-family:inherit; font-size:13px; font-weight:800; line-height:1; background:#fff; color:var(--red); border:0; border-radius:99px; padding:8px 13px; cursor:pointer; } @media (max-width:520px) { #fvBar span i { display:none; } }
 @media (min-width:1181px) and (max-width:1560px) { html:not(.hubuser):not(.tv) .big2 .value.xl { font-size:5.6rem; } html:not(.hubuser):not(.tv) .big2 .pct b { font-size:1.6rem; } html:not(.hubuser):not(.tv) .has-ch .dh { flex-wrap:wrap; } }
 html.wall.tv { font-size:min(.95vw, 1.58vh); } html.wall.tv .tvlogo { height:7rem; width:7rem; border-radius:1.2rem; } html.wall.tv, html.wall.tv body { height:auto; overflow:visible; } html.wall.tv .page { height:auto; min-height:100vh; } html.wall.tv .hero { height:8.6rem; display:flex; flex-direction:column; justify-content:center; }
@@ -467,6 +473,7 @@ function setWall(on) {
 }
 const MSL_FILE = ['Fathe nagar', 'Gurugram', 'Indirapuram', 'Madhapur', 'Okhla', 'Rohini', 'Sakinaka'];   /* parts stock not in Metabase */
 let HUB = DEMO ? (new URLSearchParams(location.search).get('hub') || 'RR Nagar') : (new URLSearchParams(location.search).get('hub') || '');
+let ALL = !DEMO && !TV0 && HUB === 'all', A = null; if (HUB === 'all') HUB = '';   /* all hubs together (admin and founder) */
 const SUPABASE_URL = 'https://ibsgrnuefzarnxguyfpn.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imlic2dybnVlZnphcm54Z3V5ZnBuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1NzQzMzksImV4cCI6MjEwODE1MDMzOX0.XImDA-444nhb0pLpbx4K6Jn5fsROhG9usviEFX5ATEU';
 const DEMO_DATA = { rows: /*DEMO_ROWS*/[], manual: { ops_exec: '1', technicians: '4', parts_vis: '90%', offers_vis: '', physical: '' }, jc: [], synced_at: '2026-12-21T07:50:00Z', hubs: /*DEMO_HUBS*/[] };
@@ -541,7 +548,7 @@ function csvDownload() {
 
 function render() {
   $('board').classList.remove('pday');   /* the layout of a previous day must never stay on for another day */
-  const wall = setWall(!!D.viewer && !D.partial && !D.nodata && wallMq.matches), TV = TV0 || wall;
+  const wall = setWall(!!D.viewer && !(ALL && A) && !D.partial && !D.nodata && wallMq.matches), TV = TV0 || wall;
   const rows = D.rows.filter((r) => !HUB || r.hub_name === HUB), m = (DEMO && HUB !== 'RR Nagar') ? {} : (D.manual || {});
   const today = opDay(nowD()), tomorrow = addDay(today, 1);
   const sum = (f) => rows.filter(f).reduce((a, r) => a + r.n, 0);
@@ -609,7 +616,7 @@ function render() {
   const RT = D.rating && D.rating.n > 0 ? D.rating : null, st1 = (x, n) => n ? `★ ${(x / n).toFixed(1)}` : '<span class="na">—</span>';
   const fbCard = RT ? `<div class="card fb"${go('rate')}><div class="label">Customer Feedback</div><div class="fbm"><div class="value">${Number(RT.avg).toFixed(1)}<i>★</i></div><div class="sub">${RT.n} ${RT.n === 1 ? 'rating' : 'ratings'} · 1–${new Date(RT.as_of).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' })}</div></div><div class="fbr"><div><span>Exchange</span><b>${st1(RT.x_sum, RT.x_n)}</b></div><div><span>Running Repair</span><b>${st1(RT.r_sum, RT.r_n)}</b></div></div></div>` : '';
   const hubs = (D.hubs || []).slice().sort();
-  const hubPick = hubs.length > 1 ? `<select id="hubSel" aria-label="Hub">${hubs.map((h) => `<option ${h === HUB ? 'selected' : ''}>${esc(h)}</option>`).join('')}</select>` : '';
+  const hubPick = hubs.length > 1 ? `<select id="hubSel" aria-label="Hub">${canAll() ? `<option value="*"${ALL ? ' selected' : ''}>All hubs</option>` : ''}${hubs.map((h) => `<option ${h === HUB && !ALL ? 'selected' : ''}>${esc(h)}</option>`).join('')}</select>` : '';
   const stale = !DAY && !!D.synced_at && !DEMO && (Date.now() - new Date(D.synced_at).getTime() > 45 * 60000);
   const dateTxt = nowD().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' });
   const upd = D.synced_at ? new Date(D.synced_at).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }) : '—';
@@ -668,12 +675,13 @@ function render() {
   </div>${TV0 ? '' : fullData(today, tomorrow) + srcBox()}`;
   tick(); if (!TV && !DAY) castSend();
   if (DAY) pastDay();
+  if (ALL && A) allView();
   const cb = $('csvBtn'); if (cb) cb.onclick = csvDownload;
   if ($('srcBox')) srcLoad();
   const tb = $('tvBtn'); if (tb) tb.onclick = openTv;
   const rb = $('rfBtn'); if (rb) rb.onclick = () => { if (window.__refresh && !REFRESHING) window.__refresh(); };
   const sel = $('hubSel');
-  if (sel) sel.onchange = () => { HUB = sel.value; const u = new URL(location.href); u.searchParams.set('hub', HUB); history.replaceState(null, '', u); if (DEMO) render(); else window.__load(); };
+  if (sel) sel.onchange = () => pickHub(sel.value);
   const thm = $('thm');
   if (thm) thm.onclick = () => { const d = document.documentElement.getAttribute('data-theme') !== 'dark'; document.documentElement.setAttribute('data-theme', d ? 'dark' : 'light'); try { localStorage.setItem('rt-theme', d ? 'dark' : 'light'); } catch (e) {} thm.textContent = d ? '☀' : '☾'; };
 }
@@ -731,6 +739,97 @@ if (!TV0) {
   });
   $('board').addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('tr[data-srch]')) e.target.click(); });
 }
+/* ---- all hubs together: totals, the best hub and the ranking (admin and founder only; the server refuses hub logins) ---- */
+const canAll = () => !TV0 && !DEMO && !!D && (D.admin || D.viewer) && (D.hubs || []).length > 1;
+let ASORT = ['dep', -1];
+/* the five things a hub is ranked on. Counts are per 100 bikes, so big and small hubs compare fairly. up = higher is better */
+const AM = [
+  ['w1', 'Bikes with riders', 'of the hub\'s bikes', (h) => h.fleet ? 100 * h.act / h.fleet : null, 1, (v) => v.toFixed(1) + '%'],
+  ['w2', 'Deployments', 'per 100 bikes, 7 days', (h) => h.fleet ? 100 * h.w_dep / h.fleet : null, 1, (v) => v.toFixed(1)],
+  ['w3', 'Out of service', 'of the hub\'s bikes', (h) => h.fleet ? 100 * h.oos / h.fleet : null, 0, (v) => v.toFixed(1) + '%'],
+  ['w4', 'Back after service', 'per 100 serviced, 7 days', (h) => h.w_done >= 10 ? 100 * h.w_s7 / h.w_done : null, 0, (v) => v.toFixed(1)],
+  ['w5', 'Customer rating', 'this month', (h) => h.st && h.st.n >= 10 ? h.st.sum / h.st.n : null, 1, (v) => v.toFixed(2) + ' ★']
+];
+function allRank(H) {
+  const L = H.filter((h) => h.w_dep > 0 && AM.every((m) => m[3](h) !== null)), n = L.length;
+  L.forEach((h) => { h.pos = {}; h.pts = 0; });
+  AM.forEach(([k, , , f, up]) => L.forEach((h) => {
+    const v = f(h), better = L.filter((x) => up ? f(x) > v : f(x) < v).length, same = L.filter((x) => f(x) === v).length;
+    h.pos[k] = better + 1; h.pts += n > 1 ? 20 * (n - 1 - better - (same - 1) / 2) / (n - 1) : 20;
+  }));
+  return L.sort((a, b) => b.pts - a.pts || b.w_dep - a.w_dep);
+}
+const nth = (n) => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+const allNet = (h) => h.dep - h.sub - h.ex - h.rec, sgnN = (n) => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n), pcT = (a, b) => b ? Math.round(100 * a / b) + '%' : '–';
+const dmOf = (h) => { const a = (h.dm || '').split('|').map(Number); return a[0] > 0 ? a[3] : null; }, ptOf = (h) => { const a = (h.pt || '').split('|').map(Number); return a[1] > 0 ? a : null; };
+/* key, title, number to sort by, what to show, total, needs the full data of the day */
+const AC = [
+  ['hub', 'Hub', (h) => h.hub, (h) => esc(h.hub), () => 'All hubs'],
+  ['fleet', 'Fleet', (h) => h.fleet, (h) => h.fleet.toLocaleString('en-IN'), null, 1],
+  ['act', 'With riders', (h) => h.fleet ? h.act / h.fleet : -1, (h) => pcT(h.act, h.fleet), null, 1],
+  ['rfd', 'RFD', (h) => h.rfd, null, null, 1],
+  ['oos', 'OOS', (h) => h.oos, null, null, 1],
+  ['old', 'OOS >7 days', (h) => h.old, null, null, 1],
+  ['dep', 'Deployment', (h) => h.dep],
+  ['sub', 'Submission', (h) => h.sub],
+  ['ex', 'Exchange', (h) => h.ex],
+  ['rec', 'Recovery', (h) => h.rec],
+  ['net', 'Net', allNet, (h) => `<span${allNet(h) < 0 ? ' class="hbad"' : ''}>${sgnN(allNet(h))}</span>`],
+  ['rr', 'Running Repair', (h) => h.rr],
+  ['s24', 'Back 24 hrs', (h) => h.s24],
+  ['s7', 'Back 7 days', (h) => h.s7],
+  ['pre', 'Prebooked', (h) => h.pre, null, null, 1],
+  ['st', 'Rating', (h) => h.st && h.st.n ? h.st.sum / h.st.n : -1, (h) => h.st && h.st.n ? (h.st.sum / h.st.n).toFixed(1) + ' ★' : '–', null, 1],
+  ['pt', 'Parts (MSL)', (h) => ptOf(h) ? ptOf(h)[0] / ptOf(h)[1] : -1, (h) => ptOf(h) ? pcT(...ptOf(h)) : '–', null, 1],
+  ['dm', 'Damage leakage', (h) => dmOf(h) ?? -1, (h) => dmOf(h) === null ? '–' : rs(dmOf(h)), null, 1]
+];
+/* one line with everything added */
+function allSum(H) {
+  const t = { hub: 'All hubs' }; ['fleet', 'act', 'rfd', 'oos', 'old', 'pdi', 'dep', 'sub', 'ex', 'rec', 'rr', 's24', 's7', 'done', 'pre', 'prt', 'ro', 'w_dep', 'w_s24', 'w_s7', 'w_done'].forEach((k) => { t[k] = H.reduce((a, h) => a + (h[k] || 0), 0); });
+  t.st = { n: H.reduce((a, h) => a + (h.st ? h.st.n : 0), 0), sum: H.reduce((a, h) => a + (h.st ? h.st.sum : 0), 0) };
+  const p = H.map(ptOf).filter(Boolean), d = H.map(dmOf).filter((x) => x !== null);
+  t.pt = p.reduce((a, x) => a + x[0], 0) + '|' + p.reduce((a, x) => a + x[1], 0); t.ptn = p.length; t.dmn = d.length; t.dm = d.length ? '1|0|0|' + d.reduce((a, x) => a + x, 0) : ''; return t;
+}
+const allCols = () => AC.filter((c) => !A.partial || !c[5]);
+const allSorted = () => { const c = AC.find((x) => x[0] === ASORT[0]) || AC[6]; return A.hubs.slice().sort((a, b) => { const x = c[2](a), y = c[2](b); return (typeof x === 'string' ? x.localeCompare(y) : x - y) * ASORT[1] || a.hub.localeCompare(b.hub); }); };
+function allView() {
+  const b = $('board'), H = A.hubs, t = allSum(H), full = !A.partial, day = DAY ? '' : ' today', net = allNet(t), R = full ? allRank(H) : [], out = full ? H.filter((h) => !R.includes(h)) : [], C = allCols();
+  b.classList.remove('pday'); b.querySelector('.hubline h1').textContent = 'All hubs';
+  b.querySelectorAll('#tvBtn, [data-tvprev], [data-msl], [data-enter], .hoff, .fulldata').forEach((x) => x.remove());
+  b.querySelector('.glance').innerHTML = (full ? [[t.fleet, 'Total fleet'], [t.act, 'With riders'], [t.rfd, 'Ready (RFD)'], [t.oos, 'Out of service'], [t.dep, 'Deployed' + day]] : [[t.dep, 'Deployed']]).map(([v, l]) => `<div><b>${v.toLocaleString('en-IN')}</b><span>${l}</span></div>`).join('');
+  const k = (l, v, s, c) => `<div class="card"><div class="label">${l}</div><div class="value ${c || ''}">${v}</div><div class="sub">${s}</div></div>`;
+  const mx = Math.max(1, ...A.days.map((d) => Math.max(d.dep, d.back))), bar = (v, c) => `<span>${v}<i style="height:${(100 * v / mx * .86).toFixed(1)}%;background:${c}"></i></span>`;
+  const chart = `<div class="card"><div class="label">Bikes out and bikes back, all hubs · 7 days</div><div class="ach">${A.days.map((d) => `<div><div class="bs">${bar(d.dep, 'var(--blue)')}${bar(d.back, 'var(--red)')}</div>${d.d === A.day && !DAY ? 'Today' : dayName(d.d, { month: undefined })}</div>`).join('')}</div><div class="lg"><span><i style="background:var(--blue)"></i>Deployment</span><span><i style="background:var(--red)"></i>Submission + Exchange + Recovery</span></div></div>`;
+  const w = R[0], best = w ? `<div class="card abest"><div class="label">Best performing hub · last 7 days</div><div class="nm1"><b>${esc(w.hub)}</b><span>${Math.round(w.pts)} of 100 points</span></div><ul>${AM.map(([q, l, s, f, , fm]) => `<li><span>${l}<em>${s}</em></span><b>${fm(f(w))}<em>${nth(w.pos[q])} of ${R.length}</em></b></li>`).join('')}</ul></div>` : '';
+  const lead = R.length ? `<h2>Best in each</h2><div class="allg">${AM.map(([q, l, s, f, , fm]) => { const x = R.filter((h) => h.pos[q] === 1); return `<div class="card"><div class="label">${l}</div><div class="value" style="font-size:1.35rem;white-space:normal">${x.map((h) => esc(h.hub)).join(', ')}</div><div class="sub"><b>${fm(f(x[0]))}</b> ${s}</div></div>`; }).join('')}</div>` : '';
+  const rank = R.length ? `<h2>Ranking of hubs · last 7 days</h2><p class="ahint">Five things, 20 points each. In each one the best hub gets 20, the last gets 0, and the others get points by their position. For Out of service and Back after service, lower is better.${out.length ? ' Not ranked, because too little is recorded: ' + out.map((h) => esc(h.hub)).join(', ') + '.' : ''}</p>
+    <div class="card"><div class="tblwrap"><table class="allt"><thead><tr><th>Hub</th><th>Points</th>${AM.map((m) => `<th title="${m[2]}">${m[1]}</th>`).join('')}</tr></thead><tbody>${R.map((h, i) => `<tr data-ah="${esc(h.hub)}" tabindex="0" role="button"><td>${i + 1}. ${esc(h.hub)}</td><td><b>${Math.round(h.pts)}</b><span class="ptb"><i style="width:${h.pts.toFixed(0)}%"></i></span></td>${AM.map((m) => `<td>${m[5](m[3](h))}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>` : '';
+  const cell = (c, h) => c[3] ? c[3](h) : c[2](h);
+  b.querySelector('.cards').outerHTML = `<div class="allv">${full ? '' : '<div class="dnote" style="margin-top:12px">Rebuilt from Metabase records. Fleet, RFD, OOS, ratings and the ranking of hubs start from 24 Dec 2026.</div>'}
+    <div class="alltop"${best ? '' : ' style="grid-template-columns:minmax(0,1fr)"'}>${best}${chart}</div>
+    <h2>All ${H.length} hubs together${DAY ? '' : ' · today'}</h2>
+    <div class="allg">${k('Deployment', t.dep, 'handed to riders')}${k('Submission', t.sub, 'returned by riders')}${k('Exchange', t.ex, 'exchanged at the hub')}${k('Recovery', t.rec, 'brought to hubs')}${k('Net Deployment', sgnN(net), net < 0 ? 'more bikes in than out' : net > 0 ? 'more bikes out than in' : 'bikes out equals bikes in', net < 0 ? 'bad' : 'good')}${k('Running Repair', t.rr, 'in-trip issues')}${k('Back in 24 hrs', t.s24, 'after service, any hub', t.s24 ? 'bad' : '')}${k('Back in 7 days', t.s7, 'after service, any hub')}${full ? k('Prebooked', t.pre, `next day ${t.prt}`) + k('OOS over 7 days', t.old, `of ${t.oos} out of service`, t.old ? 'bad' : '') + k('PDI', t.pdi, 'pre-delivery inspection') + k('Trip end not done', t.ro, 'recovered, booking still open', t.ro ? 'bad' : '') + (t.st.n ? k('Customer Feedback', (t.st.sum / t.st.n).toFixed(1) + ' ★', `${t.st.n.toLocaleString('en-IN')} ratings this month`) : '') + (t.ptn ? k('Parts (MSL)', pcT(...ptOf(t)), `${ptOf(t)[0].toLocaleString('en-IN')} of ${ptOf(t)[1].toLocaleString('en-IN')} parts${t.ptn < H.length ? ` · ${t.ptn} hubs` : ''}`) : '') + (t.dmn ? k('Damage leakage', rs(dmOf(t)), `this month · ${t.dmn} of ${H.length} hubs have this data`, 'bad') : '') : ''}</div>
+    ${lead}${rank}
+    <div class="ahd"><h2>Every hub${day}</h2><button class="btn" type="button" id="allCsv">Download CSV</button></div><p class="ahint">Tap a column name to sort. Tap a hub to open its dashboard.</p>
+    <div class="card"><div class="tblwrap"><table class="allt"><thead><tr>${C.map((c) => `<th><button type="button" data-as="${c[0]}"${ASORT[0] === c[0] ? ' class="on"' : ''}>${c[1]}${ASORT[0] === c[0] ? (ASORT[1] < 0 ? ' ↓' : ' ↑') : ''}</button></th>`).join('')}</tr></thead><tbody>${allSorted().map((h) => `<tr data-ah="${esc(h.hub)}" tabindex="0" role="button">${C.map((c) => `<td>${cell(c, h)}</td>`).join('')}</tr>`).join('')}</tbody><tfoot><tr>${C.map((c) => `<td>${cell(c, t)}</td>`).join('')}</tr></tfoot></table></div></div></div>`;
+}
+function pickHub(v) {
+  ALL = v === '*'; if (!ALL) { HUB = v; A = null; } const u = new URL(location.href); u.searchParams.set('hub', ALL ? 'all' : HUB); history.replaceState(null, '', u); if (DEMO) render(); else return window.__load();
+}
+if (!TV0) {
+  $('board').addEventListener('click', (e) => {
+    const h = e.target.closest('[data-ah]'), s = e.target.closest('[data-as]');
+    if (h) { pickHub(h.dataset.ah).then(() => scrollTo(0, 0)); }
+    else if (s) { const k = s.dataset.as, w = b0(); ASORT = [k, ASORT[0] === k ? -ASORT[1] : k === 'hub' ? 1 : -1]; render(); const n = $('board').querySelector(`[data-as="${k}"]`); n.closest('.tblwrap').scrollLeft = w; n.focus({ preventScroll: true }); }
+    else if (e.target.id === 'allCsv') {
+      const C = allCols(), v = (c, h) => c[0] === 'act' ? h.act : c[0] === 'pt' ? (ptOf(h) ? Math.round(100 * ptOf(h)[0] / ptOf(h)[1]) : '') : c[0] === 'st' ? (h.st && h.st.n ? (h.st.sum / h.st.n).toFixed(2) : '') : c[0] === 'dm' ? dmOf(h) ?? '' : c[2](h);
+      const L = [C.map((c) => c[0] === 'pt' ? 'Parts (MSL) %' : c[1])].concat(allSorted().concat([allSum(A.hubs)]).map((h) => C.map((c) => v(c, h)))), f = new Blob(['\ufeff' + L.map((l) => l.map((x) => `"${String(x).replace(/"/g, '""')}"`).join(',')).join('\n')], { type: 'text/csv' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = `all-hubs-${A.day}.csv`; a.click();
+    }
+  });
+  $('board').addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('tr[data-ah]')) e.target.click(); });
+}
+const b0 = () => { const t = $('board').querySelector('[data-as]'); return t ? t.closest('.tblwrap').scrollLeft : 0; };
 /* ---- previous days: arrows, a date to pick, and Today ---- */
 const dayName = (d, o) => new Date(d + 'T13:00:00+05:30').toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata', ...o });
 function dayBar() {
@@ -1180,6 +1279,13 @@ async function start() {
     if (data.viewer && !WHO) { try { const { data: s } = await db.auth.getSession(), u = s.session.user, w = String((u.user_metadata || {}).name || u.email.split('@')[0]).trim().split(/[\s._\d-]+/)[0]; WHO = w.charAt(0).toUpperCase() + w.slice(1).toLowerCase(); } catch (e) {} }
     D = data; document.documentElement.classList.toggle('hubuser', !D.admin); $('login').classList.add('hidden'); $('board').classList.remove('hidden');
     if (!HUB) { const h = D.hubs || []; if (h.length === 1) HUB = h[0]; else { HUB = h[0] || ''; return window.__load(); } }
+    if (ALL) {
+      if (!canAll()) ALL = false;
+      else {
+        const { data: x, error: er } = await db.rpc('hub_board_all', { p_day: DAY || null }); if (want !== DAY) return;
+        if (!er && x && x.hubs) A = x; else if (!A || (DAY && A.day !== DAY)) { ALL = false; A = null; alert('All hubs could not be loaded. Please check the internet and try again.'); }
+      }
+    }
     const first = $('board').dataset.shown !== '1'; $('board').dataset.shown = '1'; render();
     if (first && window.__fsShow) setTimeout(window.__fsShow, 600);
   };
