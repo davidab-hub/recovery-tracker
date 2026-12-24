@@ -87,6 +87,7 @@ html.tv .fulldata, html.tv #tvBtn { display:none !important; }
 .dbar { display:flex; align-items:center; gap:6px; margin-top:12px; flex-wrap:wrap; } .dbar button { background:rgba(255,255,255,.14); color:#fff; border:1px solid rgba(255,255,255,.3); border-radius:10px; min-width:42px; min-height:40px; font-family:inherit; font-size:1.7rem; font-weight:700; line-height:1; padding:0 0 4px; cursor:pointer; } .dbar button:disabled { opacity:.35; cursor:default; } .dbar .now { font-size:.9rem; font-weight:800; padding:0 14px; background:#fff; color:var(--red); border-color:#fff; }
 .dpick { position:relative; display:inline-flex; align-items:center; min-height:40px; padding:0 14px; border-radius:10px; background:#fff; color:#17181c; font-weight:800; cursor:pointer; } .dpick input { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; border:0; padding:0; } .dpick:focus-within { outline:3px solid rgba(255,255,255,.6); outline-offset:2px; }
 #board.dload { opacity:.5; pointer-events:none; transition:opacity .15s; } .dnote { grid-column:1 / -1; background:var(--card); color:var(--text-2); border-radius:12px; padding:10px 14px; font-size:.92rem; font-weight:600; border-left:5px solid var(--red); } #board.pday .cards .card.c4 { grid-column:1 / -1; }
+#srcBody .srcn { margin:0 0 10px; font-size:.95rem; } #srcBody .bad { color:var(--red); font-weight:800; } #srcBody .na { color:var(--muted, #8a8f98); } #srcBody .card { margin-bottom:12px; } .srcf { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 12px; } .srcf .btn.on { background:var(--red); color:#fff; border-color:var(--red); } .srct tbody tr { cursor:pointer; } .srct tbody tr:hover td, .srct tbody tr.on td { background:rgba(211,34,42,.08); } .srct em { font-style:normal; font-size:.75rem; font-weight:700; color:var(--red); margin-left:4px; } .srcl th, .srcl td { text-align:left !important; white-space:nowrap; } #srcBody .empty { padding:18px 4px; }
 #fvBar { position:fixed; left:50%; bottom:5px; transform:translateX(-50%); z-index:50; display:flex; align-items:center; gap:14px; background:#17181c; color:#fff; border-radius:99px; padding:3px 4px 3px 14px; font-size:13px; font-weight:700; white-space:nowrap; box-shadow:0 10px 30px rgba(0,0,0,.35); } #fvBar.hidden { display:none; } #fvBar button { font-family:inherit; font-size:13px; font-weight:800; line-height:1; background:#fff; color:var(--red); border:0; border-radius:99px; padding:8px 13px; cursor:pointer; } @media (max-width:520px) { #fvBar span i { display:none; } }
 @media (min-width:1181px) and (max-width:1560px) { html:not(.hubuser):not(.tv) .big2 .value.xl { font-size:5.6rem; } html:not(.hubuser):not(.tv) .big2 .pct b { font-size:1.6rem; } html:not(.hubuser):not(.tv) .has-ch .dh { flex-wrap:wrap; } }
 html.wall.tv { font-size:min(.95vw, 1.58vh); } html.wall.tv .tvlogo { height:7rem; width:7rem; border-radius:1.2rem; } html.wall.tv, html.wall.tv body { height:auto; overflow:visible; } html.wall.tv .page { height:auto; min-height:100vh; } html.wall.tv .hero { height:8.6rem; display:flex; flex-direction:column; justify-content:center; }
@@ -662,10 +663,11 @@ function render() {
       ${phys === null ? '' : `<div class="mis ${pd ? 'bad' : split ? 'warn' : 'good'}"><span>Mismatch</span><b>${sgn(pd)}</b></div>`}<div class="sub">${phys === null ? 'System = RFD + OOS' : (split ? `RFD ${sgn(Number(m.physical_rfd) - snap[0])}, OOS ${sgn(Number(m.physical_oos) - snap[1])}` : pd === 0 ? 'Matches the system' : `${Math.abs(pd)} ${pd < 0 ? 'less' : 'more'} than the system`) + cAt}</div>${!TV && D.can_enter ? `<button class="btn red auditbtn" type="button" data-enter="enR">${phys === null ? 'Enter physical count' : 'Change the count'}</button>` : ''}</div>
     <div class="card c4"${go('tech')} style="--k:var(--indigo)"><div class="label">Technician productivity · bikes today</div>
       ${techShow.length ? `<div class="techcols${techShow.length > 6 ? ' many' : techShow.length > 5 ? ' mid six' : techShow.length > 4 ? ' mid' : ''}">${(TV && techShow.length > 6 ? [techShow.slice(0, Math.ceil(techShow.length / 2)), techShow.slice(Math.ceil(techShow.length / 2))] : [techShow]).map((L) => `<div class="tblwrap"><table><thead><tr><th>Technician</th><th>Bikes</th><th>Done</th><th>${TV ? '24h' : '24 hrs'}</th><th>${TV ? '7d' : '7 days'}</th></tr></thead><tbody>${L.map((t) => `<tr${t.bikes ? '' : ' class="zero"'}${go('tech:' + t.name)}><td>${esc(TV && techShow.length > 6 ? tvName(t.name) : t.name)}${isOff(t.name) ? woTag : ''}</td><td><b>${t.bikes}</b></td><td>${t.done}</td><td${t.r24 ? ' class="hot"' : ''}>${t.r24}</td><td>${t.r7}</td></tr>`).join('')}</tbody></table></div>`).join('')}</div><div class="sub">${TV ? 'Done = repair finished · 24h / 7d = came back after service' : 'Bikes = moved today · Done = repair finished · 24 hrs / 7 days = bikes they serviced that came back today, at any hub'}</div>` : (D.jc && D.jc.length ? `<div class="tblwrap"><table><thead><tr><th>Technician</th><th>Cards</th></tr></thead><tbody>${D.jc.slice(0, 6).map((j) => `<tr><td>${esc(j.technician)}</td><td><b>${j.cards}</b></td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">No job cards yet for this hub today.</div>')}</div>
-  </div>${TV0 ? '' : fullData(today, tomorrow)}`;
+  </div>${TV0 ? '' : fullData(today, tomorrow) + srcBox()}`;
   tick(); if (!TV && !DAY) castSend();
   if (DAY) pastDay();
   const cb = $('csvBtn'); if (cb) cb.onclick = csvDownload;
+  if ($('srcBox')) srcLoad();
   const tb = $('tvBtn'); if (tb) tb.onclick = openTv;
   const rb = $('rfBtn'); if (rb) rb.onclick = () => { if (window.__refresh && !REFRESHING) window.__refresh(); };
   const sel = $('hubSel');
@@ -686,6 +688,47 @@ if (!TV0) document.addEventListener('click', (e) => {
   if (e.target.closest('[data-fv]')) founderView(true);
   else if (e.target.id === 'fvBack' || (FV && e.target.closest('[data-out]'))) { e.stopImmediatePropagation(); e.preventDefault(); founderView(false); }
 }, true);
+/* ---- admin only: where today's submission, exchange and running repair bikes were serviced before ---- */
+const SRC_T = { sub: 'Submission', exch: 'Exchange', rr: 'Running Repair' }, SRC_NO = 'No earlier job card';
+let SRC = { hub: '', typ: '', at: '' };
+const srcAgo = (t, s) => { const h = (new Date(t.replace(' ', 'T') + ':00+05:30') - new Date(s.replace(' ', 'T') + ':00+05:30')) / 36e5; return h < 1 ? 'Under 1 hr' : h < 48 ? Math.floor(h) + ' hrs' : Math.floor(h / 24) + ' days'; };
+const srcRows = () => byK('src').map((i) => { const [ty, hb, at, jc, cl] = (i.x || '').split('|'); return { r: i.r, m: segName(i.s), ty, hb: hb || SRC_NO, t: i.t, at, jc, cl: cl === '1', who: hb ? techNm(i.y) || 'Not recorded' : '' }; }).sort((a, b) => b.t.localeCompare(a.t));
+const srcCells = (x) => [x.r, x.hb, SRC_T[x.ty] || x.ty, when(x.t), x.at ? (x.cl ? '' : 'Not closed · raised ') + when(x.at) : '', x.at ? srcAgo(x.t, x.at) : '', x.who, x.m, x.jc];
+const SRC_H = ['Bike', 'Previously serviced at', 'Came in as', 'Came in', 'Serviced on', 'How long before', 'Serviced by', 'Model', 'Job card'];
+const srcPick = (L) => L.filter((x) => (!SRC.typ || x.ty === SRC.typ) && (!SRC.at || x.hb === SRC.at));
+function srcDraw() {
+  const b = $('srcBody'); if (!b) return;
+  const L = srcRows(), K = Object.keys(SRC_T), n = (h, k) => L.filter((x) => (!h || x.hb === h) && (!k || x.ty === k)).length;
+  if (!L.length) { b.innerHTML = `<div class="empty">${byK('sub').length + byK('exch').length + byK('rr').length ? (DAY ? 'This list was not saved for this day.' : 'This list comes with the next data update.') : 'No submission, exchange or running repair bikes yet today.'}</div>`; return; }
+  const H = [...new Set(L.map((x) => x.hb))].sort((a, c) => (c === HUB) - (a === HUB) || (a === SRC_NO) - (c === SRC_NO) || n(c) - n(a) || a.localeCompare(c)); if (SRC.at && !H.includes(SRC.at)) SRC.at = '';
+  const S = srcPick(L), oth = L.filter((x) => x.hb !== HUB && x.hb !== SRC_NO).length;
+  b.innerHTML = `<p class="srcn"><b>${L.length}</b> bikes came in · <b>${n(HUB)}</b> last serviced here · <b class="bad">${oth}</b> at another hub${n(SRC_NO) ? ` · <b>${n(SRC_NO)}</b> with no earlier job card` : ''}</p>
+    <div class="card" style="--k:var(--indigo)"><div class="label">Previously serviced at · tap a hub to see its bikes</div><div class="tblwrap"><table class="srct"><thead><tr><th>Hub</th>${K.map((k) => `<th>${SRC_T[k]}</th>`).join('')}<th>Total</th></tr></thead><tbody>${H.map((h) => `<tr data-srch="${esc(h)}" tabindex="0" role="button" class="${SRC.at === h ? 'on' : ''}"><td>${esc(h)}${h === HUB ? ' <em>this hub</em>' : ''}</td>${K.map((k) => `<td>${n(h, k) || '–'}</td>`).join('')}<td><b>${n(h)}</b></td></tr>`).join('')}</tbody><tfoot><tr><td>Total</td>${K.map((k) => `<td>${n('', k)}</td>`).join('')}<td>${L.length}</td></tr></tfoot></table></div></div>
+    <div class="srcf">${[['', 'All']].concat(Object.entries(SRC_T)).map(([k, l]) => `<button type="button" class="btn${SRC.typ === k ? ' on' : ''}" data-srct="${k}">${l} · ${n(SRC.at, k)}</button>`).join('')}${SRC.at ? `<button type="button" class="btn on" data-srch="${esc(SRC.at)}">${esc(SRC.at)} ✕</button>` : ''}</div>
+    <div class="card" style="--k:var(--violet)"><div class="label">${S.length} ${S.length === 1 ? 'bike' : 'bikes'}</div><div class="tblwrap"><table class="srcl"><thead><tr>${SRC_H.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${S.map((x) => `<tr>${srcCells(x).map((c, i) => `<td${i === 1 && x.hb !== HUB ? ` class="${x.hb === SRC_NO ? 'na' : 'bad'}"` : ''}>${esc(c)}</td>`).join('')}</tr>`).join('') || '<tr><td colspan="9">No bikes for this choice.</td></tr>'}</tbody></table></div></div>`;
+}
+async function srcLoad() {
+  if (!$('srcBody')) return; const hub = HUB, at = D.synced_at; if (SRC.hub !== hub) SRC = { hub, typ: '', at: '' };
+  if (BK.hub !== hub || BK.at !== at) {
+    const { data, error } = window.__bikes ? await window.__bikes(hub) : { data: null };
+    if (HUB !== hub || !$('srcBody')) return;
+    if (error) { $('srcBody').innerHTML = '<div class="empty">This list could not be loaded. Please check the internet and refresh.</div>'; return; }
+    BK = { hub, items: (data && data.items) || [], at, has: !!data, parts: data && data.parts };
+  }
+  srcDraw();
+}
+const srcBox = () => D.admin && !D.partial && !D.nodata ? `<section class="fulldata" id="srcBox"><div class="fdh"><h2>Where the bikes are coming from</h2><span>Only admins see this · the last job card before each bike came in${DAY ? '' : ' today'}</span><button class="btn" id="srcCsv" type="button">Download CSV</button></div><div id="srcBody"><div class="empty">Loading bikes…</div></div></section>` : '';
+if (!TV0) {
+  $('board').addEventListener('click', (e) => {
+    const h = e.target.closest('[data-srch]'), t = e.target.closest('[data-srct]');
+    if (h) SRC.at = SRC.at === h.dataset.srch ? '' : h.dataset.srch; else if (t) SRC.typ = t.dataset.srct; else if (e.target.id !== 'srcCsv') return;
+    if (h || t) return srcDraw();
+    const L = srcPick(srcRows()); if (!L.length) return;
+    const b = new Blob(['\ufeff' + [['Hub'].concat(SRC_H), ...L.map((x) => [HUB].concat(srcCells(x)))].map((l) => l.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n')], { type: 'text/csv' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `${HUB}-where-bikes-come-from-${opDay(nowD())}.csv`.replace(/[^\w.-]+/g, '-'); a.click();
+  });
+  $('board').addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('tr[data-srch]')) e.target.click(); });
+}
 /* ---- previous days: arrows, a date to pick, and Today ---- */
 const dayName = (d, o) => new Date(d + 'T13:00:00+05:30').toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata', ...o });
 function dayBar() {
