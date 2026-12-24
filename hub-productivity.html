@@ -83,6 +83,8 @@ html.tv .fulldata, html.tv #tvBtn { display:none !important; }
 #fdTable tbody tr { cursor:pointer; } #fdTable tbody tr:hover td { background:var(--soft); } #fdTable tr.sel td { background:var(--soft); font-weight:700; } #fdTable tfoot td { font-weight:800; border-top:2px solid var(--border); border-bottom:0; }
 @media (max-width:1180px) { .fdgrid { grid-template-columns:1fr; } }
 /* ---- connect to TV ---- */
+#pvModal { position:fixed; inset:0; background:rgba(8,16,34,.82); display:none; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:14px; z-index:70; } #pvModal.on { display:flex; }
+#pvModal .pvh { display:flex; align-items:center; gap:10px; color:#fff; } #pvModal .pvh b { font-size:1.05rem; margin-right:auto; } #pvModal .pvs { position:relative; background:#15171c; border:10px solid #15171c; border-radius:12px; box-sizing:content-box; overflow:hidden; box-shadow:0 30px 70px -20px #000; } #pvModal .pvs span { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:#aab; } #pvModal iframe { position:absolute; left:0; top:0; width:1920px; height:1080px; border:0; transform-origin:0 0; pointer-events:none; background:transparent; }
 #tvModal { position:fixed; inset:0; background:rgba(8,16,34,.55); display:none; align-items:center; justify-content:center; padding:16px; z-index:60; }
 #tvModal.on { display:flex; }
 #tvModal .box { background:var(--card); color:var(--text); border:1px solid var(--border); border-radius:20px; padding:22px; width:min(100%,520px); box-shadow:0 30px 60px -20px rgba(0,0,0,.5); }
@@ -398,6 +400,7 @@ html.tv .card.has-x .value.big { font-size:5rem; margin-top:.1rem; line-height:1
 </div>
 <div class="mdl" id="inModal"><div class="box" role="dialog" aria-label="Download the app" style="max-width:430px">
   <div class="top"><div><h3>Download the Bounce Hub app</h3><p>It takes a few seconds and always shows the live data.</p></div><button class="btn" id="inX" type="button">Close</button></div><ol id="inL"></ol></div></div>
+<div id="pvModal" role="dialog" aria-label="TV preview"><div class="pvh"><b id="pvT"></b><button class="btn" id="pvNew" type="button">Open full size</button><button class="btn" id="pvX" type="button">Close</button></div><div class="pvs" id="pvS"></div></div>
 <div id="tvModal"><div class="box" role="dialog" aria-label="Connect to TV">
   <h3>Connect <span id="tvHubName"></span> to a TV</h3>
   <p>The TV shows only the dashboard: no tables, no charts, no menu.</p>
@@ -587,7 +590,7 @@ function render() {
   <header class="hero">
     <div class="hrow">
       <div>${TV ? '<img class="tvlogo" src="logo.png" alt="" onerror="this.remove()">' : ''}<div class="eyebrow">Bounce Hub Productivity</div><div class="hubline"><h1>${esc(HUB)}</h1>${hubPick}</div><span class="sub">${dateTxt}</span></div>
-      ${TV && offers.length ? `<div class="hoff${offers.join("").length > 130 ? " lg" : offers.join("").length > 62 ? " md" : ""}"><span>Offers</span><div>${offers.map(esc).join(" &nbsp;•&nbsp; ")}</div></div>` : ""}<div class="hact">${TV ? `<span class="clk" id="fleetTv" style="font-size:1.5rem">Total fleet ${fleet}</span><span class="clk" id="clk"></span>` : ''}${TV ? '' : `${D.admin ? '<button class="tbtn" type="button" data-hublogins style="font-size:.8rem;font-weight:700">Hub logins</button><button class="tbtn" type="button" data-msl title="Upload the MSL file from the Parts Dashboard" style="font-size:.8rem;font-weight:700">Upload MSL</button>' : ''}${D.can_enter ? '<button class="tbtn" type="button" data-enter style="font-size:.8rem;font-weight:700">✎ Update today</button>' : ''}<button class="tbtn" id="tvBtn" type="button" style="font-size:.8rem;font-weight:600">📺 Connect to TV</button>`}<span class="synced ${stale ? 'old' : ''}"><i></i>${REFRESHING ? 'Refreshing from Metabase… · ' : (stale ? 'Data is old · ' : '')}Updated ${upd}</span>${TV ? '' : '<button class="tbtn" id="rfBtn" type="button" title="Get fresh data from Metabase now" aria-label="Refresh now">↻</button>'}${TV ? '' : `<button class="tbtn" id="thm" aria-label="Light or dark">${dark ? '☀' : '☾'}</button>${D.hub_login && canInstall() ? '<button class="tbtn" type="button" data-install style="font-size:.8rem;font-weight:700">⬇ Download app</button>' : ''}${D.hub_login ? '<button class="tbtn" type="button" data-out id="outBtn">Log out</button>' : ''}`}</div>
+      ${TV && offers.length ? `<div class="hoff${offers.join("").length > 130 ? " lg" : offers.join("").length > 62 ? " md" : ""}"><span>Offers</span><div>${offers.map(esc).join(" &nbsp;•&nbsp; ")}</div></div>` : ""}<div class="hact">${TV ? `<span class="clk" id="fleetTv" style="font-size:1.5rem">Total fleet ${fleet}</span><span class="clk" id="clk"></span>` : ''}${TV ? '' : `${D.admin ? '<button class="tbtn" type="button" data-hublogins style="font-size:.8rem;font-weight:700">Hub logins</button><button class="tbtn" type="button" data-msl title="Upload the MSL file from the Parts Dashboard" style="font-size:.8rem;font-weight:700">Upload MSL</button>' : ''}${D.can_enter ? '<button class="tbtn" type="button" data-enter style="font-size:.8rem;font-weight:700">✎ Update today</button>' : ''}<button class="tbtn" type="button" data-tvprev style="font-size:.8rem;font-weight:700">▣ TV preview</button><button class="tbtn" id="tvBtn" type="button" style="font-size:.8rem;font-weight:600">📺 Connect to TV</button>`}<span class="synced ${stale ? 'old' : ''}"><i></i>${REFRESHING ? 'Refreshing from Metabase… · ' : (stale ? 'Data is old · ' : '')}Updated ${upd}</span>${TV ? '' : '<button class="tbtn" id="rfBtn" type="button" title="Get fresh data from Metabase now" aria-label="Refresh now">↻</button>'}${TV ? '' : `<button class="tbtn" id="thm" aria-label="Light or dark">${dark ? '☀' : '☾'}</button>${D.hub_login && canInstall() ? '<button class="tbtn" type="button" data-install style="font-size:.8rem;font-weight:700">⬇ Download app</button>' : ''}${D.hub_login ? '<button class="tbtn" type="button" data-out id="outBtn">Log out</button>' : ''}`}</div>
     </div>
     <div class="glance">
       <div${go('fleet')}><b>${fleet}</b><span>Total fleet</span></div>
@@ -644,6 +647,23 @@ function render() {
   if (thm) thm.onclick = () => { const d = document.documentElement.getAttribute('data-theme') !== 'dark'; document.documentElement.setAttribute('data-theme', d ? 'dark' : 'light'); try { localStorage.setItem('rt-theme', d ? 'dark' : 'light'); } catch (e) {} thm.textContent = d ? '☀' : '☾'; };
 }
 document.addEventListener('click', (e) => { if (e.target.id === 'menuBtn') document.getElementById('side').classList.toggle('open'); });
+/* ---- TV preview: the real TV page for this hub, 1920 x 1080, scaled to fit. Uses the sign-in of this page ---- */
+const pvUrl = (p) => { const u = new URL('hub-tv.html', location.href); u.search = ''; u.hash = ''; u.searchParams.set('hub', HUB); if (p) u.searchParams.set('preview', '1'); return u.href; };
+function pvFit() {
+  const f = $('pvS').querySelector('iframe'); if (!f) return;
+  const k = Math.min((innerWidth - 48) / 1920, (innerHeight - 110) / 1080, 1), w = Math.floor(1920 * k), h = Math.floor(1080 * k);
+  $('pvS').style.width = w + 'px'; $('pvS').style.height = h + 'px'; $('pvModal').querySelector('.pvh').style.width = (w + 20) + 'px'; f.style.transform = 'scale(' + k + ')';
+}
+function openPreview() {
+  $('pvT').textContent = 'TV preview · ' + HUB; $('pvS').innerHTML = '<span>Loading…</span><iframe title="TV preview" tabindex="-1"></iframe>';
+  $('pvS').querySelector('iframe').src = pvUrl(1); $('pvModal').classList.add('on'); pvFit(); $('pvX').focus();
+}
+const closePreview = () => { $('pvModal').classList.remove('on'); $('pvS').innerHTML = ''; };
+if (!TV) {
+  document.addEventListener('click', (e) => { if (e.target.closest('[data-tvprev]')) openPreview(); else if (e.target.id === 'pvX' || e.target.id === 'pvModal') closePreview(); else if (e.target.id === 'pvNew') window.open(pvUrl(), '_blank'); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closePreview(); });
+  window.addEventListener('resize', pvFit);
+}
 function openTv() {
   const u = new URL('hub-tv.html', location.href); u.search = ''; u.hash = ''; u.searchParams.set('hub', HUB);
   $('tvHubName').textContent = HUB; $('tvUrl').value = u.href; $('tvModal').classList.add('on');
@@ -1110,7 +1130,7 @@ if (!TV) {
 /* ---- full screen on the TV: starts on Sign in, or with the button / the remote's OK key ---- */
 const fsRoot = document.documentElement, fsReq = fsRoot.requestFullscreen || fsRoot.webkitRequestFullscreen;
 const fsIs = () => !!(document.fullscreenElement || document.webkitFullscreenElement) || (window.matchMedia && matchMedia('(display-mode: fullscreen)').matches);
-const fsOk = TV && !!fsReq && !/[?&]cast=1/.test(location.search);
+const fsOk = TV && !!fsReq && !/[?&](cast|preview)=1/.test(location.search);
 const goFull = () => { if (!fsOk || fsIs()) return; try { const p = fsReq.call(fsRoot); if (p && p.catch) p.catch(() => {}); } catch (e) {} };
 if (fsOk) {
   const b = document.createElement('button'); b.id = 'fsBtn'; b.type = 'button'; b.textContent = '⛶ Full screen (press OK)'; document.body.appendChild(b);
