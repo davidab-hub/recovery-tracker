@@ -386,6 +386,7 @@ html.tv .tvx.dmg .value { font-size:2.7rem; line-height:1.05; } html.tv .tvx.dmg
 html.tv .hoff { flex:1; min-width:0; margin:0 2rem; padding:.45rem 1.3rem .5rem; border-radius:.8rem; background:#fff; color:#16181d; align-self:center; } html.tv .hoff > span { display:block; font-size:1rem; font-weight:900; color:#d3222a; } html.tv .hoff div { font-size:1.65rem; font-weight:900; line-height:1.15; overflow-wrap:anywhere; } html.tv .hoff.md div { font-size:1.25rem; } html.tv .hoff.lg div { font-size:.95rem; line-height:1.1; }
 html.tv .card.has-x .value.big { font-size:5rem; margin-top:.1rem; line-height:1; } html.tv .card.has-x .sub { margin-top:.1rem; }
 @media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
+.cot { border-collapse:separate; border-spacing:0; } .cot td, .cot th { white-space:nowrap; } .cot th:first-child, .cot td:first-child { text-align:left; position:sticky; left:0; background:var(--card); z-index:1; } .cot tfoot td { font-weight:800; border-top:2px solid var(--border); } .cbad { color:var(--red); } .cgood { color:var(--green, #1a9c52); } .cow td:last-child, .cow th:last-child, .tet td, .tet th { text-align:left !important; } .cow td:last-child { white-space:normal; min-width:230px; color:var(--muted); } .cog2 { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px; margin-top:12px; align-items:start; } .cog2 > .card { min-width:0; } .tesc { max-height:460px; overflow:auto; } .tesc thead th { position:sticky; top:0; background:var(--card); z-index:2; } #teHub { max-width:100%; } html:not(.tv) .cot th, html:not(.tv) .cot td { padding-left:5px; padding-right:5px; } .cot thead th { white-space:normal; vertical-align:bottom; line-height:1.2; } @media (max-width:1100px) { .cog2 { grid-template-columns:minmax(0,1fr); } } @media (max-width:900px) { .cog > .card:last-child { grid-column:1 / -1; } } @media (max-width:600px) { html:not(.tv) #coBox .cot th, html:not(.tv) #coBox .cot td { padding-left:3px; padding-right:3px; font-size:.8rem; } html:not(.tv) #coBox .cot thead th { font-size:.58rem; letter-spacing:0; } #coBox .cot:not(.cow) tr > :nth-child(5) { display:none; } html:not(.tv) #coBox .cow td:last-child { min-width:0; font-size:.74rem; } }
 .flt { border-collapse:separate; border-spacing:0; } .flt td, .flt th { text-align:center; padding-left:7px; padding-right:7px; white-space:nowrap; } .flt th:first-child, .flt td:first-child { text-align:left; position:sticky; left:0; background:var(--card); z-index:1; } .flt .own { color:var(--muted); background:var(--soft); } .flt .z { color:var(--muted); opacity:.45; } .flt .tt { font-weight:800; } .flt .oth { font-weight:800; color:var(--red); } .flt th button { all:unset; cursor:pointer; font:inherit; color:inherit; } .flt th button:focus-visible { outline:2px solid var(--blue); } .flt th .on { color:var(--red); } .flt tfoot td { font-weight:800; border-top:2px solid var(--border); } .flt .gl { border-left:2px solid var(--border); } .flt thead th:nth-child(n+2) { white-space:normal; vertical-align:bottom; line-height:1.25; min-width:3.6rem; } html:not(.tv) .techcols td:first-child { white-space:normal; } html:not(.tv) .techcols th { white-space:normal; vertical-align:bottom; line-height:1.2; } html:not(.tv) .techcols td, html:not(.tv) .techcols th { padding-left:4px; padding-right:4px; } html.tv:not(.wall) .techcols.many { gap:0 .9rem; } html.tv:not(.wall) .techcols.many table { font-size:.82rem; } html.tv:not(.wall) .techcols.many th { font-size:.7rem; } html.tv:not(.wall) .techcols.many td, html.tv:not(.wall) .techcols.many th { padding-left:.09rem; padding-right:.09rem; } html.tv:not(.wall) .techcols.many td:first-child { max-width:6.4rem; }
 .flc { display:flex; flex-wrap:wrap; gap:8px 18px; margin:0 0 10px; } .flc > div { display:flex; gap:6px; flex-wrap:wrap; } .flc .btn.on { background:var(--red); color:#fff; border-color:var(--red); }
 </style>
@@ -776,6 +777,54 @@ if (!TV0) $('board').addEventListener('click', (e) => {
     const q = new Blob(['\ufeff' + L.map((l) => l.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n')], { type: 'text/csv' }), a = document.createElement('a'); a.href = URL.createObjectURL(q); a.download = `bikes-back-at-other-hubs-${A.day}.csv`; a.click();
   }
 });
+/* ---- the company total, counted like the city charts (every place, midnight to midnight). Kept apart: it changes no other number on this page ---- */
+let CO = null, TES = { w: '', h: '' };
+const coAdd = (L) => L.reduce((a, r) => { ['dep', 'upg', 'rid', 'rec', 'oth'].forEach((k) => { a[k] += r[k]; }); return a; }, { dep: 0, upg: 0, rid: 0, rec: 0, oth: 0 });
+const coSub = (r) => r.rid + r.rec + r.oth, coNet = (r) => { const n = r.dep - coSub(r); return `<b class="${n < 0 ? 'cbad' : 'cgood'}">${sgnN(n)}</b>`; };
+function coView(t) {
+  const title = `<h2>Company total, same as the city chart${DAY ? '' : ' · today'}</h2>`, say = (m) => `<section id="coBox">${title}<div class="card"><div class="empty">${m}</div></div></section>`;
+  if (!CO) return say('The company total could not be loaded. Please refresh the page.');
+  const L = CO.rows.filter((r) => r.d === A.day); if (!L.length) return say(DAY ? 'The company total was not saved for this day. It starts from 1 Dec 2026.' : 'The company total comes with the next data update.');
+  const c = coAdd(L), n = A.hubs.length, small = c.dep + c.upg - t.dep, days = [...new Set(CO.rows.map((r) => r.d))].map((d) => ({ d, ...coAdd(CO.rows.filter((r) => r.d === d)) }));
+  const why = [small > 0 ? `+${small} at small places outside the ${n} hubs` : small < 0 ? `−${-small} timing difference` : '', c.upg ? `−${c.upg} same-day upgrades` : ''].filter(Boolean).join(', ') || 'No difference';
+  const k = (l, v, s, x) => `<div class="card"><div class="label">${l}</div><div class="value">${x || v.toLocaleString('en-IN')}</div><div class="sub">${s}</div></div>`;
+  const at = CO.at ? new Date(CO.at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }) : '';
+  const row = (r, h) => `<tr><td>${h}</td><td>${r.dep}</td><td>${r.rid + r.oth}</td><td>${r.rec}</td><td>${coSub(r)}</td><td>${coNet(r)}</td></tr>`, hd = (h) => `<thead><tr><th>${h}</th><th>Deployment</th><th>Rider returns</th><th>Recovery</th><th>Submission</th><th>Net</th></tr></thead>`;
+  return `<section id="coBox">${title}<p class="ahint">Every place in the company, from midnight to midnight. This section is only for matching with the city chart. It does not change any other number.${at ? ` Updated ${at}.` : ''}</p>
+    <div class="allg cog">${k('Deployment', c.dep, 'all places')}${k('Submission', coSub(c), `${c.rid} rider returns + ${c.rec} recovery${c.oth ? ` + ${c.oth} no reason` : ''}`)}${k('Net without exchanges', 0, 'Deployment − Submission', coNet(c))}</div>
+    <div class="card" style="margin-top:12px"><div class="label">How our number becomes the chart number</div><div class="tblwrap"><table class="cot cow"><thead><tr><th></th><th>Our ${n} hubs</th><th>City chart</th><th>Why they differ</th></tr></thead><tbody>
+      <tr><td>Deployment</td><td>${t.dep}</td><td>${c.dep}</td><td>${why}</td></tr>
+      <tr><td>Rider returns</td><td>${t.sub}</td><td>${c.rid + c.oth}</td><td>Chart adds small places, leaves out same-day upgrades, and its day starts at midnight, not 7 am</td></tr>
+      <tr><td>Recovery</td><td>${t.rec}</td><td>${c.rec}</td><td>We count bikes brought to a hub. Chart counts trips ended as recovery</td></tr>
+      <tr><td>Exchange</td><td>${t.ex}</td><td>–</td><td>Chart does not count exchanges, because the rider still has a bike</td></tr>
+      <tr><td>Net</td><td>${sgnN(allNet(t))}</td><td>${coNet(c)}</td><td>Ours subtracts exchanges, the chart does not. The rest comes from the lines above</td></tr></tbody></table></div></div>
+    <div class="cog2"><div class="card"><div class="label">By city${DAY ? '' : ' · today'}</div><div class="tblwrap"><table class="cot">${hd('City')}<tbody>${L.slice().sort((a, b) => b.dep - a.dep).map((r) => row(r, esc(r.c))).join('')}</tbody><tfoot>${row(c, 'Company')}</tfoot></table></div></div>
+    <div class="card"><div class="label">By day · last ${days.length} days</div><div class="tblwrap"><table class="cot">${hd('Day')}<tbody>${days.map((r) => row(r, r.d === A.day && !DAY ? 'Today' : dayName(r.d))).join('')}</tbody><tfoot>${row(coAdd(CO.rows), 'Total')}</tfoot></table></div></div></div></section>`;
+}
+/* admins only (the server sends this list to nobody else): bikes the recovery team brought in, where the trip was not ended as a recovery */
+const TE_W = { open: 'Trip still running', rider: 'Ended as rider returned', none: 'Ended, no reason given' };
+const teRows = () => (CO && CO.te || []).map((q) => { const [s, at, m] = q.x.split('|'); return { ...q, at, w: s === 'open' ? 'open' : /^rider/i.test(m) ? 'rider' : 'none' }; });
+const tePick = (L) => L.filter((r) => (!TES.w || r.w === TES.w) && (!TES.h || r.h === TES.h));
+const teAt = (t) => { const w = when(t); return /,/.test(w) ? w : 'Today, ' + w; };
+function teView() {
+  if (!D.admin) return '';
+  const head = (b) => `<div class="ahd"><h2>Recovered bikes with a trip-end problem</h2>${b ? '<button class="btn" type="button" id="teCsv">Download CSV</button>' : ''}</div><p class="ahint">Only admins see this · last 14 days. The recovery team brought these bikes in, but the trip was not ended as a recovery. Some can be correct, for example when the bike was given back to the same rider.</p>`;
+  if (!CO || !CO.te) return head() + '<div class="card"><div class="empty">This list could not be loaded. Please refresh the page.</div></div>';
+  const L = teRows(); if (!L.length) return head() + '<div class="card"><div class="empty">No bikes with this problem in these days.</div></div>';
+  const H = [...new Set(L.map((r) => r.h))].map((h) => [h, L.filter((r) => r.h === h).length]).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])); if (TES.h && !H.some((x) => x[0] === TES.h)) TES.h = ''; const S = tePick(L);
+  return `${head(1)}<div class="srcf">${[['', 'All']].concat(Object.entries(TE_W)).map(([w, l]) => `<button type="button" class="btn${TES.w === w ? ' on' : ''}" data-tew="${w}">${l} · ${L.filter((r) => (!w || r.w === w) && (!TES.h || r.h === TES.h)).length}</button>`).join('')}<select class="btn" id="teHub" aria-label="Hub"><option value="">All hubs · ${L.length}</option>${H.map(([h, n]) => `<option value="${esc(h)}"${TES.h === h ? ' selected' : ''}>${esc(h)} · ${n}</option>`).join('')}</select></div>
+    <div class="card"><div class="tblwrap tesc"><table class="cot tet"><thead><tr><th>Bike</th><th>Brought to</th><th>Recovered on</th><th>What happened to the trip</th><th>Trip ended on</th></tr></thead><tbody>${S.map((r) => `<tr><td>${esc(r.r)}</td><td>${esc(r.h)}</td><td>${teAt(r.t)}</td><td>${TE_W[r.w]}</td><td>${r.at ? teAt(r.at) : '–'}</td></tr>`).join('') || '<tr><td colspan="5">No bikes for this choice.</td></tr>'}</tbody></table></div></div>`;
+}
+if (!TV0) {
+  const teDraw = () => { const b = $('teBox'); if (b) b.innerHTML = teView(); };
+  $('board').addEventListener('click', (e) => {
+    const w = e.target.closest('[data-tew]'); if (w) { TES.w = w.dataset.tew; teDraw(); const n = document.querySelector(`[data-tew="${TES.w}"]`); if (n) n.focus({ preventScroll: true }); return; }
+    if (e.target.id !== 'teCsv') return;
+    const L = [['Bike', 'Brought to', 'Recovered on', 'What happened to the trip', 'Trip ended on']].concat(tePick(teRows()).map((r) => [r.r, r.h, r.t, TE_W[r.w], r.at]));
+    const q = new Blob(['\ufeff' + L.map((l) => l.map((v) => `"${String(v || '').replace(/"/g, '""')}"`).join(',')).join('\n')], { type: 'text/csv' }), a = document.createElement('a'); a.href = URL.createObjectURL(q); a.download = `recovered-trip-end-problem-${A.day}.csv`; a.click();
+  });
+  $('board').addEventListener('change', (e) => { if (e.target.id === 'teHub') { TES.h = e.target.value; teDraw(); const n = $('teHub'); if (n) n.focus({ preventScroll: true }); } });
+}
 /* ---- all hubs together: totals, the best hub and the ranking (admin and founder only; the server refuses hub logins) ---- */
 const canAll = () => !TV0 && !DEMO && !!D && (D.admin || D.viewer) && (D.hubs || []).length > 1;
 let ASORT = ['dep', -1];
@@ -848,7 +897,7 @@ function allView() {
     <div class="allg">${k('Deployment', t.dep, 'handed to riders')}${k('Submission', t.sub, 'returned by riders')}${k('Exchange', t.ex, 'exchanged at the hub')}${k('Recovery', t.rec, 'brought to hubs')}${k('Net Deployment', sgnN(net), net < 0 ? 'more bikes in than out' : net > 0 ? 'more bikes out than in' : 'bikes out equals bikes in', net < 0 ? 'bad' : 'good')}${k('Running Repair', t.rr, 'in-trip issues')}${k('Back in 24 hrs', t.s24, 'after service, any hub', t.s24 ? 'bad' : '')}${k('Back in 7 days', t.s7, 'after service, any hub')}${full ? k('Prebooked', t.pre, `next day ${t.prt}`) + k('OOS over 7 days', t.old, `of ${t.oos} out of service`, t.old ? 'bad' : '') + k('PDI', t.pdi, 'pre-delivery inspection') + k('Trip end not done', t.ro, 'recovered, booking still open', t.ro ? 'bad' : '') + (t.st.n ? k('Customer Feedback', (t.st.sum / t.st.n).toFixed(1) + ' ★', `${t.st.n.toLocaleString('en-IN')} ratings this month`) : '') + (t.ptn ? k('Parts (MSL)', pcT(...ptOf(t)), `${ptOf(t)[0].toLocaleString('en-IN')} of ${ptOf(t)[1].toLocaleString('en-IN')} parts${t.ptn < H.length ? ` · ${t.ptn} hubs` : ''}`) : '') + (t.dmn ? k('Damage leakage', rs(dmOf(t)), `this month · ${t.dmn} of ${H.length} hubs have this data`, 'bad') : '') : ''}</div>
     ${lead}${rank}
     <div class="ahd"><h2>Every hub${day}</h2><button class="btn" type="button" id="allCsv">Download CSV</button></div><p class="ahint">Tap a column name to sort. Tap a hub to open its dashboard.</p>
-    <div class="card"><div class="tblwrap"><table class="allt"><thead><tr>${C.map((c) => `<th><button type="button" data-as="${c[0]}"${ASORT[0] === c[0] ? ' class="on"' : ''}>${c[1]}${ASORT[0] === c[0] ? (ASORT[1] < 0 ? ' ↓' : ' ↑') : ''}</button></th>`).join('')}</tr></thead><tbody>${allSorted().map((h) => `<tr data-ah="${esc(h.hub)}" tabindex="0" role="button">${C.map((c) => `<td>${cell(c, h)}</td>`).join('')}</tr>`).join('')}</tbody><tfoot><tr>${C.map((c) => `<td>${cell(c, t)}</td>`).join('')}</tr></tfoot></table></div></div><div id="flBox">${flowTable()}</div></div>`;
+    <div class="card"><div class="tblwrap"><table class="allt"><thead><tr>${C.map((c) => `<th><button type="button" data-as="${c[0]}"${ASORT[0] === c[0] ? ' class="on"' : ''}>${c[1]}${ASORT[0] === c[0] ? (ASORT[1] < 0 ? ' ↓' : ' ↑') : ''}</button></th>`).join('')}</tr></thead><tbody>${allSorted().map((h) => `<tr data-ah="${esc(h.hub)}" tabindex="0" role="button">${C.map((c) => `<td>${cell(c, h)}</td>`).join('')}</tr>`).join('')}</tbody><tfoot><tr>${C.map((c) => `<td>${cell(c, t)}</td>`).join('')}</tr></tfoot></table></div></div>${coView(t)}<div id="flBox">${flowTable()}</div><div id="teBox">${teView()}</div></div>`;
 }
 function pickHub(v) {
   ALL = v === '*'; if (!ALL) { HUB = v; A = null; } const u = new URL(location.href); u.searchParams.set('hub', ALL ? 'all' : HUB); history.replaceState(null, '', u); if (DEMO) render(); else return window.__load();
@@ -1225,7 +1274,7 @@ if (!TV) {
 }
 
 /* ---- sign in with hub + PIN (TV and hub manager), or as admin ---- */
-const HUBS = ['Banaswadi', 'Bellandur', 'Bilekahalli', 'Electronic City', 'Fathe nagar', 'Gurugram', 'HSR Layout', 'Hebbal', 'Hoodi', 'Indiranagar', 'Indirapuram', 'Madhapur', 'Miyapur', 'Okhla', 'RR Nagar', 'Rohini', 'Sakinaka', 'Yeshwanthpur'];
+const HUBS = ['Banaswadi', 'Bellandur', 'Bilekahalli', 'Electronic City', 'Fathe nagar', 'Gurugram', 'HSR Layout', 'Hebbal', 'Hoodi', 'IM - Hopefarm - 1405073', 'Indiranagar', 'Indirapuram', 'Kandivali', 'Madhapur', 'Majestic Railway Station', 'Marol Naka', 'Miyapur', 'Nagole', 'Okhla', 'RR Nagar', 'Rohini', 'Sakinaka', 'St. Thomas Mount', 'Yeshwanthpur'];
 /* the TV has its own login (view only); the manager's login is separate */
 const hubEmail = (h) => h.toLowerCase().replace(/[^a-z0-9]+/g, '-') + (TV ? '-tv' : '') + '@hub.bounce.invalid';
 let admMode = false;
@@ -1319,7 +1368,8 @@ async function start() {
     if (ALL) {
       if (!canAll()) ALL = false;
       else {
-        const [{ data: x, error: er }, fl] = await Promise.all([db.rpc('hub_board_all', { p_day: DAY || null }), D.admin ? db.rpc('hub_board_flow', { p_day: DAY || null }) : {}]); if (want !== DAY) return;
+        const [{ data: x, error: er }, fl, co] = await Promise.all([db.rpc('hub_board_all', { p_day: DAY || null }), D.admin ? db.rpc('hub_board_flow', { p_day: DAY || null }) : {}, db.rpc('hub_board_company', { p_day: DAY || null })]); if (want !== DAY) return;
+        CO = co.data && co.data.rows ? co.data : (CO && A && x && A.day === x.day ? CO : null);
         FL = Array.isArray(fl.data) ? fl.data : (FL && A && x && A.day === x.day ? FL : null);
         if (!er && x && x.hubs) A = x; else if (!A || (DAY && A.day !== DAY)) { ALL = false; A = null; alert('All hubs could not be loaded. Please check the internet and try again.'); }
       }
