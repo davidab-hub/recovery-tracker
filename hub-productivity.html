@@ -803,17 +803,17 @@ function coView(t) {
     <div class="card"><div class="label">By day · last ${days.length} days</div><div class="tblwrap"><table class="cot">${hd('Day')}<tbody>${days.map((r) => row(r, r.d === A.day && !DAY ? 'Today' : dayName(r.d))).join('')}</tbody><tfoot>${row(coAdd(CO.rows), 'Total')}</tfoot></table></div></div></div></section>`;
 }
 /* admins only (the server sends this list to nobody else): bikes the recovery team brought in, where the trip was not ended as a recovery */
-const TE_W = { open: 'Trip still running', rider: 'Ended as rider returned', none: 'Ended, no reason given' };
-const teRows = () => (CO && CO.te || []).map((q) => { const [s, at, m] = q.x.split('|'); return { ...q, at, w: s === 'open' ? 'open' : /^rider/i.test(m) ? 'rider' : 'none' }; });
+const TE_W = { open: 'Trip end not done', back: 'Back on the same rental', hub: 'At a hub, no open trip', rider: 'Ended as rider returned', none: 'Ended, no reason given' };
+const teRows = () => (CO && CO.te || []).map((q) => { const [s, at, m] = q.x.split('|'); return { ...q, at, w: q.s === 'o' ? 'open' : s === 'open' ? (q.s === 'a' ? 'back' : 'hub') : /^rider/i.test(m) ? 'rider' : 'none' }; });
 const tePick = (L) => L.filter((r) => (!TES.w || r.w === TES.w) && (!TES.h || r.h === TES.h));
 const teAt = (t) => { const w = when(t); return /,/.test(w) ? w : 'Today, ' + w; };
 function teView() {
   if (!D.admin) return '';
-  const head = (b) => `<div class="ahd"><h2>Recovered bikes with a trip-end problem</h2>${b ? '<button class="btn" type="button" id="teCsv">Download CSV</button>' : ''}</div><p class="ahint">Only admins see this · last 14 days. The recovery team brought these bikes in, but the trip was not ended as a recovery. Some can be correct, for example when the bike was given back to the same rider.</p>`;
+  const head = (b) => `<div class="ahd"><h2>Recovered bikes, trip not ended as a recovery</h2>${b ? '<button class="btn" type="button" id="teCsv">Download CSV</button>' : ''}</div><p class="ahint">Only admins see this · last 14 days. The recovery team brought these bikes in, but the trip was not ended as a recovery. <b>Trip end not done</b> needs action now, and is the same as the card on each hub page. The others are past cases to check.</p>`;
   if (!CO || !CO.te) return head() + '<div class="card"><div class="empty">This list could not be loaded. Please refresh the page.</div></div>';
-  const L = teRows(); if (!L.length) return head() + '<div class="card"><div class="empty">No bikes with this problem in these days.</div></div>';
+  const L = teRows(); if (!L.length) return head() + '<div class="card"><div class="empty">No such bikes in these days.</div></div>';
   const H = [...new Set(L.map((r) => r.h))].map((h) => [h, L.filter((r) => r.h === h).length]).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])); if (TES.h && !H.some((x) => x[0] === TES.h)) TES.h = ''; const S = tePick(L);
-  return `${head(1)}<div class="srcf">${[['', 'All']].concat(Object.entries(TE_W)).map(([w, l]) => `<button type="button" class="btn${TES.w === w ? ' on' : ''}" data-tew="${w}">${l} · ${L.filter((r) => (!w || r.w === w) && (!TES.h || r.h === TES.h)).length}</button>`).join('')}<select class="btn" id="teHub" aria-label="Hub"><option value="">All hubs · ${L.length}</option>${H.map(([h, n]) => `<option value="${esc(h)}"${TES.h === h ? ' selected' : ''}>${esc(h)} · ${n}</option>`).join('')}</select></div>
+  return `${head(1)}<div class="srcf">${[['', 'All']].concat(Object.entries(TE_W).filter(([w]) => w === 'open' || w === TES.w || L.some((r) => r.w === w))).map(([w, l]) => `<button type="button" class="btn${TES.w === w ? ' on' : ''}" data-tew="${w}">${l} · ${L.filter((r) => (!w || r.w === w) && (!TES.h || r.h === TES.h)).length}</button>`).join('')}<select class="btn" id="teHub" aria-label="Hub"><option value="">All hubs · ${L.length}</option>${H.map(([h, n]) => `<option value="${esc(h)}"${TES.h === h ? ' selected' : ''}>${esc(h)} · ${n}</option>`).join('')}</select></div>
     <div class="card"><div class="tblwrap tesc"><table class="cot tet"><thead><tr><th>Bike</th><th>Brought to</th><th>Recovered on</th><th>What happened to the trip</th><th>Trip ended on</th></tr></thead><tbody>${S.map((r) => `<tr><td>${esc(r.r)}</td><td>${esc(r.h)}</td><td>${teAt(r.t)}</td><td>${TE_W[r.w]}</td><td>${r.at ? teAt(r.at) : '–'}</td></tr>`).join('') || '<tr><td colspan="5">No bikes for this choice.</td></tr>'}</tbody></table></div></div>`;
 }
 if (!TV0) {
@@ -822,7 +822,7 @@ if (!TV0) {
     const w = e.target.closest('[data-tew]'); if (w) { TES.w = w.dataset.tew; teDraw(); const n = document.querySelector(`[data-tew="${TES.w}"]`); if (n) n.focus({ preventScroll: true }); return; }
     if (e.target.id !== 'teCsv') return;
     const L = [['Bike', 'Brought to', 'Recovered on', 'What happened to the trip', 'Trip ended on']].concat(tePick(teRows()).map((r) => [r.r, r.h, r.t, TE_W[r.w], r.at]));
-    const q = new Blob(['\ufeff' + L.map((l) => l.map((v) => `"${String(v || '').replace(/"/g, '""')}"`).join(',')).join('\n')], { type: 'text/csv' }), a = document.createElement('a'); a.href = URL.createObjectURL(q); a.download = `recovered-trip-end-problem-${A.day}.csv`; a.click();
+    const q = new Blob(['\ufeff' + L.map((l) => l.map((v) => `"${String(v || '').replace(/"/g, '""')}"`).join(',')).join('\n')], { type: 'text/csv' }), a = document.createElement('a'); a.href = URL.createObjectURL(q); a.download = `recovered-trip-not-ended-as-recovery-${A.day}.csv`; a.click();
   });
   $('board').addEventListener('change', (e) => { if (e.target.id === 'teHub') { TES.h = e.target.value; teDraw(); const n = $('teHub'); if (n) n.focus({ preventScroll: true }); } });
 }
@@ -1105,7 +1105,7 @@ const LIST = {
   svc: ['Service Quality · serviced here, back at any hub within 7 days', ['Came back', 'After service', 'Service job card', 'Serviced by', 'Work done', 'New job card', 'Status now'], () => byK('sv').sort((p, q) => Number(p.x.split('|')[4]) - Number(q.x.split('|')[4])), (i) => {
     const a = (i.x || '').split('|'), b = (i.y || '').split('|'), w = (b[1] || '').trim(), st = byK('st').find((x) => x.r === i.r);
     const how = { sub: 'submission', exch: 'exchange', rr: 'running repair', rec: 'recovery' }[a[5]], j = a[6] ? jobOf(i.r).x : '';
-    return [when(i.t) + (a[1] ? ' · ' + a[1] : '') + (how ? ' · ' + how : ''), aft(a[4]) + (Number(a[4]) <= 24 ? ' · within 24 hrs' : ''), `${a[0]} · closed ${when(a[2])}${a[3] === '1' ? ' · running repair' : ''}`, (techNm(b[0]) || 'Not recorded') + ` (${HUB})`, (w.length >= 200 ? w.slice(0, w.lastIndexOf(',')) + ' and more' : w) || 'No parts listed', a.length < 7 ? '' : a[6] ? a[6].replace('-', '‑') + (j ? ' · ' + (STAGE[j] || j) : '') : 'No new job card', stLbl(i.z || (st ? st.x : 'Active_rental'))];
+    return [when(i.t) + (a[1] ? ' · ' + a[1] : '') + (how ? ' · ' + how : ''), aft(a[4]) + (Number(a[4]) <= 24 ? ' · within 24 hrs' : ''), `${a[0]} · closed ${when(a[2])}${a[3] === '1' ? ' · running repair' : ''}`, (techNm(b[0]) || 'Not recorded') + ` (${HUB})`, (w.length >= 200 ? w.slice(0, w.lastIndexOf(',')) + ' and more' : w) || 'No parts listed', a.length < 7 ? '' : a[6] ? a[6].replace('-', '‑') + (j ? ' · ' + (STAGE[j] || j) : '') : 'No new job card', stLbl(i.z || (st ? st.x : 'Active_rental')) + (i.h ? ` (${i.h})` : '')];
   }],
   ro: ['Recovered, trip end not done', ['Recovered since', 'Status now'], () => byK('ro'), (i) => [when(i.t), stLbl(i.x)]],
   dmg: ['Damage leakage this month', ['Job card closed', 'Damaged parts', 'Damage', 'Collected', 'Loss', 'Why'], () => byK('dmg'), (i) => { const [a, c, w] = (i.x || '').split('|'); return [when(i.t), i.y || '', rs(a), rs(c), rs(a - c), w || '']; }],
