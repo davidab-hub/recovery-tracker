@@ -782,6 +782,7 @@ let CO = null, TES = { w: '', h: '' };
 const coAdd = (L) => L.reduce((a, r) => { ['dep', 'upg', 'rid', 'rec', 'oth'].forEach((k) => { a[k] += r[k]; }); return a; }, { dep: 0, upg: 0, rid: 0, rec: 0, oth: 0 });
 const coSub = (r) => r.rid + r.rec + r.oth, coNet = (r) => { const n = r.dep - coSub(r); return `<b class="${n < 0 ? 'cbad' : 'cgood'}">${sgnN(n)}</b>`; };
 function coView(t) {
+  if (!D.admin) return '';   /* admins only */
   const title = `<h2>Company total, same as the city chart${DAY ? '' : ' · today'}</h2>`, say = (m) => `<section id="coBox">${title}<div class="card"><div class="empty">${m}</div></div></section>`;
   if (!CO) return say('The company total could not be loaded. Please refresh the page.');
   const L = CO.rows.filter((r) => r.d === A.day); if (!L.length) return say(DAY ? 'The company total was not saved for this day. It starts from 1 Dec 2026.' : 'The company total comes with the next data update.');
@@ -790,7 +791,7 @@ function coView(t) {
   const k = (l, v, s, x) => `<div class="card"><div class="label">${l}</div><div class="value">${x || v.toLocaleString('en-IN')}</div><div class="sub">${s}</div></div>`;
   const at = CO.at ? new Date(CO.at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }) : '';
   const row = (r, h) => `<tr><td>${h}</td><td>${r.dep}</td><td>${r.rid + r.oth}</td><td>${r.rec}</td><td>${coSub(r)}</td><td>${coNet(r)}</td></tr>`, hd = (h) => `<thead><tr><th>${h}</th><th>Deployment</th><th>Rider returns</th><th>Recovery</th><th>Submission</th><th>Net</th></tr></thead>`;
-  return `<section id="coBox">${title}<p class="ahint">Every place in the company, from midnight to midnight. This section is only for matching with the city chart. It does not change any other number.${at ? ` Updated ${at}.` : ''}</p>
+  return `<section id="coBox">${title}<p class="ahint">Only admins see this. Every place in the company, from midnight to midnight. This section is only for matching with the city chart. It does not change any other number.${at ? ` Updated ${at}.` : ''}</p>
     <div class="allg cog">${k('Deployment', c.dep, 'all places')}${k('Submission', coSub(c), `${c.rid} rider returns + ${c.rec} recovery${c.oth ? ` + ${c.oth} no reason` : ''}`)}${k('Net without exchanges', 0, 'Deployment − Submission', coNet(c))}</div>
     <div class="card" style="margin-top:12px"><div class="label">How our number becomes the chart number</div><div class="tblwrap"><table class="cot cow"><thead><tr><th></th><th>Our ${n} hubs</th><th>City chart</th><th>Why they differ</th></tr></thead><tbody>
       <tr><td>Deployment</td><td>${t.dep}</td><td>${c.dep}</td><td>${why}</td></tr>
@@ -1368,7 +1369,7 @@ async function start() {
     if (ALL) {
       if (!canAll()) ALL = false;
       else {
-        const [{ data: x, error: er }, fl, co] = await Promise.all([db.rpc('hub_board_all', { p_day: DAY || null }), D.admin ? db.rpc('hub_board_flow', { p_day: DAY || null }) : {}, db.rpc('hub_board_company', { p_day: DAY || null })]); if (want !== DAY) return;
+        const [{ data: x, error: er }, fl, co] = await Promise.all([db.rpc('hub_board_all', { p_day: DAY || null }), D.admin ? db.rpc('hub_board_flow', { p_day: DAY || null }) : {}, D.admin ? db.rpc('hub_board_company', { p_day: DAY || null }) : {}]); if (want !== DAY) return;
         CO = co.data && co.data.rows ? co.data : (CO && A && x && A.day === x.day ? CO : null);
         FL = Array.isArray(fl.data) ? fl.data : (FL && A && x && A.day === x.day ? FL : null);
         if (!er && x && x.hubs) A = x; else if (!A || (DAY && A.day !== DAY)) { ALL = false; A = null; alert('All hubs could not be loaded. Please check the internet and try again.'); }
