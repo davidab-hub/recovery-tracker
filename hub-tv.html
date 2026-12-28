@@ -4120,6 +4120,31 @@ html.tv .cards > .kpis.nar {
 html.tv .cards > .fb {
   grid-column: span 3;
   grid-row: auto;
+  margin-left: 2.4rem;
+  margin-right: 2.4rem;
+}
+html.tv .cards > .oo3 {
+  margin-right: -2.4rem;
+}
+html.tv .cards > .bst {
+  margin-left: -2.4rem;
+}
+html.tv .cards > .c5.oo3 .bar {
+  grid-template-columns: 5.2rem 1fr 2.4rem;
+  font-size: 1.1rem;
+}
+html.tv .cards > .c5.oo3 .bar b {
+  font-size: 1.45rem;
+}
+html.tv .oo3 .value.xl {
+  font-size: 8rem;
+}
+html.tv .oo3 .value.xl.d3 {
+  font-size: 5.8rem;
+}
+html.tv .bst .bsp {
+  width: 12.4rem;
+  height: 12.4rem;
 }
 html.tv .cards > .prt {
   grid-column: 10 / -1;
@@ -4273,8 +4298,17 @@ html.tv .cards .opt td {
   white-space: nowrap;
 }
 html.tv .cards .opt th {
-  font-size: .8rem;
-  letter-spacing: -.03em;
+  font-size: .74rem;
+  letter-spacing: -.045em;
+}
+html.tv .opt .opw {
+  white-space: nowrap;
+  letter-spacing: -.025em;
+}
+html.tv .cards.opx.tmany > .opt td,
+html.tv .cards.opx.tmany > .opt th {
+  padding-left: .16rem;
+  padding-right: .04rem;
 }
 html.tv .opt .label {
   font-size: 1.16rem;
@@ -4286,8 +4320,8 @@ html.tv .opt:not(.n4):not(.n5) table {
 }
 html.tv .cards .opt td,
 html.tv .cards .opt th {
-  padding-left: .3rem;
-  padding-right: .1rem;
+  padding-left: .24rem;
+  padding-right: .08rem;
 }
 html.tv .cards .opt td:first-child,
 html.tv .cards .opt th:first-child {
@@ -4323,10 +4357,13 @@ html.tv .cards.opx.tmany > .opt + .card {
   margin-left: 1.5rem;
 }
 html.tv .cards.opx.tmany > .opt table {
-  font-size: 1.04rem;
+  font-size: 1rem;
 }
 html.tv .cards.opx.tmany > .opt th {
-  font-size: .74rem;
+  font-size: .67rem;
+}
+html.tv .cards.opx.tmany > .opt .opw {
+  font-size: .92rem;
 }
 html.tv .cards.opx.tmany > .opt .opk {
   font-size: .75rem;
@@ -5046,8 +5083,8 @@ function render() {
     if (x) x.off = r.shift === "WO";
     else OG.push({ n: r.name, r: 0, v: 0, rp: 0, sb: 0, pb: 0, pc: 0, w: 0, wb: 0, mc: 0, mb: 0, off: r.shift === "WO" });
   });
-  const OW = D.best && D.best.ops_wait || {}, owT = OW.n ? "Usual wait ".concat(OW.med < 1 ? "under 1" : Math.round(OW.med), " min · <b").concat(OW.late ? ' class="late"' : "", ">").concat(OW.late, " waited over 15 min</b>") : "";
-  const opsT = OG ? '<div class="card opt'.concat(OG.length > 4 ? " n5" : OG.length > 3 ? " n4" : "", '" style="--k:var(--sky)"><div class="label">Ops Executives · riders attended today</div>').concat(OG.length ? '<div class="tblwrap"><table><thead><tr><th>Name</th><th>Repair</th><th>Submission</th><th>Prebook</th><th>Walk-in</th><th>Month</th></tr></thead><tbody>'.concat(OG.slice(0, 6).map((o) => "<tr".concat(o.r + o.v ? "" : ' class="zero"', "><td>").concat(esc(o.n.length > 12 ? o.n.split(/\s+/).map((w, i) => i ? w[0] : w).slice(0, 2).join(" ") : o.n)).concat(o.off ? woTag : "", "</td><td>").concat(o.rp, "</td><td>").concat(o.sb, "</td><td>").concat(o.pc ? "<b>".concat(o.pb, "</b>/").concat(o.pc) : "0", "</td><td>").concat(o.w ? "<b>".concat(o.wb, "</b>/").concat(o.w) : "0", "</td><td><b>").concat(o.mc >= 5 ? Math.round(100 * o.mb / o.mc) + "%" : "–", "</b></td></tr>")).join(""), "</tbody></table></div>") : '<div class="empty">No riders attended yet today.</div>', '<div class="sub opw">').concat(owT, '</div><div class="sub opk">Prebook, Walk-in = got a bike / came · Month = both, this month</div></div>') : "";
+  const OW = D.best && D.best.ops_wait || {}, WK = D.best && D.best.ops_walk || {}, owT = [WK.n ? "Walk-ins <b>".concat(WK.n, "</b>, booked <b>").concat(WK.b, "</b>") : WK.n === 0 ? "No walk-ins yet" : "", OW.n ? "Usual wait ".concat(OW.med < 1 ? "&lt;1" : Math.round(OW.med), " min · <b").concat(OW.late ? ' class="late"' : "", ">").concat(OW.late, " over 15 min</b>") : ""].filter(Boolean).join(" · ");
+  const opsT = OG ? '<div class="card opt'.concat(OG.length > 4 ? " n5" : OG.length > 3 ? " n4" : "", '" style="--k:var(--sky)"><div class="label">Ops Executives · riders attended today</div>').concat(OG.length ? '<div class="tblwrap"><table><thead><tr><th>Name</th><th>Running repair</th><th>Submission</th><th>New booking</th><th>Walk-in</th><th>Total</th></tr></thead><tbody>'.concat(OG.slice(0, 6).map((o) => "<tr".concat(o.r + o.v ? "" : ' class="zero"', "><td>").concat(esc(o.n.length > 12 ? o.n.split(/\s+/).map((w, i) => i ? w[0] : w).slice(0, 2).join(" ") : o.n)).concat(o.off ? woTag : "", "</td><td>").concat(o.rp, "</td><td>").concat(o.sb, "</td><td>").concat(o.pc ? "<b>".concat(o.pb, "</b>/").concat(o.pc) : "0", "</td><td>").concat(o.w ? "<b>".concat(o.wb, "</b>/").concat(o.w) : "0", "</td><td><b>").concat(o.rp + o.sb + o.pc + o.w, "</b></td></tr>")).join(""), "</tbody></table></div>") : '<div class="empty">No riders attended yet today.</div>', '<div class="sub opw">').concat(owT, '</div><div class="sub opk">New booking, Walk-in = got a bike / came</div></div>') : "";
   const hubs = (D.hubs || []).slice().sort();
   const partsCard = '<div class="card'.concat(TV2 ? " prt" : "", " ").concat(d7 ? "c3 has-ch" : TV2 ? dm ? "c3 has-dmg" : "c3" : dm ? "c2 has-dmg" : "c2", '"').concat(PF ? go("parts") : "", '><div class="label">').concat(TV2 ? "Parts (MSL)" : "Parts &amp; offers", "</div>").concat(TV2 && d7 ? '<div class="prow"><div class="value">'.concat(partsTxt, "</div><div>").concat(partsBar.replace(" parts at MSL", ""), '</div></div><div class="tvx dmg">').concat(dBox, "</div>") : TV2 ? '<div class="value big">'.concat(partsTxt, "</div>").concat(partsBar).concat(dm ? '<div class="tvx dmg"><span>Damage leakage this month</span><div class="value'.concat(dm[3] > 0 ? " bad" : "", '">').concat(rs(dm[3]), '</div><div class="sub">this month · today ').concat(rs(dm[4]), "</div></div>") : "") : '<div class="pair"'.concat(d7 ? "" : ' style="grid-template-columns:1fr"', '><div><span>Parts (MSL)</span><div class="value">').concat(partsTxt, "</div>").concat(partsBar, "</div>").concat(dm && !d7 ? '<div class="dmg"'.concat(go("dmg"), '><span>Damage leakage this month</span><div class="value').concat(dm[3] > 0 ? " bad" : "", '">').concat(rs(dm[3]), '</div><div class="sub">this month · today ').concat(rs(dm[4]), "</div></div>") : "", "<div><span>Offers</span>").concat(offers.length ? stackL(offers, "of", 9) : D.can_enter ? "" : '<div class="value">'.concat(val(""), "</div>")).concat(D.can_enter ? '<button class="btn red addbtn" type="button" data-enter="enOf">'.concat(offers.length ? "Change" : "+ Add offers", "</button>") : "", "</div>").concat(d7 ? '<div class="dmg wide"'.concat(go("dmg"), ">").concat(dBox, "</div>") : "", "</div>"), "</div>");
   const hubPick = hubs.length > 1 ? '<select id="hubSel" aria-label="Hub">'.concat(canAll() ? '<option value="*"'.concat(ALL ? " selected" : "", ">All hubs</option>") : "").concat(hubs.map((h) => "<option ".concat(h === HUB && !ALL ? "selected" : "", ">").concat(esc(h), "</option>")).join(""), "</select>") : "";
@@ -5330,7 +5367,7 @@ if (!TV0) {
 }
 let GQ = null, GQS = 0, bkHub = "";
 const CT_R = { pickup: "Start booking", end_booking: "End booking", repair: "Repair", wants_to_book: "Wants to book", enquiry: "Enquiry", recovered: "Recovered bike" };
-const ctOpen = (r) => r.s !== "done" && r.s !== "cancelled", ctWalk = (r) => r.r === "wants_to_book" || r.r === "enquiry", ctRider = (r) => r.k === "rider", ctWait = (r) => r.s === "waiting" || r.s === "waiting_for_bike";
+const ctOpen = (r) => r.s !== "done" && r.s !== "cancelled", ctWalk = (r) => r.r === "wants_to_book" || r.r === "enquiry" || r.z === 1, ctRider = (r) => r.k === "rider", ctWait = (r) => r.s === "waiting" || r.s === "waiting_for_bike";
 const ctOut = (r) => r.s === "cancelled" ? "Cancelled" : ctOpen(r) ? DAY ? "Left open" : { waiting: "Waiting", waiting_for_bike: "Waiting for the bike", with_exec: "With staff now" }[r.s] || "Open" : { booking_started: "Booking started", booking_ended: "Booking ended", enquiry: "Closed by hand", reconcile: "Booking found later", day_closed: "Closed at midnight" }[r.c] || "Done";
 const ctMed = (L) => {
   const a = L.filter((x) => x !== null && x !== void 0).map(Number).sort((x, y) => x - y), n = a.length;
@@ -5395,7 +5432,7 @@ const scT = (k) => {
 const scView = () => {
   const dd = (d) => (/* @__PURE__ */ new Date(d + "T00:00:00Z")).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "UTC" }), t = "Weekly performance score";
   if (!SC) return '<div class="ahd"><h2>'.concat(t, '</h2></div><p class="ahint">Only admins see this.</p><div class="card"><div class="empty">').concat(SCS === 2 ? "This could not be loaded. Please refresh the page." : "Loading scores…", "</div></div>");
-  return '<div class="ahd"><h2>'.concat(t, " · ").concat(dd(SC.from), " – ").concat(dd(SC.to), '</h2><button class="btn" type="button" id="scCsv">Download CSV</button></div><p class="ahint">Only admins see this. Out of 100. Compare people inside the same hub only.').concat(SC.from < "2026-12-28" ? " <b>Trial week:</b> most hubs have ops numbers only from 23 Dec, and RR Nagar’s ops logins were shared until 28 Dec." : "", "</p>\n    ").concat(scT("o"), '<div style="margin-top:12px">').concat(scT("t"), '</div>\n    <details class="scd"><summary>How the score is worked out</summary><p><b>Ops Executives:</b> 50 points for prebooked riders and walk-ins who got a bike, out of those who came. 30 for riders attended per day; full points at the hub’s average or above. 20 for riders finished within 10 minutes, repairs not counted. Needs at least 20 riders in the week, 5 of them prebooked or walk-in.</p><p><b>Technicians:</b> 50 points for quality: bikes repaired, minus bikes that came back in that week within 7 days of their repair. 30 for bikes repaired per working day; full points at the hub’s average or above. 20 for bikes finished, out of the bikes they worked on. Needs at least 10 bikes repaired in the week.</p><p>If only one person at a hub is scored, there is nobody to compare with, so they get the full 30. A rider may leave without a bike because none was ready: check before you judge anyone.</p></details>');
+  return '<div class="ahd"><h2>'.concat(t, " · ").concat(dd(SC.from), " – ").concat(dd(SC.to), '</h2><button class="btn" type="button" id="scCsv">Download CSV</button></div><p class="ahint">Only admins see this. Out of 100. Compare people inside the same hub only.').concat(SC.from < "2026-12-28" ? " <b>Trial week:</b> most hubs have ops numbers only from 23 Dec, and RR Nagar’s ops logins were shared until 28 Dec." : "", "</p>\n    ").concat(scT("o"), '<div style="margin-top:12px">').concat(scT("t"), '</div>\n    <details class="scd"><summary>How the score is worked out</summary><p><b>Ops Executives:</b> 50 points for riders who came to start a booking, and walk-ins, who got a bike, out of those who came. 30 for riders attended per day; full points at the hub’s average or above. 20 for riders finished within 10 minutes, repairs not counted. Needs at least 20 riders in the week, 5 of them for a new booking or walk-in.</p><p><b>Technicians:</b> 50 points for quality: bikes repaired, minus bikes that came back in that week within 7 days of their repair. 30 for bikes repaired per working day; full points at the hub’s average or above. 20 for bikes finished, out of the bikes they worked on. Needs at least 10 bikes repaired in the week.</p><p>If only one person at a hub is scored, there is nobody to compare with, so they get the full 30. A rider may leave without a bike because none was ready: check before you judge anyone.</p></details>');
 };
 async function scLoad() {
   const day = DAY;
