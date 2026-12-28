@@ -4478,6 +4478,61 @@ html.tv .hops + .hoff {
 html.tv .hops .wo {
   font-size: .75rem;
 }
+#scBox {
+  margin-top: 18px;
+}
+#scBox .ahd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+#scBox .ahd h2 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: -.01em;
+}
+#scBox .ahint {
+  color: var(--muted);
+  font-size: .78rem;
+  margin: 6px 2px 10px;
+}
+.sct th i {
+  font-style: normal;
+  font-weight: 600;
+  opacity: .7;
+}
+.sct td small {
+  display: inline-block;
+  margin-left: 7px;
+  color: var(--muted);
+  font-size: .78rem;
+  font-weight: 600;
+}
+.sct .scs {
+  font-size: 1.15rem;
+}
+.sct .scno td {
+  color: var(--muted);
+}
+.scd {
+  margin-top: 12px;
+  font-size: .84rem;
+}
+.scd summary {
+  cursor: pointer;
+  font-weight: 800;
+}
+.scd p {
+  margin: 8px 2px 0;
+  line-height: 1.45;
+  color: var(--text-2);
+}
+html.tv #scBox {
+  display: none !important;
+}
 .ctg > .card[data-ct],
 .ctt tbody tr {
   cursor: pointer;
@@ -5017,7 +5072,10 @@ function render() {
   const cb = $("csvBtn");
   if (cb) cb.onclick = csvDownload;
   if ($("srcBox")) srcLoad();
-  if ($("ctBox")) ctLoad();
+  if ($("ctBox")) {
+    ctLoad();
+    scLoad();
+  }
   const tb = $("tvBtn");
   if (tb) tb.onclick = openTv;
   const rb = $("rfBtn");
@@ -5281,10 +5339,10 @@ const ctMed = (L) => {
 const ctMin = (v) => v === null || v === void 0 ? "–" : v < 10 ? "".concat(+Number(v).toFixed(1), " min") : v < 120 ? "".concat(Math.round(v), " min") : "".concat((v / 60).toFixed(1), " hrs");
 const ctStaff = (L, M, hub) => {
   const o = {}, at = (h, i, n) => o[h + "|" + i] = o[h + "|" + i] || { h, i, n: n || "Not recorded", L: [], m: 0 };
-  M.filter((x) => !hub || x.h === hub).forEach((x) => {
+  M.filter((x) => (!hub || x.h === hub) && !/\(Hub manager\)$/.test(x.n || "")).forEach((x) => {
     at(x.h, x.i, x.n).m = x.r;
   });
-  L.filter((r) => r.i !== null).forEach((r) => at(r.h, r.i, r.n).L.push(r));
+  L.filter((r) => r.i !== null && !/\(Hub manager\)$/.test(r.n || "")).forEach((r) => at(r.h, r.i, r.n).L.push(r));
   const S = Object.values(o).filter((x) => x.L.length || !DAY && x.m);
   S.forEach((x) => {
     x.d = S.some((y) => y !== x && y.h === x.h && y.n.toLowerCase() === x.n.toLowerCase()) ? " (ID ".concat(x.i, ")") : "";
@@ -5318,8 +5376,72 @@ function ctView() {
   };
   return "".concat(hint).concat(ctCards(L), '<p class="ahint ctn">').concat(month, ". ").concat(H.length, " of ").concat(A.hubs.length, ' hubs use the Gate Queue. The others are not in these numbers.</p>\n    <div class="card" style="margin-top:12px"><div class="label">By hub</div><div class="tblwrap"><table class="cot ctt"><thead><tr><th>Hub</th><th>Riders</th><th>Walk-ins</th><th>Booked</th><th>').concat(DAY ? "Cancelled" : "Waiting now", "</th><th>Typical wait</th><th>Repair wait</th><th>Recovered bikes</th><th>Out of turn</th></tr></thead><tbody>").concat(H.map((x) => '<tr data-ah="'.concat(esc(x.h), '" tabindex="0" role="button"><td>').concat(esc(x.h), "</td>").concat(cell(x.L), "</tr>")).join(""), "</tbody><tfoot><tr><td>Total</td>").concat(cell(L), '</tr></tfoot></table></div></div><div style="margin-top:12px">').concat(team, "</div>");
 }
-const ctBox = () => D.admin ? '<section class="fulldata" id="ctBox">'.concat(ctView(), "</section>") : "";
+const ctBox = () => D.admin ? '<section class="fulldata" id="ctBox">'.concat(ctView(), '</section><section class="fulldata" id="scBox">').concat(scView(), "</section>") : "";
 let ctAt = 0;
+let SC = null, SCS = 0, scAt = 0;
+const SC_H = { o: ["Got a bike", "Riders per day", "Within 10 min"], t: ["Did not come back", "Bikes per day", "Finished"] };
+const scRaw = (k, x) => {
+  const w = (v) => (v / Math.max(1, x.w)).toFixed(1).replace(".0", "");
+  return k === "o" ? ["".concat(x.b, " of ").concat(x.c), "".concat(w(x.r)).concat(x.a === null ? "" : " (average ".concat(Number(x.a), ")")), "".concat(x.q, " of ").concat(x.t)] : ["".concat(Math.max(0, x.d - x.b), " of ").concat(x.d), "".concat(w(x.d)).concat(x.a === null ? "" : " (average ".concat(Number(x.a), ")")), "".concat(x.d, " of ").concat(Math.max(x.m, x.d))];
+};
+const scList = (k) => SC[k].filter((x) => ALL || x.h === HUB);
+const scT = (k) => {
+  const L = scList(k), none = k === "o" ? SC.o.length && !ALL ? "Nobody attended riders in the Gate Queue that week, or this hub does not use it." : "No Gate Queue numbers for that week." : "No bikes repaired that week.";
+  return '<div class="card"><div class="label">'.concat(k === "o" ? "Ops Executives" : "Technicians", "</div>").concat(L.length ? '<div class="tblwrap tesc"><table class="cot sct'.concat(ALL ? " cta" : "", '"><thead><tr><th>Name</th>').concat(ALL ? "<th>Hub</th>" : "", "<th>Score</th>").concat(SC_H[k].map((h, i) => "<th>".concat(h, " <i>/ ").concat([50, 30, 20][i], "</i></th>")).join(""), "</tr></thead><tbody>").concat(L.map((x) => {
+    const no = x.s === null || x.s === void 0, R = scRaw(k, x);
+    return "<tr".concat(no ? ' class="scno"' : "", "><td>").concat(esc(x.n), "</td>").concat(ALL ? "<td>".concat(esc(x.h), "</td>") : "", "<td>").concat(no ? "Too few" : '<b class="scs">'.concat(x.s, "</b>"), "</td>").concat(R.map((r, i) => "<td>".concat(no ? "" : "<b>".concat(x["s" + (i + 1)], "</b>"), "<small>").concat(r, "</small></td>")).join(""), "</tr>");
+  }).join(""), "</tbody></table></div>") : '<div class="empty">'.concat(none, "</div>"), "</div>");
+};
+const scView = () => {
+  const dd = (d) => (/* @__PURE__ */ new Date(d + "T00:00:00Z")).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "UTC" }), t = "Weekly performance score";
+  if (!SC) return '<div class="ahd"><h2>'.concat(t, '</h2></div><p class="ahint">Only admins see this.</p><div class="card"><div class="empty">').concat(SCS === 2 ? "This could not be loaded. Please refresh the page." : "Loading scores…", "</div></div>");
+  return '<div class="ahd"><h2>'.concat(t, " · ").concat(dd(SC.from), " – ").concat(dd(SC.to), '</h2><button class="btn" type="button" id="scCsv">Download CSV</button></div><p class="ahint">Only admins see this. Out of 100. Compare people inside the same hub only.').concat(SC.from < "2026-12-28" ? " <b>Trial week:</b> most hubs have ops numbers only from 23 Dec, and RR Nagar’s ops logins were shared until 28 Dec." : "", "</p>\n    ").concat(scT("o"), '<div style="margin-top:12px">').concat(scT("t"), '</div>\n    <details class="scd"><summary>How the score is worked out</summary><p><b>Ops Executives:</b> 50 points for prebooked riders and walk-ins who got a bike, out of those who came. 30 for riders attended per day; full points at the hub’s average or above. 20 for riders finished within 10 minutes, repairs not counted. Needs at least 20 riders in the week, 5 of them prebooked or walk-in.</p><p><b>Technicians:</b> 50 points for quality: bikes repaired, minus bikes that came back in that week within 7 days of their repair. 30 for bikes repaired per working day; full points at the hub’s average or above. 20 for bikes finished, out of the bikes they worked on. Needs at least 10 bikes repaired in the week.</p><p>If only one person at a hub is scored, there is nobody to compare with, so they get the full 30. A rider may leave without a bike because none was ready: check before you judge anyone.</p></details>');
+};
+async function scLoad() {
+  const day = DAY;
+  if (!window.__scores || SC && SC.want === day && Date.now() - scAt < 6e5) return;
+  if (SC && SC.want !== day) {
+    SC = null;
+    SCS = 0;
+    const b2 = $("scBox");
+    if (b2) b2.innerHTML = scView();
+  }
+  let x = null;
+  try {
+    const r = await window.__scores();
+    x = r && r.data && r.data.t ? r.data : null;
+  } catch (e) {
+  }
+  if (day !== DAY) return;
+  if (x) {
+    SC = x;
+    SC.want = day;
+    SCS = 1;
+    scAt = Date.now();
+  } else if (!SC) SCS = 2;
+  const b = $("scBox");
+  if (b && D && D.admin) {
+    const o = b.querySelector("details"), op = o && o.open;
+    b.innerHTML = scView();
+    if (op) b.querySelector("details").open = true;
+  }
+}
+if (!TV0) $("board").addEventListener("click", (e) => {
+  if (e.target.id !== "scCsv" || !SC) return;
+  const rows = [["Team", "Hub", "Name", "Score", "Measure 1", "Points of 50", "Result", "Measure 2", "Points of 30", "Result", "Measure 3", "Points of 20", "Result"]];
+  ["o", "t"].forEach((k) => scList(k).forEach((x) => {
+    var _a;
+    const R = scRaw(k, x);
+    rows.push([k === "o" ? "Ops Executive" : "Technician", x.h, x.n, (_a = x.s) != null ? _a : "Too few", ...[0, 1, 2].flatMap((i) => {
+      var _a2;
+      return [SC_H[k][i], (_a2 = x["s" + (i + 1)]) != null ? _a2 : "", R[i]];
+    })]);
+  }));
+  const b = new Blob(["\uFEFF" + rows.map((l) => l.map((v) => '"'.concat(String(v != null ? v : "").replace(/"/g, '""'), '"')).join(",")).join("\n")], { type: "text/csv" }), a = document.createElement("a");
+  a.href = URL.createObjectURL(b);
+  a.download = "".concat(ALL ? "All-hubs" : HUB, "-performance-score-").concat(SC.from, ".csv").replace(/[^\w.-]+/g, "-");
+  a.click();
+});
 async function ctLoad() {
   const day = DAY;
   if (GQ && GQ.want === day && Date.now() - ctAt < 55e3) return;
@@ -5617,7 +5739,7 @@ function pastDay() {
     b.querySelectorAll(".cards .kpis").forEach((x) => {
       if (!x.querySelector(".card")) x.remove();
     });
-    b.querySelectorAll(".fulldata:not(#ctBox)").forEach((x) => x.remove());
+    b.querySelectorAll(".fulldata:not(#ctBox):not(#scBox)").forEach((x) => x.remove());
     b.querySelectorAll("[data-p]").forEach((x) => {
       ["data-p", "tabindex", "role"].forEach((a) => x.removeAttribute(a));
     });
@@ -6257,7 +6379,7 @@ const bsDraw = () => {
   $("bsU").textContent = ph ? "Change photo" : "Add photo";
   $("bsR").classList.toggle("hidden", !ph);
   $("bsU").disabled = !s.who;
-  $("bsH").textContent = $("bsP").value.startsWith("auto") ? "Automatic = most bikes repaired minus bikes that came back within 7 days." : "Your choice stays on the TV until Sunday. Next Monday it is automatic again.";
+  $("bsH").textContent = $("bsP").value.startsWith("auto") ? "Automatic = the technician with the highest weekly score: quality, bikes per day and bikes finished." : "Your choice stays on the TV until Sunday. Next Monday it is automatic again.";
 };
 function openBest() {
   const B = D.best, ops = (B.ops || []).filter((n) => !(B.ops || []).some((x) => x !== n && x.toLowerCase().startsWith(n.toLowerCase() + " "))), t = B.techs.find((x) => x.n === B.auto), dd = (d) => (/* @__PURE__ */ new Date(d + "T00:00:00Z")).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "UTC" }), O = (v, l) => '<option value="'.concat(esc(v), '">').concat(esc(l), "</option>");
@@ -6662,6 +6784,7 @@ async function start() {
   window.__load = load;
   window.__bestGet = (h, d) => db.rpc("hub_board_best", { p_hub: h, p_day: d || null });
   window.__bestSave = (h, pick, role, who, ph) => db.rpc("hub_board_best_save", { p_hub: h, p_pick: pick, p_role: role, p_person: who, p_photo: ph });
+  window.__scores = () => db.rpc("hub_board_scores", { p_day: DAY || null });
   window.__counter = () => db.rpc("hub_board_counter", { p_day: DAY || null });
   window.__bikes = (h) => DAY ? db.rpc("hub_board_bikes_day", { p_hub: h, p_day: DAY }) : db.rpc("hub_board_bikes", { p_hub: h });
   window.__out = async () => {
