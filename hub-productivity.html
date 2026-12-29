@@ -398,6 +398,44 @@ html.tv .hops { flex:none; max-width:19rem; margin:0 0 0 1.6rem; color:#fff; ali
 .cot { border-collapse:separate; border-spacing:0; } .cot td, .cot th { white-space:nowrap; } .cot th:first-child, .cot td:first-child { text-align:left; position:sticky; left:0; background:var(--card); z-index:1; } .cot tfoot td { font-weight:800; border-top:2px solid var(--border); } .cbad { color:var(--red); } .cgood { color:var(--green, #1a9c52); } .cow td:last-child, .cow th:last-child, .tet td, .tet th { text-align:left !important; } .cow td:last-child { white-space:normal; min-width:230px; color:var(--muted); } .cog2 { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px; margin-top:12px; align-items:start; } .cog2 > .card { min-width:0; } .tesc { max-height:460px; overflow:auto; } .tesc thead th { position:sticky; top:0; background:var(--card); z-index:2; } #teHub { max-width:100%; } html:not(.tv) .cot th, html:not(.tv) .cot td { padding-left:5px; padding-right:5px; } .cot thead th { white-space:normal; vertical-align:bottom; line-height:1.2; } @media (max-width:1100px) { .cog2 { grid-template-columns:minmax(0,1fr); } } @media (max-width:900px) { .cog > .card:last-child { grid-column:1 / -1; } } @media (max-width:600px) { html:not(.tv) #coBox .cot th, html:not(.tv) #coBox .cot td { padding-left:3px; padding-right:3px; font-size:.8rem; } html:not(.tv) #coBox .cot thead th { font-size:.58rem; letter-spacing:0; } #coBox .cot:not(.cow) tr > :nth-child(5) { display:none; } html:not(.tv) #coBox .cow td:last-child { min-width:0; font-size:.74rem; } }
 .flt { border-collapse:separate; border-spacing:0; } .flt td, .flt th { text-align:center; padding-left:7px; padding-right:7px; white-space:nowrap; } .flt th:first-child, .flt td:first-child { text-align:left; position:sticky; left:0; background:var(--card); z-index:1; } .flt .own { color:var(--muted); background:var(--soft); } .flt .z { color:var(--muted); opacity:.45; } .flt .tt { font-weight:800; } .flt .oth { font-weight:800; color:var(--red); } .flt th button { all:unset; cursor:pointer; font:inherit; color:inherit; } .flt th button:focus-visible { outline:2px solid var(--blue); } .flt th .on { color:var(--red); } .flt tfoot td { font-weight:800; border-top:2px solid var(--border); } .flt .gl { border-left:2px solid var(--border); } .flt thead th:nth-child(n+2) { white-space:normal; vertical-align:bottom; line-height:1.25; min-width:3.6rem; } html:not(.tv) .techcols td:first-child { white-space:normal; } html:not(.tv) .techcols th { white-space:normal; vertical-align:bottom; line-height:1.2; } html:not(.tv) .techcols td, html:not(.tv) .techcols th { padding-left:4px; padding-right:4px; } html.tv:not(.wall) .techcols.many { gap:0 .9rem; } html.tv:not(.wall) .techcols.many table { font-size:.82rem; } html.tv:not(.wall) .techcols.many th { font-size:.7rem; } html.tv:not(.wall) .techcols.many td, html.tv:not(.wall) .techcols.many th { padding-left:.09rem; padding-right:.09rem; } html.tv:not(.wall) .techcols.many td:first-child { max-width:6.4rem; }
 .flc { display:flex; flex-wrap:wrap; gap:8px 18px; margin:0 0 10px; } .flc > div { display:flex; gap:6px; flex-wrap:wrap; } .flc .btn.on { background:var(--red); color:#fff; border-color:var(--red); }
+
+/* phone view */
+@media (max-width:640px) {
+  html:not(.tv) header.hero { padding:14px; }
+  html:not(.tv) header.hero .hubline:has(select) h1 { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  html:not(.tv) header.hero .hubline select { font-size:1.35rem; font-weight:900; width:100%; max-width:none; }
+  html:not(.tv) header.hero .hubline { align-self:stretch; margin:.35rem 0 .2rem; }
+  html:not(.tv) header.hero .hrow > div:first-child { width:100%; }
+  html:not(.tv) header.hero .hact { display:flex; flex-wrap:wrap; gap:6px; width:100%; }
+  html:not(.tv) header.hero .hact .tbtn { padding:6px 10px; min-height:36px; font-size:.76rem !important; }
+  html:not(.tv) header.hero .hact .synced { font-size:.74rem; }
+  html:not(.tv) header.hero .glance { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px 6px; text-align:center; }
+  html:not(.tv) header.hero .glance > div { flex:1 1 0; margin:0; padding:0; min-width:min-content; border:0; }
+  html:not(.tv) header.hero .glance b { font-size:1.3rem; display:block; }
+  html:not(.tv) header.hero .glance span { display:block; font-size:.62rem; line-height:1.2; }
+  html:not(.tv) .big2 .value.xl, html:not(.tv) .oosn .value.xl { font-size:3.6rem; line-height:1; }
+  html:not(.tv) .oosn { display:flex; flex-direction:row; justify-content:space-between; align-items:flex-end; width:100%; }
+  html:not(.tv) .oosn .pct { text-align:right; }
+  html:not(.tv) .split { flex-direction:column; gap:.6rem; }
+  html:not(.tv) .split .bars { width:100%; }
+  .two { flex-wrap:wrap; }
+  .mops > span { font-size:.82rem; }
+  .mop { padding:.5rem 0; }
+  .moh > b { font-size:1.02rem; }
+  .moh strong { font-size:1.15rem; }
+  .mog { gap:5px; margin-top:.3rem; }
+  .mog > div { display:flex; flex-direction:column-reverse; justify-content:flex-end; background:rgba(128,128,128,.1); border-radius:8px; padding:5px 2px; text-align:center; }
+  .mog span { font-size:.62rem; min-height:2.3em; margin-top:1px; }
+  .mog b { font-size:1.1rem; }
+  html:not(.tv) .avl .pair > div > .value { font-size:2.2rem; }
+  html:not(.tv) .prt-card .pair, html:not(.tv) .pair.prt-pair { grid-template-columns:minmax(0,1fr) !important; }
+  html:not(.tv) .prt-pair > div { border-left:0; padding-left:0; margin-left:0; }
+  html:not(.tv) .avl ~ .card .prt-pair .value.nm.of, html:not(.tv) .prt-pair .value.nm.of, html:not(.tv) .prt-pair .value.nm.of > div { font-size:.98rem !important; line-height:1.35; }
+  html:not(.tv) .prt-pair .value.nm.of > div { padding:.35rem 0; border-bottom:1px solid rgba(128,128,128,.2); }
+  html:not(.tv) #board .tblwrap.sw th:first-child, html:not(.tv) #board .tblwrap.sw td:first-child { position:sticky; left:0; background:var(--card, #fff); z-index:1; box-shadow:1px 0 0 rgba(128,128,128,.3); }
+  html:not(.tv) .swipe { display:block; font-size:.72rem; font-weight:700; opacity:.65; text-align:right; margin:0 0 .2rem; }
+}
+.swipe { display:none; }
 </style>
 </head>
 <body>
@@ -585,7 +623,7 @@ function render() {
   const techList = rows.filter((r) => r.metric === 'tech_bikes' && r.day === today).map((r) => ({ name: r.detail, bikes: r.n, done: (rows.find((x) => x.metric === 'tech_done' && x.day === today && x.detail === r.detail) || {}).n || 0 })).sort((x, y) => y.bikes - x.bikes || y.done - x.done);
   /* weekly roster (only hubs that have one for today): who works and who is on weekly off */
   const RO = D.roster && D.roster.length ? D.roster : null, roT = RO ? RO.filter((r) => r.role === 'tech') : [], roO = RO ? RO.filter((r) => r.role === 'ops') : [];
-  const isOff = (n) => roT.some((r) => r.shift === 'WO' && likeN(r.name, n)), woTag = '<em class="wo">Weekly off</em>';
+  const worked = (n) => techList.some((t) => t.bikes > 0 && likeN(t.name, n)), isOff = (n) => !worked(n) && roT.some((r) => r.shift === 'WO' && likeN(r.name, n)), woTag = '<em class="wo">Weekly off</em>';
   const present = roT.length ? roT.map((r) => r.name) : m.tech_present ? m.tech_present.split('|') : null;
   /* bikes the technician serviced that came back today: within 24 hours / within 7 days of the service */
   const back = (k, n) => sum((r) => r.metric === k && r.day === today && r.detail === n);
@@ -612,7 +650,7 @@ function render() {
   const tmrTxt = new Date(tomorrow + 'T00:00:00Z').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'UTC' });
   const val = (v) => (v === undefined || v === null || v === '') ? '<span class="na">—</span>' : esc(v);
   const techAuto = rows.filter((r) => r.metric === 'technicians' && r.day === today), techN = techAuto.reduce((a, r) => a + r.n, 0);
-  const techShown = roT.length ? techShow.length - techOff : (m.technicians !== undefined && m.technicians !== null && m.technicians !== '') ? m.technicians : present ? techShow.length : (techAuto.length ? techN : '');
+  const techW = techShow.filter((t) => t.bikes > 0).length, techShown = techW ? techW : roT.length ? 0 : (m.technicians !== undefined && m.technicians !== null && m.technicians !== '') ? m.technicians : present ? techShow.length : (techAuto.length ? techN : '');
   const phys = (m.physical === '' || m.physical == null) ? null : Number(m.physical), snap = phys !== null && /^\d+\/\d+$/.test(m.physical_sys || '') ? m.physical_sys.split('/').map(Number) : null;
   const sys = snap ? snap[0] + snap[1] : rfd.tot + oos.tot, pd = phys === null ? 0 : phys - sys, split = snap && (Number(m.physical_rfd) !== snap[0] || Number(m.physical_oos) !== snap[1]);
   const cAt = phys !== null && D.physical_at ? ' · counted ' + new Date(D.physical_at).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }) : '';
@@ -642,14 +680,15 @@ function render() {
   const BP = D.best && D.best.name ? { ...D.best, name: D.best.name.replace(/\s*-\s*Freelancer$/i, '') } : null, dS = (d) => new Date(d + 'T00:00:00Z').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'UTC' }), bIni = (n) => n.split(/\s+/).slice(0, 2).map((x) => x[0]).join('').toUpperCase();
   const bestCard = `<div class="card c3 bst"><div class="label">Best performer · last week</div>${BP ? `<div class="bsw">${BP.photo ? `<img class="bsp" src="${esc(BP.photo)}" alt="">` : `<div class="bsp">${esc(bIni(BP.name))}</div>`}<div class="bsn"><b class="${((n) => n > 10 || BP.name.length > 26 ? 'b4' : n > 8 || BP.name.length > 20 ? 'b3' : n > 6 || BP.name.length > 14 ? 'b2' : '')(Math.max(...BP.name.split(/\s+/).map((x) => x.length)))}">${esc(BP.name)}</b><div class="bsr">${esc(BP.role || 'Technician')}</div>${BP.note ? `<p>${esc(BP.note)}</p>` : BP.done ? `<p><i>${BP.done}</i> bikes repaired</p><p><i>${BP.back}</i> came back</p>` : ''}</div></div><div class="sub">${dS(BP.from)} – ${dS(BP.to)}</div>` : D.best ? '<div class="empty">Too few bikes repaired last week to choose from.</div>' : ''}</div>`;
   /* ops executives at the counter today (hubs with the Gate Queue); with a roster also those who have not attended anyone yet */
-  const OG = TV && D.best && D.best.gate ? (D.best.ops_day || []).slice() : null; if (OG) roO.forEach((r) => { const x = OG.find((o) => likeN(o.n, r.name) || o.n.split(/\s+/)[0].toLowerCase() === r.name.split(/\s+/)[0].toLowerCase()); if (x) x.off = r.shift === 'WO'; else OG.push({ n: r.name, r: 0, v: 0, rp: 0, sb: 0, pb: 0, pc: 0, w: 0, wb: 0, mc: 0, mb: 0, off: r.shift === 'WO' }); });
+  const OL = D.best && D.best.gate ? (D.best.ops_day || []).map((o) => ({ ...o })) : null; if (OL) roO.forEach((r) => { const x = OL.find((o) => likeN(o.n, r.name) || o.n.split(/\s+/)[0].toLowerCase() === r.name.split(/\s+/)[0].toLowerCase()); if (x) x.off = r.shift === 'WO' && !(x.rp + x.sb + x.pc + x.w); else OL.push({ n: r.name, r: 0, v: 0, rp: 0, sb: 0, pb: 0, pc: 0, w: 0, wb: 0, mc: 0, mb: 0, off: r.shift === 'WO' }); });
+  const OG = TV ? OL : null;
   const OW = (D.best && D.best.ops_wait) || {}, WK = (D.best && D.best.ops_walk) || {}, owT = [WK.n ? `Walk-ins <b>${WK.n}</b>, booked <b>${WK.b}</b>` : WK.n === 0 ? 'No walk-ins yet' : '', OW.n ? `Usual wait ${OW.med < 1 ? '&lt;1' : Math.round(OW.med)} min · <b${OW.late ? ' class="late"' : ''}>${OW.late} over 15 min</b>` : ''].filter(Boolean).join(' · ');
   const opsT = OG ? `<div class="card opt${OG.length > 4 ? ' n5' : OG.length > 3 ? ' n4' : ''}" style="--k:var(--sky)"><div class="label">Ops Executives · riders attended today</div>${OG.length ? `<div class="tblwrap"><table><thead><tr><th>Name</th><th>Running repair</th><th>Submission</th><th>New booking</th><th>Walk-in</th><th>Total</th></tr></thead><tbody>${OG.slice(0, 6).map((o) => `<tr${o.r + o.v ? '' : ' class="zero"'}><td>${esc(o.n.length > 12 ? o.n.split(/\s+/).map((w, i) => i ? w[0] : w).slice(0, 2).join(' ') : o.n)}${o.off ? woTag : ''}</td><td>${o.rp}</td><td>${o.sb}</td><td>${o.pc ? `<b>${o.pb}</b>/${o.pc}` : '0'}</td><td>${o.w ? `<b>${o.wb}</b>/${o.w}` : '0'}</td><td><b>${o.rp + o.sb + o.pc + o.w}</b></td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">No riders attended yet today.</div>'}<div class="sub opw">${owT}</div><div class="sub opk">New booking, Walk-in = got a bike / came</div></div>` : '';
-  const MO = !TV && D.best && D.best.gate ? D.best.ops_day || [] : null, moTot = (o) => o.rp + o.sb + o.pc + o.w, moGot = (b, n) => n ? `${b}<small>/${n}</small>` : '0';
-  const mops = MO ? `<div class="mops"><span>Ops Executives · riders attended today</span>${MO.length ? MO.map((o) => `<div class="mop"><div class="moh"><b>${esc(o.n)}${isOff(o.n) ? woTag : ''}</b><span>Total <strong>${moTot(o)}</strong></span></div><div class="mog"><div><span>Running repair</span><b>${o.rp}</b></div><div><span>Submission</span><b>${o.sb}</b></div><div><span>New booking</span><b>${moGot(o.pb, o.pc)}</b></div><div><span>Walk-in</span><b>${moGot(o.wb, o.w)}</b></div></div></div>`).join('') : '<div class="empty">No riders attended yet today.</div>'}<div class="sub">${owT}</div><div class="sub">New booking, Walk-in = got a bike / came</div></div>` : '';
+  const MO = TV ? null : OL, moTot = (o) => o.rp + o.sb + o.pc + o.w, moGot = (b, n) => n ? `${b}<small>/${n}</small>` : '0';
+  const mops = MO ? `<div class="mops"><span>Ops Executives · riders attended today</span>${MO.length ? MO.map((o) => `<div class="mop"><div class="moh"><b>${esc(o.n)}${o.off ? woTag : ''}</b><span>Total <strong>${moTot(o)}</strong></span></div><div class="mog"><div><span>Running repair</span><b>${o.rp}</b></div><div><span>Submission</span><b>${o.sb}</b></div><div><span>New booking</span><b>${moGot(o.pb, o.pc)}</b></div><div><span>Walk-in</span><b>${moGot(o.wb, o.w)}</b></div></div></div>`).join('') : '<div class="empty">No riders attended yet today.</div>'}<div class="sub">${owT}</div><div class="sub">New booking, Walk-in = got a bike / came</div></div>` : '';
   const hubs = (D.hubs || []).slice().sort();
   const partsCard = `<div class="card${TV ? ' prt' : ''} ${d7 ? 'c3 has-ch' : TV ? dm ? 'c3 has-dmg' : 'c3' : dm ? 'c2 has-dmg' : 'c2'}"${PF ? go('parts') : ''}><div class="label">${TV ? 'Parts (MSL)' : 'Parts &amp; offers'}</div>${TV && d7 ? `<div class="prow"><div class="value">${partsTxt}</div><div>${partsBar.replace(' parts at MSL', '')}</div></div><div class="tvx dmg">${dBox}</div>` : TV ? `<div class="value big">${partsTxt}</div>${partsBar}${dm ? `<div class="tvx dmg"><span>Damage leakage this month</span><div class="value${dm[3] > 0 ? ' bad' : ''}">${rs(dm[3])}</div><div class="sub">this month · today ${rs(dm[4])}</div></div>` : ''}`
-      : `<div class="pair"${d7 ? '' : ' style="grid-template-columns:1fr"'}><div><span>Parts (MSL)</span><div class="value">${partsTxt}</div>${partsBar}</div>${dm && !d7 ? `<div class="dmg"${go('dmg')}><span>Damage leakage this month</span><div class="value${dm[3] > 0 ? ' bad' : ''}">${rs(dm[3])}</div><div class="sub">this month · today ${rs(dm[4])}</div></div>` : ''}<div><span>Offers</span>${offers.length ? stackL(offers, 'of', 9) : D.can_enter ? '' : `<div class="value">${val('')}</div>`}${D.can_enter ? `<button class="btn red addbtn" type="button" data-enter="enOf">${offers.length ? 'Change' : '+ Add offers'}</button>` : ''}</div>${d7 ? `<div class="dmg wide"${go('dmg')}>${dBox}</div>` : ''}</div>`}</div>`;
+      : `<div class="pair prt-pair"${d7 ? '' : ' style="grid-template-columns:1fr"'}><div><span>Parts (MSL)</span><div class="value">${partsTxt}</div>${partsBar}</div>${dm && !d7 ? `<div class="dmg"${go('dmg')}><span>Damage leakage this month</span><div class="value${dm[3] > 0 ? ' bad' : ''}">${rs(dm[3])}</div><div class="sub">this month · today ${rs(dm[4])}</div></div>` : ''}<div><span>Offers</span>${offers.length ? stackL(offers.reduce((a, x) => (a.length && !/[a-z]/i.test(x) ? a[a.length - 1] += ' ' + x : a.push(x), a), []), 'of', 9) : D.can_enter ? '' : `<div class="value">${val('')}</div>`}${D.can_enter ? `<button class="btn red addbtn" type="button" data-enter="enOf">${offers.length ? 'Change' : '+ Add offers'}</button>` : ''}</div>${d7 ? `<div class="dmg wide"${go('dmg')}>${dBox}</div>` : ''}</div>`}</div>`;
   const hubPick = hubs.length > 1 ? `<select id="hubSel" aria-label="Hub">${canAll() ? `<option value="*"${ALL ? ' selected' : ''}>All hubs</option>` : ''}${hubs.map((h) => `<option ${h === HUB && !ALL ? 'selected' : ''}>${esc(h)}</option>`).join('')}</select>` : '';
   const stale = !DAY && !!D.synced_at && !DEMO && (Date.now() - new Date(D.synced_at).getTime() > 45 * 60000);
   const dateTxt = nowD().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' });
@@ -678,7 +717,7 @@ function render() {
         <div class="bars">${age.map(([a, n], i) => `<div class="bar"${go('oos:' + a)}><span>${a.replace('above', '>')}</span><div><i style="width:${Math.round(100 * n / maxAge)}%;background:${i === 4 ? 'var(--pink)' : i === 3 ? 'var(--amber)' : 'var(--sky)'}"></i></div><b>${n}</b></div>`).join('')}</div></div>
       ${chips(oos, 'oos')}</div>
     ${TV ? '' 
-      : `<div class="card c2 avl${d7 ? ' full' : ''}"${go('tech')}><div class="label">Available today</div><div class="pair" style="grid-template-columns:1fr">${mops || `<div><span>Ops Executives</span>${ops.length ? stackL(ops, '', 4) : D.can_enter && !TV ? '' : `<div class="value">${val('')}</div>`}${!TV && D.can_enter && !roO.length ? `<button class="btn red addbtn" type="button" data-enter="enOps">${ops.length ? 'Change' : '+ Add names'}</button>` : ''}</div>`}<div${go('tech')}><span>${roT.length ? 'Technicians working' : 'Technicians servicing'}</span><div class="value">${val(techShown)}${techOff ? `<small>+${techOff} off</small>` : ''}</div></div></div></div>`}
+      : `<div class="card c2 avl${d7 ? ' full' : ''}"${go('tech')}><div class="label">Available today</div><div class="pair" style="grid-template-columns:1fr">${mops || `<div><span>Ops Executives</span>${ops.length ? stackL(ops, '', 4) : D.can_enter && !TV ? '' : `<div class="value">${val('')}</div>`}${!TV && D.can_enter && !roO.length ? `<button class="btn red addbtn" type="button" data-enter="enOps">${ops.length ? 'Change' : '+ Add names'}</button>` : ''}</div>`}<div${go('tech')}><span>${techW || roT.length ? 'Technicians working' : 'Technicians servicing'}</span><div class="value">${val(techShown)}${techOff ? `<small>+${techOff} off</small>` : ''}</div></div></div></div>`}
     ${TV ? (fbCard || '<div class="card fb"><div class="label">Customer Feedback</div><div class="empty">No ratings yet this month.</div></div>') : partsCard}
     ${TV ? bestCard : ''}
 
@@ -1493,6 +1532,10 @@ $('mslF').onchange = async () => {
     BK.hub = ''; await window.__load(); alert(`Done. Parts (MSL) is updated for ${data} hubs.`);
   } catch (e) { alert('Not updated. ' + e.message); }
 };
+
+/* phone: tables wider than the screen keep their first column in place and say so */
+function swipeHints() { document.querySelectorAll('#board .tblwrap').forEach((w) => { if (TV || !w.clientWidth || w.scrollWidth <= w.clientWidth + 2 || w.classList.contains('sw')) return; w.classList.add('sw'); w.insertAdjacentHTML('beforebegin', '<span class="swipe">Swipe the table to see more →</span>'); }); }
+new MutationObserver(() => swipeHints()).observe(document.getElementById('board'), { childList: true });
 
 function tick() { const e = $('clk'); if (e) e.textContent = nowD().toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }); }
 
