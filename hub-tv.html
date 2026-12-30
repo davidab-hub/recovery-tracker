@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bounce Hub Productivity (TV)</title>
 <link rel="icon" href="icon-192.png">
+<link rel="manifest" href="hub.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bounce Hub">
+<meta name="theme-color" content="#d32029">
 <script>
   (function () {
     var h = document.documentElement, q = location.search;
@@ -5225,6 +5230,54 @@ html:not(.tv) .card.phb {
     font-size: .76rem;
   }
 }
+.flt .why {
+  background: var(--soft);
+}
+.flt td.why.z {
+  background: var(--soft);
+}
+.flt .wl {
+  border-left: 2px solid var(--border);
+}
+.flt .wr {
+  border-right: 2px solid var(--border);
+}
+.flt .fs {
+  display: none;
+}
+@media (max-width: 700px) {
+  html:not(.tv) #flBox .flw {
+    padding: 6px 4px;
+  }
+  html:not(.tv) #flBox .flt .fl {
+    display: none;
+  }
+  html:not(.tv) #flBox .flt .fs {
+    display: inline;
+  }
+  html:not(.tv) #flBox .flt th,
+  html:not(.tv) #flBox .flt td {
+    padding: 7px 2px;
+    font-size: .8rem;
+    min-width: 2.35rem;
+  }
+  html:not(.tv) #flBox .flt thead th {
+    font-size: .6rem;
+    letter-spacing: -.02em;
+    line-height: 1.2;
+    min-width: 2.35rem;
+    white-space: normal;
+  }
+  html:not(.tv) #flBox .flt th:first-child,
+  html:not(.tv) #flBox .flt td:first-child {
+    min-width: 5.4rem;
+    max-width: 6.2rem;
+    white-space: normal;
+    line-height: 1.15;
+    padding-left: 4px;
+    box-shadow: 2px 0 0 var(--border);
+  }
+}
 </style>
 </head>
 <body>
@@ -5646,7 +5699,7 @@ let FL = null, FLS = { p: "m", w: "7", by: "oth" };
 const FLP = [["m", "This month"], ["w", "Last 7 days"], ["d", "Today"]];
 function flowTable() {
   if (!D.admin) return "";
-  const head = '<div class="ahd"><h2>Bikes that came back to a different hub</h2><button class="btn" type="button" id="flCsv">Download CSV</button></div><p class="ahint">Only admins see this. Each row is the hub that serviced the bike, each column is the hub it came back to. Tap a hub name at the top to see who is sending bikes to it.</p>';
+  const head = '<div class="ahd"><h2>Bikes that came back to a different hub</h2><button class="btn" type="button" id="flCsv">Download CSV</button></div><p class="ahint">Only admins see this. Each row is the hub that serviced the bike, each column is the hub it came back to. The shaded columns show why the bikes that went to other hubs came back. Tap a column name to sort.</p>';
   if (!FL) return head.replace(/<button.*?<\/button>/, "") + '<div class="card"><div class="empty">This table could not be loaded. Please refresh the page.</div></div>';
   const f = flowData(), P = FLP.map(([k, l]) => '<button type="button" class="btn'.concat(FLS.p === k ? " on" : "", '" data-flp="').concat(k, '">').concat(k === "d" && DAY ? dayName(DAY) : k === "m" && DAY ? "Month till this day" : l, "</button>")).join(""), W = [["7", "Within 7 days of service"], ["24", "Within 24 hours"]].map(([k, l]) => '<button type="button" class="btn'.concat(FLS.w === k ? " on" : "", '" data-flw="').concat(k, '">').concat(l, "</button>")).join("");
   const ctl = '<div class="flc"><div>'.concat(P, "</div><div>").concat(W, "</div></div>"), top = f.rows.slice().sort((a, b) => b.oth - a.oth)[0];
@@ -5654,24 +5707,38 @@ function flowTable() {
   const to = FLS.by.startsWith("to:") ? FLS.by.slice(3) : "", src = to ? f.rows.filter((r) => r.hub !== to && r.to[to]).sort((a, b) => b.to[to] - a.to[to]) : [];
   const say = to ? src.length ? "<b>".concat(esc(to), "</b> received <b>").concat(src.reduce((a, r) => a + r.to[to], 0), "</b> bikes serviced at other hubs. Most came from <b>").concat(esc(src[0].hub), "</b> (").concat(src[0].to[to], ").") : "<b>".concat(esc(to), "</b> received no bikes serviced at other hubs.") : f.oth ? "<b>".concat(f.oth, "</b> of <b>").concat(f.all, "</b> bikes came back to a different hub. <b>").concat(esc(top.hub), "</b> contributes the most: <b>").concat(top.oth, "</b>.") : "All <b>".concat(f.all, "</b> bikes came back to the hub that serviced them.");
   const mx = Math.max(1, ...f.rows.flatMap((r) => f.cols.map((c) => c === r.hub ? 0 : r.to[c] || 0)));
-  const th = (k, l, c) => "<th".concat(c ? ' class="'.concat(c, '"') : "", '><button type="button" data-flb="').concat(esc(k), '"').concat(FLS.by === k ? ' class="on"' : "", ">").concat(esc(l)).concat(FLS.by === k ? " ↓" : "", "</button></th>");
-  return "".concat(head).concat(ctl, '<p class="srcn" style="margin:0 2px 10px">').concat(say, '</p><div class="card"><div class="tblwrap"><table class="flt"><thead><tr><th>Serviced at</th>').concat(th("all", "Came back")).concat(th("oth", "To other hubs")).concat(th("pct", "Other hubs %")).concat(f.cols.map((c, i) => th("to:" + c, c, i ? "" : "gl")).join(""), "</tr></thead><tbody>").concat(f.rows.map((r) => "<tr><td>".concat(esc(r.hub), '</td><td class="tt">').concat(r.all, '</td><td class="').concat(r.oth ? "oth" : "z", '">').concat(r.oth, "</td><td>").concat(r.all ? Math.round(100 * r.oth / r.all) + "%" : "–", "</td>").concat(f.cols.map((c, i) => {
+  const WY = flWhys(f), wc = (i) => "why".concat(i ? "" : " wl").concat(i === WY.length - 1 ? " wr" : ""), na = f.rows.reduce((a, r) => a + r.why.na, 0);
+  const th = (k, l, c) => "<th".concat(c ? ' class="'.concat(c, '"') : "", '><button type="button" data-flb="').concat(esc(k), '"').concat(FLS.by === k ? ' class="on"' : "", ">").concat(FLSH[k] ? '<span class="fl">'.concat(esc(l), '</span><span class="fs">').concat(FLSH[k], "</span>") : esc(l)).concat(FLS.by === k ? " ↓" : "", "</button></th>");
+  return "".concat(head).concat(ctl, '<p class="srcn" style="margin:0 2px 10px">').concat(say, "</p>").concat(na ? '<p class="ahint">Reasons are saved from 24 Dec. '.concat(na, " earlier return").concat(na > 1 ? "s" : "", " in this time show as “not saved”.</p>") : "", '<div class="card flw"><div class="tblwrap"><table class="flt"><thead><tr><th>Serviced at</th>').concat(th("all", "Came back")).concat(th("oth", "To other hubs")).concat(WY.map(([w, l], i) => th("why:" + w, l, wc(i))).join("")).concat(th("pct", "Other hubs %")).concat(f.cols.map((c, i) => th("to:" + c, c, i ? "" : "gl")).join(""), "</tr></thead><tbody>").concat(f.rows.map((r) => "<tr><td>".concat(esc(r.hub), '</td><td class="tt">').concat(r.all, '</td><td class="').concat(r.oth ? "oth" : "z", '">').concat(r.oth, "</td>").concat(WY.map(([w], i) => '<td class="'.concat(wc(i)).concat(r.why[w] ? "" : " z", '">').concat(r.why[w], "</td>")).join(""), "<td>").concat(r.all ? Math.round(100 * r.oth / r.all) + "%" : "–", "</td>").concat(f.cols.map((c, i) => {
     const n = r.to[c] || 0, g = i ? "" : " gl";
     return c === r.hub ? '<td class="own'.concat(g, '">').concat(n, "</td>") : n ? '<td class="'.concat(g.trim(), '" style="background:rgba(211,34,42,').concat((0.08 + 0.42 * n / mx).toFixed(2), ')"><b>').concat(n, "</b></td>") : '<td class="z'.concat(g, '">0</td>');
-  }).join(""), "</tr>")).join(""), "</tbody><tfoot><tr><td>Total</td><td>").concat(f.all, "</td><td>").concat(f.oth, "</td><td>").concat(Math.round(100 * f.oth / f.all), "%</td>").concat(f.cols.map((c, i) => "<td".concat(i ? "" : ' class="gl"', ">").concat(f.rows.reduce((a, r) => a + (r.to[c] || 0), 0), "</td>")).join(""), '</tr></tfoot></table></div><div class="lg"><span><i style="background:var(--soft);border:1px solid var(--border)"></i>Came back to the same hub</span><span><i style="background:rgba(211,34,42,.4)"></i>Came back to a different hub</span></div></div>');
+  }).join(""), "</tr>")).join(""), "</tbody><tfoot><tr><td>Total</td><td>").concat(f.all, "</td><td>").concat(f.oth, "</td>").concat(WY.map(([w], i) => '<td class="'.concat(wc(i), '">').concat(f.rows.reduce((a, r) => a + r.why[w], 0), "</td>")).join(""), "<td>").concat(Math.round(100 * f.oth / f.all), "%</td>").concat(f.cols.map((c, i) => "<td".concat(i ? "" : ' class="gl"', ">").concat(f.rows.reduce((a, r) => a + (r.to[c] || 0), 0), "</td>")).join(""), '</tr></tfoot></table></div><div class="lg"><span><i style="background:var(--soft);border:1px solid var(--border)"></i>Came back to the same hub</span><span><i style="background:rgba(211,34,42,.4)"></i>Came back to a different hub</span></div></div>');
 }
+const FLWHY = [["rr", "Running repair", "Repair"], ["sub", "Submission", "Submit"], ["rec", "Recovery", "Recovery"], ["exch", "Exchange", "Exchange"], ["na", "Reason not saved", "Not saved"]];
+const flWhys = (f) => FLWHY.filter(([w]) => w !== "na" || f.rows.some((r) => r.why.na));
+const FLSH = { all: "Came back", oth: "Other hubs", "why:rr": "Repair", "why:sub": "Submit", "why:rec": "Recov.", "why:exch": "Exch.", "why:na": "Not saved", pct: "Other %" };
 function flowData() {
-  const k = FLS.p + FLS.w, H = D.hubs || [], M = Object.fromEntries(H.map((h) => [h, { hub: h, to: {}, all: 0, oth: 0 }])), cols = /* @__PURE__ */ new Set();
+  const k = FLS.p + FLS.w, H = D.hubs || [], M = Object.fromEntries(H.map((h) => [h, { hub: h, to: {}, all: 0, oth: 0, why: { rr: 0, sub: 0, rec: 0, exch: 0, na: 0 } }])), cols = /* @__PURE__ */ new Set();
   FL.forEach((x) => {
     const n = x[k] || 0, r = M[x.f];
     if (!n || !r) return;
     const t = H.includes(x.t) ? x.t : "Other places";
     r.to[t] = (r.to[t] || 0) + n;
     r.all += n;
-    if (t !== x.f) r.oth += n;
+    if (t !== x.f) {
+      r.oth += n;
+      let left = n;
+      FLWHY.forEach(([w]) => {
+        if (w === "na") return;
+        const v2 = Math.min(left, x["".concat(k, "_").concat(w)] || 0);
+        r.why[w] += v2;
+        left -= v2;
+      });
+      r.why.na += left;
+    }
     cols.add(t);
   });
-  const v = (r) => FLS.by.startsWith("to:") ? FLS.by.slice(3) === r.hub ? -0.5 : r.to[FLS.by.slice(3)] || -1 : FLS.by === "pct" ? r.all ? r.oth / r.all : -1 : r[FLS.by];
+  const v = (r) => FLS.by.startsWith("to:") ? FLS.by.slice(3) === r.hub ? -0.5 : r.to[FLS.by.slice(3)] || -1 : FLS.by.startsWith("why:") ? r.why[FLS.by.slice(4)] : FLS.by === "pct" ? r.all ? r.oth / r.all : -1 : r[FLS.by];
   const rows = Object.values(M).sort((a, b) => v(b) - v(a) || b.oth - a.oth || b.all - a.all || a.hub.localeCompare(b.hub));
   return { rows, cols: H.filter((h) => cols.has(h)).concat(cols.has("Other places") ? ["Other places"] : []), all: rows.reduce((a, r) => a + r.all, 0), oth: rows.reduce((a, r) => a + r.oth, 0) };
 }
@@ -5696,7 +5763,7 @@ if (!TV0) $("board").addEventListener("click", (e) => {
     if (d.flb) FLS.by = FLS.by === d.flb ? "oth" : d.flb;
     flowDraw(d.flp || d.flw || d.flb);
   } else if (e.target.id === "flCsv") {
-    const f = flowData(), L = [["Serviced at", "Came back", "To other hubs", "Other hubs %"].concat(f.cols.map((c) => "Back at " + c))].concat(f.rows.map((r) => [r.hub, r.all, r.oth, r.all ? Math.round(100 * r.oth / r.all) : ""].concat(f.cols.map((c) => r.to[c] || 0))));
+    const f = flowData(), L = [["Serviced at", "Came back", "To other hubs"].concat(flWhys(f).map(([, l]) => "Other hubs: " + l), ["Other hubs %"], f.cols.map((c) => "Back at " + c))].concat(f.rows.map((r) => [r.hub, r.all, r.oth].concat(flWhys(f).map(([w]) => r.why[w]), [r.all ? Math.round(100 * r.oth / r.all) : ""], f.cols.map((c) => r.to[c] || 0))));
     const q = new Blob(["\uFEFF" + L.map((l) => l.map((v) => '"'.concat(String(v).replace(/"/g, '""'), '"')).join(",")).join("\n")], { type: "text/csv" }), a = document.createElement("a");
     a.href = URL.createObjectURL(q);
     a.download = "bikes-back-at-other-hubs-".concat(A.day, ".csv");
