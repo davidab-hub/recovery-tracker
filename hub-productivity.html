@@ -504,6 +504,23 @@ html:not(.tv) .card.phb { display:none; }
 #rtBox select { max-width:100%; } .rtt th:last-child, .rtt td:last-child { text-align:center; } .rtt td small { color:var(--muted); font-weight:600; margin-left:.35em; font-size:.85em; } .rtt .few td { color:var(--muted); } .rtt tbody tr[data-rtn] td:first-child b { display:block; } .rtt tbody tr[data-rtn] td:first-child small { margin-left:0; display:block; }
 #rtBox .rtsc { max-height:640px; overflow:auto; } #rtBox .rtsc thead th { position:sticky; top:0; background:var(--card); z-index:2; } #rtBox .rtsc thead th:first-child { z-index:3; }
 @media (max-width:700px) { html:not(.tv) #rtBox .card { padding:6px 4px; } html:not(.tv) .rtt th, html:not(.tv) .rtt td { padding:8px 3px; } html:not(.tv) .rtt td small { display:block; margin-left:0; } html:not(.tv) .rtt thead th { min-width:2.4rem; } }
+
+/* hub TV: technicians and the bikes that came back */
+html.tv .ttv .few td { opacity:.6; } html.tv .ttv td.pc { font-weight:800; } html.tv .ttv td:nth-child(n+2), html.tv .ttv th:nth-child(n+2) { text-align:right; } html.tv .ttv:not(.many) td, html.tv .ttv:not(.many) th { padding-left:.2rem !important; padding-right:.2rem !important; } html.tv .ttv:not(.many) td:first-child { white-space:normal; line-height:1.05; } html.tv .ttv.many { gap:0 1.1rem !important; } html.tv .ttv.many .pc { display:none; }
+
+html.tv .ttv.many table { table-layout:fixed; width:100%; } html.tv .ttv.many th:first-child { width:38%; } html.tv .ttv.many th:nth-child(2) { width:15%; } html.tv .ttv.many th:nth-child(3) { width:15%; } html.tv .ttv.many td:first-child { max-width:none !important; font-size:.84em; letter-spacing:-.03em; padding-right:0 !important; overflow:hidden; text-overflow:clip; } html.tv .ttv.many { gap:0 .8rem !important; } html.tv .ttv.many th { letter-spacing:-.04em; } html.tv .ttv.many td:nth-child(n+2), html.tv .ttv.many th:nth-child(n+2) { padding-left:0 !important; padding-right:.06rem !important; }
+html:not(.tv) .ttv .few td { color:var(--muted); } html:not(.tv) .ttv .pc { font-weight:800; }
+
+/* two technician tables: repair and exchange, and overall. On the TV they take the place of the fleet audit */
+.ttv .top td:first-child::before { content:'★ '; color:var(--red); } .ttv .pts { font-weight:800; }
+html:not(.tv) .cards > .o-all { grid-column:1 / -1; } html:not(.tv) .o-all .sub { margin-top:8px; }
+@media (max-width:640px) { html:not(.tv) .cards > .o-all { order:11; } }
+html.tv .cards.tw > .rwy, html.tv .cards.tw > .o-tec { grid-column:span 4 !important; }
+html.tv .cards.tw.opx > .rwy { grid-column:span 2 !important; } html.tv .cards.tw.opx > .opt { grid-column:span 3; margin-right:-1.5rem; } html.tv .cards.tw.opx > .opt + .card { grid-column:span 4 !important; margin-left:1.5rem; margin-right:2.6rem; } html.tv .cards.tw.opx > .o-all { grid-column:span 3 !important; margin-left:-2.6rem; }
+html.tv .cards.tw .o-tec .label { white-space:nowrap; letter-spacing:-.03em; font-size:1.1rem; } html.tv .cards.tw .o-tec:not(.o-all) .label { font-size:1.02rem; letter-spacing:-.045em; } html.tv .cards.tw.opx > .rwy .label { white-space:nowrap; letter-spacing:-.03em; }
+html.tv .cards.tw.opx > .rwy table { font-size:1.02rem; } html.tv .cards.tw.opx > .rwy .sv { font-size:1.05rem; padding:.05rem .35rem; } html.tv .cards.tw.opx > .rwy .rw th { font-size:.74rem !important; letter-spacing:-.03em; }
+html.tv .cards.tw.opx > .rwy .rw th:last-child, html.tv .cards.tw.opx > .rwy .rw td:last-child, html.tv .cards.tw > .rwy .rw th:nth-child(5), html.tv .cards.tw > .rwy .rw td:nth-child(5) { display:none; } html.tv .cards.tw > .rwy td b.sv { display:inline-block; } html.tv .cards.tw > .rwy .rw td, html.tv .cards.tw > .rwy .rw th { padding-left:.12rem; padding-right:.12rem; white-space:nowrap; }
+html.tv .cards.tw .ttv.many { gap:0 .7rem !important; } html.tv .cards.tw .ttv.many table { font-size:.84rem; } html.tv .cards.tw .ttv.many th { font-size:.66rem; } html.tv .cards.tw .ttv.many td:first-child { font-size:.78rem; letter-spacing:-.045em; } html.tv .cards.tw .ttv.many th:first-child { width:39%; } html.tv .cards.tw.opx .ttv.many td:first-child { font-size:.7rem; } html.tv .cards.tw.opx .o-all .ttv.many td:first-child { font-size:.66rem; letter-spacing:-.055em; } html.tv .cards.tw .o-all .ttv.many th:nth-child(3) { width:11%; } html.tv .cards.tw .ttv:not(.many) table { font-size:1.08rem; } html.tv .cards.tw .ttv:not(.many) th { font-size:.85rem; }
 </style>
 </head>
 <body>
@@ -779,7 +796,7 @@ function render() {
     </div>
   </header>
 
-  <div class="cards${OG ? ' opx' + (techShow.length > 6 ? ' tmany' : '') : ''}">
+  <div class="cards${TV0 && D.trep ? ' tw' : ''}${OG ? ' opx' + (techShow.length > 6 || (TV0 && D.trep) ? ' tmany' : '') : ''}">
     <div class="card c3 o-rfd"${go('rfd')}><div class="label">Ready to deploy (RFD)</div><div class="big2"><div class="value xl good${rfd.tot > 99 ? ' d3' : ''}">${rfd.tot}</div>${pctB(rfd.tot)}</div>${chips(rfd, 'rfd')}</div>
     <div class="card c5${TV ? ' oo3' : d7 ? ' n4' : ''} o-oos"${go('oos')}><div class="label">Out of service (OOS)</div>
       <div class="split"><div class="oosn"><div class="value xl bad${oos.tot > 99 ? ' d3' : ''}">${oos.tot}</div>${pctB(oos.tot)}</div>
@@ -806,15 +823,15 @@ function render() {
     </div>
     ${TV ? partsCard : fbCard}
 
-    <div class="card c5 rwy"${go('rfd')} style="--k:var(--violet)"><div class="label">Runway · days of ready bikes left</div>
+    <div class="card c5 rwy"${go('rfd')} style="--k:var(--violet)"><div class="label">${TV0 && D.trep && OG ? 'Runway · days left' : 'Runway · days of ready bikes left'}</div>
       <div class="tblwrap rw"><table><thead><tr><th></th><th>RFD</th><th>Needed</th><th>Runway</th><th>+50% OOS</th><th></th></tr></thead><tbody>${SEG.map(([k, l]) => { const p = proj(k), rd = p ? rfd.s[k] / p : null, ro = p ? (rfd.s[k] + (oosFix(k)) / 2) / p : null, sv = !p ? ['', 'No demand'] : rfd.s[k] === 0 ? ['crit', 'Critical'] : rd < 1 ? ['high', 'High risk'] : rd < 2 ? ['risk', 'At risk'] : ['ok', 'OK']; return `<tr${go('rfd::' + k)}><td>${l}</td><td>${rfd.s[k]}</td><td>${hasProj ? p : '<span class="na">—</span>'}</td><td><b${OG && hasProj ? ` class="sv ${sv[0]}"` : ''}>${dTxt(rd)}</b></td><td>${dTxt(ro)}</td><td>${hasProj ? `<span class="sv ${sv[0]}">${sv[1]}</span>` : ''}</td></tr>`; }).join('')}</tbody></table></div>
       <div class="sub">${OG ? 'Red = less than 1 day left' : 'Needed = bikes to keep ready per day · Runway = RFD ÷ Needed'}</div></div>
-    <div class="card c3 aud"${go('audit')} style="--k:var(--slate)"><div class="label">EOD fleet audit</div>
+    ${TV0 && D.trep ? '' : `<div class="card c3 aud"${go('audit')} style="--k:var(--slate)"><div class="label">EOD fleet audit</div>
       <div class="pair"><div><span>System</span><div class="value">${sys}</div></div><div><span>Physical</span>${phys === null ? '<div class="note">Not counted yet</div>' : `<div class="value">${phys}</div>`}</div></div>
-      ${phys === null ? '' : `<div class="mis ${pd ? 'bad' : split ? 'warn' : 'good'}"><span>Mismatch</span><b>${sgn(pd)}</b></div>`}<div class="sub">${phys === null ? 'System = RFD + OOS' : (split ? `RFD ${sgn(Number(m.physical_rfd) - snap[0])}, OOS ${sgn(Number(m.physical_oos) - snap[1])}` : pd === 0 ? 'Matches the system' : `${Math.abs(pd)} ${pd < 0 ? 'less' : 'more'} than the system`) + cAt}</div>${!TV && D.can_enter ? `<button class="btn red auditbtn" type="button" data-enter="enR">${phys === null ? 'Enter physical count' : 'Change the count'}</button>` : ''}</div>
+      ${phys === null ? '' : `<div class="mis ${pd ? 'bad' : split ? 'warn' : 'good'}"><span>Mismatch</span><b>${sgn(pd)}</b></div>`}<div class="sub">${phys === null ? 'System = RFD + OOS' : (split ? `RFD ${sgn(Number(m.physical_rfd) - snap[0])}, OOS ${sgn(Number(m.physical_oos) - snap[1])}` : pd === 0 ? 'Matches the system' : `${Math.abs(pd)} ${pd < 0 ? 'less' : 'more'} than the system`) + cAt}</div>${!TV && D.can_enter ? `<button class="btn red auditbtn" type="button" data-enter="enR">${phys === null ? 'Enter physical count' : 'Change the count'}</button>` : ''}</div>`}
     ${opsT}
-    <div class="card c4 o-tec"${go('tech')} style="--k:var(--indigo)"><div class="label">Technician productivity · bikes today</div>
-      ${techShow.length ? `<div class="techcols${techShow.length > 6 ? ' many' : techShow.length > 5 ? ' mid six' : techShow.length > 4 ? ' mid' : ''}">${(TV && techShow.length > 6 ? [techShow.slice(0, Math.ceil(techShow.length / 2)), techShow.slice(Math.ceil(techShow.length / 2))] : [techShow]).map((L) => `<div class="tblwrap"><table><thead><tr><th>Technician</th><th>Bikes</th><th>Done</th><th>${TV ? '24h' : '24 hrs'}</th><th>${TV ? '7d' : '7 days'}</th>${hasMo ? `<th>${TV ? 'Month' : 'This month'}</th>` : ''}</tr></thead><tbody>${L.map((t) => `<tr${t.bikes ? '' : ' class="zero"'}${go('tech:' + t.name)}><td>${esc(TV && techShow.length > 6 ? tvName(t.name) : t.name)}${isOff(t.name) ? woTag : ''}</td><td><b>${t.bikes}</b></td><td>${t.done}</td><td${t.r24 ? ' class="hot"' : ''}>${t.r24}</td><td>${t.r7}</td>${hasMo ? `<td><b>${t.mo}</b></td>` : ''}</tr>`).join('')}</tbody></table></div>`).join('')}</div><div class="sub">${TV ? (hasMo ? 'Done = repaired · 24h / 7d = came back · Month = 7d total' : 'Done = repair finished · 24h / 7d = came back after service') : 'Bikes = moved today · Done = repair finished · 24 hrs / 7 days = bikes they serviced that came back today, at any hub' + (hasMo ? ' · This month = back within 7 days, added up since the 1st' : '')}</div>` : (D.jc && D.jc.length ? `<div class="tblwrap"><table><thead><tr><th>Technician</th><th>Cards</th></tr></thead><tbody>${D.jc.slice(0, 6).map((j) => `<tr><td>${esc(j.technician)}</td><td><b>${j.cards}</b></td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">No job cards yet for this hub today.</div>')}</div>
+    ${D.trep && (TV0 || !TV) ? tvTech(D.trep, isOff, woTag, techList, go) : `<div class="card c4 o-tec"${go('tech')} style="--k:var(--indigo)"><div class="label">Technician productivity · bikes today</div>
+      ${techShow.length ? `<div class="techcols${techShow.length > 6 ? ' many' : techShow.length > 5 ? ' mid six' : techShow.length > 4 ? ' mid' : ''}">${(TV && techShow.length > 6 ? [techShow.slice(0, Math.ceil(techShow.length / 2)), techShow.slice(Math.ceil(techShow.length / 2))] : [techShow]).map((L) => `<div class="tblwrap"><table><thead><tr><th>Technician</th><th>Bikes</th><th>Done</th><th>${TV ? '24h' : '24 hrs'}</th><th>${TV ? '7d' : '7 days'}</th>${hasMo ? `<th>${TV ? 'Month' : 'This month'}</th>` : ''}</tr></thead><tbody>${L.map((t) => `<tr${t.bikes ? '' : ' class="zero"'}${go('tech:' + t.name)}><td>${esc(TV && techShow.length > 6 ? tvName(t.name) : t.name)}${isOff(t.name) ? woTag : ''}</td><td><b>${t.bikes}</b></td><td>${t.done}</td><td${t.r24 ? ' class="hot"' : ''}>${t.r24}</td><td>${t.r7}</td>${hasMo ? `<td><b>${t.mo}</b></td>` : ''}</tr>`).join('')}</tbody></table></div>`).join('')}</div><div class="sub">${TV ? (hasMo ? 'Done = repaired · 24h / 7d = came back · Month = 7d total' : 'Done = repair finished · 24h / 7d = came back after service') : 'Bikes = moved today · Done = repair finished · 24 hrs / 7 days = bikes they serviced that came back today, at any hub' + (hasMo ? ' · This month = back within 7 days, added up since the 1st' : '')}</div>` : (D.jc && D.jc.length ? `<div class="tblwrap"><table><thead><tr><th>Technician</th><th>Cards</th></tr></thead><tbody>${D.jc.slice(0, 6).map((j) => `<tr><td>${esc(j.technician)}</td><td><b>${j.cards}</b></td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">No job cards yet for this hub today.</div>')}</div>`}
   </div>${TV0 ? '' : rtBox() + fullData(today, tomorrow) + ctBox() + srcBox()}`;
   /* offers run from right to left; the place in the loop follows the clock, so a redraw of the board never makes them jump */
   const tk = $('board').querySelector('.tkm'); if (tk) { const rem = parseFloat(getComputedStyle(document.documentElement).fontSize), s = Math.max(8, tk.scrollWidth / 2 / (rem * 6)); tk.style.animationDuration = s + 's'; tk.style.animationDelay = -((Date.now() / 1000) % s) + 's'; }
@@ -956,7 +973,7 @@ function rpView() {
   const ctl = `<div class="flc"><div>${bt('rpp', 'd', 'Day on day', RPS.p === 'd')}${bt('rpp', 'w', 'Last 7 days', RPS.p === 'w')}</div><div>${C.map((c) => bt('rpc', c, c, RPS.c === c)).join('')}${bt('rpc', '', 'All cities', !RPS.c)}</div></div>`;
   if (!f.rows.length) return head() + ctl + '<div class="card"><div class="empty">No running repairs or exchanges in these days.</div></div>';
   const ar = (x, y) => `${x}<i>→</i><b>${y}</b>`, rk = f.rows.filter((m) => m.h !== 'Other places' && m.rb !== null), line = (m, i) => `<td>${RPS.p === 'w' && i >= 0 && rk.includes(m) ? `<span class="rks">${rk.length - rk.indexOf(m)}</span>` : ''}${esc(m.h)}</td>${['n', 'n1', 'n3', 'n7'].map((k) => `<td>${ar(m.a[k], m.b[k])}</td>`).join('')}<td>${ar(rpPc(m.ra), rpPc(m.rb))}</td><td class="${m.s[0]}">${m.s[1]}</td>`;
-  const det = (m) => `<tr class="rpd"><td colspan="7"><div>${m.l.length ? `<b>Bikes back within 7 days, ${lb}</b> (days since the last deployment, exchange or repair)<br>${m.l.sort((x, y) => x.t - y.t).map((q) => `<span>${esc(q.g)} · ${q.t} d · ${q.k === 'r' ? 'repair' : 'exchange'}</span>`).join('')}` : 'No bikes came back within 7 days.'}</div></td></tr>`;
+  const det = (m) => `<tr class="rpd"><td colspan="7"><div>${m.l.length ? `<b>Bikes back within 7 days, ${lb}</b> (days since the last deployment, exchange or running repair)<br>${m.l.sort((x, y) => x.t - y.t).map((q) => `<span>${esc(q.g)} · ${q.t} d · ${q.k === 'r' ? 'running repair' : 'exchange'}</span>`).join('')}` : 'No bikes came back within 7 days.'}</div></td></tr>`;
   const best = rk[rk.length - 1], bad = rk[0], say = RPS.p === 'w' && rk.length > 1 ? ` Lowest repeat rate: <b>${esc(best.h)}</b> (${rpPc(best.rb)}). Highest: <b>${esc(bad.h)}</b> (${rpPc(bad.rb)}).` : '';
   return `${head(1)}${ctl}<p class="srcn" style="margin:0 2px 10px">${la} compared with <b>${lb}</b>.${say || ' One day is a small number, so use “Last 7 days” to judge a hub.'}</p><div class="card"><div class="tblwrap"><table class="flt rpt"><thead><tr><th>Hub</th><th>RR cards opened</th><th>Within 1 day</th><th>Within 3 days</th><th>Within 7 days</th><th>Repeat rate, 7 days</th><th>Status</th></tr></thead><tbody>${f.rows.map((m, i) => `<tr data-rph="${esc(m.h)}">${line(m, i)}</tr>${RPS.o === m.h ? det(m) : ''}`).join('')}</tbody><tfoot><tr>${line(f.T, -1)}</tr></tfoot></table></div></div><p class="ahint">Tap a hub to see its repeat bikes.</p>`;
 }
@@ -980,12 +997,13 @@ async function rtLoad() {
   RTB = 0; if (k !== (DAY || 'live')) return rtLoad(); if (x) RT = x; RTK = k; RTT = Date.now(); rtDraw();
 }
 function rtData() {
+  const td = {}; RT.rows.forEach((r) => { if (r.k === 'd') td[r.h + '|' + r.n] = r.d; });
   const v = (r, k) => k === 'd' ? r.d : r.d ? r[k] / r.d : 9, few = (r) => r.d < RT_MIN || /^freelancer$/i.test(r.n);
-  return RT.rows.filter((r) => r.k === RTS.p && (D.hubs || []).includes(r.h) && (!rtH() || r.h === rtH())).sort((a, b) => few(a) - few(b) || (RTS.by === 'd' ? b.d - a.d : v(a, RTS.by) - v(b, RTS.by)) || b.d - a.d || a.n.localeCompare(b.n)).map((r) => ({ ...r, few: few(r) }));
+  return RT.rows.filter((r) => r.k === RTS.p && (D.hubs || []).includes(r.h) && (!rtH() || r.h === rtH())).sort((a, b) => few(a) - few(b) || (RTS.by === 't' ? (td[b.h + '|' + b.n] || 0) - (td[a.h + '|' + a.n] || 0) : RTS.by === 'd' ? b.d - a.d : v(a, RTS.by) - v(b, RTS.by)) || b.d - a.d || a.n.localeCompare(b.n)).map((r) => ({ ...r, few: few(r), t: td[r.h + '|' + r.n] || 0 }));
 }
 function rtView() {
   if (!D.admin) return '';
-  const head = (b) => `<div class="ahd"><h2>Technicians: bikes that came back</h2>${b ? '<button class="btn" type="button" id="rtCsv">Download CSV</button>' : ''}</div><p class="ahint">Only admins see this. Bikes that came back for a running repair or an exchange, for the technician who serviced the bike before. The % is out of the bikes he serviced in the same period. Submissions and recoveries are not counted. From the week of 28 Dec, the 7-day count is used for the weekly best performer.</p>`;
+  const head = (b) => `<div class="ahd"><h2>Technician productivity${ALL ? '' : ' · details'}</h2>${b ? '<button class="btn" type="button" id="rtCsv">Download CSV</button>' : ''}</div><p class="ahint">Only admins see this. Bikes that came back for a running repair or an exchange, for the technician who serviced the bike before. The % is out of the bikes he repaired in the same period. Submissions and recoveries are not counted. From the week of 28 Dec, the 7-day count is used for the weekly best performer.</p>`;
   if (!RT) return head() + `<div class="card"><div class="empty">${RTB || (!ALL && !RTT) ? 'Loading…' : 'This table could not be loaded. Please refresh the page.'}</div></div>`;
   if (!RT.rows.length) return head() + '<div class="card"><div class="empty">No data yet. It comes with the next data update after the Metabase question is saved.</div></div>';
   const L = rtData(), sd = (d) => dayName(d, { weekday: undefined }), per = RTS.p === 't' ? [RT.week, RT.day] : RTS.p === 'l' ? [rpAdd(RT.week, -7), rpAdd(RT.week, -1)] : [rpAdd(RT.day, -29), RT.day];
@@ -994,9 +1012,9 @@ function rtView() {
   const say = `<p class="srcn" style="margin:0 2px 10px">${sd(per[0])} – ${sd(per[1])}.${RTS.p === 't' && RT.day !== rpAdd(RT.week, 6) ? ' The week is not over, so this can still change.' : ''}${RTS.p === 'm' ? ' Some hubs have technician records only from 8 to 11 Dec.' : ''}</p>`;
   if (!L.length) return head() + ctl + say + '<div class="card"><div class="empty">No bikes serviced in this period.</div></div>';
   const th = (k, l) => `<th><button type="button" data-rtb="${k}"${RTS.by === k ? ' class="on"' : ''}>${l}${RTS.by === k ? ' ↓' : ''}</button></th>`, c = (r, k) => `<td><b>${r[k]}</b><small>${r.d ? Math.round(100 * r[k] / r.d) + '%' : '–'}</small></td>`;
-  const det = (r) => { const q = r.l ? r.l.split(',').map((x) => x.split('~')).sort((a, b) => a[1] - b[1]) : []; return `<tr class="rpd"><td colspan="5"><div>${q.length ? `<b>${RTS.p === 'm' ? 'Bikes back within 7 days' : 'Bikes that came back'}</b> (days after he serviced it and the rider had it)<br>${q.map((x) => `<span>${esc(x[0])} · ${(+x[1]).toFixed(1)} d · ${x[2] === 'r' ? 'repair' : 'exchange'}</span>`).join('')}` : 'No bikes came back.'}</div></td></tr>`; };
-  const T = L.reduce((a, r) => { ['d', 'b1', 'b7', 'b30'].forEach((k) => { a[k] += r[k]; }); return a; }, { d: 0, b1: 0, b7: 0, b30: 0 });
-  return `${head(1)}${ctl}${say}<div class="card"><div class="tblwrap rtsc"><table class="flt rpt rtt"><thead><tr><th>Technician</th>${th('d', 'Bikes serviced')}${th('b1', 'Back in 24 hours')}${th('b7', 'Back in 7 days')}${th('b30', 'Back in 30 days')}</tr></thead><tbody>${L.map((r) => { const id = r.h + '|' + r.n; return `<tr data-rtn="${esc(id)}"${r.few ? ' class="few"' : ''}><td><b>${esc(r.n)}</b>${rtH() ? '' : `<small>${esc(r.h)}</small>`}</td><td>${r.d}</td>${c(r, 'b1')}${c(r, 'b7')}${c(r, 'b30')}</tr>${RTS.o === id ? det(r) : ''}`; }).join('')}</tbody><tfoot><tr><td>Total</td><td>${T.d}</td>${c(T, 'b1')}${c(T, 'b7')}${c(T, 'b30')}</tr></tfoot></table></div></div><p class="ahint">Fewest comebacks first. Grey names are not ranked: under ${RT_MIN} bikes, or no real name. Tap a name to see the bikes. A bike can come back because of a bad part or the rider, so check before you judge anyone.</p>`;
+  const det = (r) => { const q = r.l ? r.l.split(',').map((x) => x.split('~')).sort((a, b) => a[1] - b[1]) : []; return `<tr class="rpd"><td colspan="6"><div>${q.length ? `<b>${RTS.p === 'm' ? 'Bikes back within 7 days' : 'Bikes that came back'}</b> (days after he serviced it and the rider had it)<br>${q.map((x) => `<span>${esc(x[0])} · ${(+x[1]).toFixed(1)} d · ${x[2] === 'r' ? 'running repair' : 'exchange'}</span>`).join('')}` : 'No bikes came back.'}</div></td></tr>`; };
+  const T = L.reduce((a, r) => { ['t', 'd', 'b1', 'b7', 'b30'].forEach((k) => { a[k] += r[k]; }); return a; }, { t: 0, d: 0, b1: 0, b7: 0, b30: 0 });
+  return `${head(1)}${ctl}${say}<div class="card"><div class="tblwrap rtsc"><table class="flt rpt rtt"><thead><tr><th>Technician</th>${th('t', DAY ? 'Repaired that day' : 'Repaired today')}${th('d', 'Repaired in the period')}${th('b1', 'Back in 24 hours')}${th('b7', 'Back in 7 days')}${th('b30', 'Back in 30 days')}</tr></thead><tbody>${L.map((r) => { const id = r.h + '|' + r.n; return `<tr data-rtn="${esc(id)}"${r.few ? ' class="few"' : ''}><td><b>${esc(r.n)}</b>${rtH() ? '' : `<small>${esc(r.h)}</small>`}</td><td><b>${r.t}</b></td><td><b>${r.d}</b></td>${c(r, 'b1')}${c(r, 'b7')}${c(r, 'b30')}</tr>${RTS.o === id ? det(r) : ''}`; }).join('')}</tbody><tfoot><tr><td>Total</td><td>${T.t}</td><td>${T.d}</td>${c(T, 'b1')}${c(T, 'b7')}${c(T, 'b30')}</tr></tfoot></table></div></div><p class="ahint">Fewest comebacks first. Grey names are not ranked: under ${RT_MIN} bikes, or no real name. Tap a name to see the bikes. A bike can come back because of a bad part or the rider, so check before you judge anyone.</p>`;
 }
 function rtDraw() { const b = $('rtBox'); if (!b) return; const w = b.querySelector('.tblwrap'), x = w ? w.scrollLeft : 0, y = w ? w.scrollTop : 0; b.innerHTML = rtView(); const n = b.querySelector('.tblwrap'); if (n) { n.scrollLeft = x; n.scrollTop = y; } }
 if (!TV0) {
@@ -1005,9 +1023,26 @@ if (!TV0) {
     const b = e.target.closest('[data-rtp], [data-rtb], [data-rtn]');
     if (b) { const d = b.dataset; if (d.rtp) { RTS.p = d.rtp; RTS.o = ''; } else if (d.rtb) RTS.by = d.rtb; else RTS.o = RTS.o === d.rtn ? '' : d.rtn; rtDraw(); return; }
     if (e.target.id !== 'rtCsv') return;
-    const p = (r, k) => r.d ? Math.round(1000 * r[k] / r.d) / 10 : '', L = [['Technician', 'Hub', 'Period', 'Bikes serviced', 'Back in 24 hours', '%', 'Back in 7 days', '%', 'Back in 30 days', '%', 'Ranked', 'Bikes']].concat(rtData().map((r) => [r.n, r.h, RTP.find((x) => x[0] === RTS.p)[1], r.d, r.b1, p(r, 'b1'), r.b7, p(r, 'b7'), r.b30, p(r, 'b30'), r.few ? 'No' : 'Yes', r.l ? r.l.split(',').map((x) => x.split('~')[0]).join(' ') : '']));
-    const q = new Blob(['\ufeff' + L.map((l) => l.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n')], { type: 'text/csv' }), a = document.createElement('a'); a.href = URL.createObjectURL(q); a.download = `technician-comebacks-${RT.day}.csv`; a.click();
+    const p = (r, k) => r.d ? Math.round(1000 * r[k] / r.d) / 10 : '', L = [['Technician', 'Hub', 'Period', DAY ? 'Repaired that day' : 'Repaired today', 'Repaired in the period', 'Back in 24 hours', '%', 'Back in 7 days', '%', 'Back in 30 days', '%', 'Ranked', 'Bikes']].concat(rtData().map((r) => [r.n, r.h, RTP.find((x) => x[0] === RTS.p)[1], r.t, r.d, r.b1, p(r, 'b1'), r.b7, p(r, 'b7'), r.b30, p(r, 'b30'), r.few ? 'No' : 'Yes', r.l ? r.l.split(',').map((x) => x.split('~')[0]).join(' ') : '']));
+    const q = new Blob(['\ufeff' + L.map((l) => l.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n')], { type: 'text/csv' }), a = document.createElement('a'); a.href = URL.createObjectURL(q); a.download = `technician-productivity-${RT.day}.csv`; a.click();
   });
+}
+/* technician productivity, two tables for the same week. 1: bikes back for a running repair or an exchange, fewest first. 2: overall = bikes back for any reason, and the score that picks the weekly best performer, best first. Under 10 bikes is not ranked */
+function tvTech(x, isOff, woTag, today, go) {
+  const M = x.rows.map((r) => ({ ...r, t: 0 }));
+  today.forEach((t) => { const m = M.find((r) => r.n === t.name) || M.find((r) => likeN(r.n, t.name)); if (m) m.t += t.done; else if (t.bikes > 0) M.push({ n: t.name, d: 0, b1: 0, b7: 0, b30: 0, a1: 0, a7: 0, a30: 0, p: null, t: t.done }); });
+  const few = (r) => r.d < 10 || /^freelancer$/i.test(r.n), pc = (r) => r.d ? r.b7 / r.d : 0, k = M.length, two = TV0 && k > 6;
+  const L1 = M.slice().sort((a, b) => few(a) - few(b) || (few(a) ? 0 : pc(a) - pc(b)) || b.d - a.d || a.n.localeCompare(b.n)), L2 = M.slice().sort((a, b) => few(a) - few(b) || (b.p || 0) - (a.p || 0) || b.d - a.d || a.n.localeCompare(b.n));
+  const wk = x.now ? 'Week' : 'Last wk', per = x.now ? 'this week' : `${dayName(x.from, { weekday: undefined })} – ${dayName(x.to, { weekday: undefined })}`, halves = (L) => two ? [L.slice(0, Math.ceil(k / 2)), L.slice(Math.ceil(k / 2))] : [L];
+  const name = (r) => { const s = tvName(r.n); return `${esc(TV0 && k > 4 ? (two && s.length > 12 ? s.split(' ')[0].slice(0, 12) : s) : r.n)}${isOff(r.n) ? woTag : ''}`; };
+  const card = (cls, title, H, L, cells, sub, top) => `<div class="card c4 o-tec${cls}"${TV0 ? '' : go('tech')} style="--k:var(--indigo)"><div class="label">Technician productivity · ${title}${TV0 ? '' : ` · ${per}`}</div>${k ? `<div class="techcols ttv${k > 6 ? ' many' : k > 5 ? ' mid six' : k > 4 ? ' mid' : ''}">${halves(L).map((q) => `<div class="tblwrap"><table><thead><tr><th>Technician</th>${H}</tr></thead><tbody>${q.map((r) => `<tr class="${few(r) ? 'few' : ''}${top && r === L[0] && r.p ? ' top' : ''}"${TV0 ? '' : go('tech:' + r.n)}><td>${name(r)}</td>${cells(r)}</tr>`).join('')}</tbody></table></div>`).join('')}</div><div class="sub">${sub}</div>` : '<div class="empty">No bikes repaired yet.</div>'}</div>`;
+  const hot = (v) => `<td${v ? ' class="hot"' : ''}>${v}</td>`, any = (v) => x.all ? v : '–';
+  return card('', 'running repair &amp; exchange', `<th>${DAY ? 'Day' : 'Today'}</th><th>${wk}</th><th>24h</th><th>7d</th><th class="pc">7d %</th><th>30d</th>`, L1,
+      (r) => `<td><b>${r.t}</b></td><td><b>${r.d}</b></td>${hot(r.b1)}<td>${r.b7}</td><td class="pc">${r.d ? Math.round(100 * r.b7 / r.d) + '%' : '–'}</td><td>${r.b30}</td>`,
+      TV0 ? 'Today, Week = repaired · 24h, 7d, 30d = came back' : `${DAY ? 'Day' : 'Today'} and Week = bikes repaired · 24h, 7d, 30d = bikes back ${x.now ? 'this week' : 'in that week'} for a running repair or an exchange, that soon after his service`)
+    + card(' o-all', 'overall', `<th>${wk}</th><th>24h</th><th>7d</th><th>30d</th><th>${two ? 'Pts' : 'Score'}</th>`, L2,
+      (r) => `<td><b>${r.d}</b></td>${x.all ? hot(r.a1) : '<td>–</td>'}<td>${any(r.a7)}</td><td>${any(r.a30)}</td><td class="pts">${r.p === null || r.p === undefined ? '–' : Math.round(r.p)}</td>`,
+      TV0 ? 'Back for any reason · highest score = best performer' : `24h, 7d, 30d = bikes back for any reason: running repair, exchange, submission or recovery · Score out of 100: quality 50 (running repair and exchange within 7 days), speed 30, finished bikes 20. The highest score of the full week is the best performer. Under 10 bikes has no score`, 1);
 }
 /* ---- the company total, counted like the city charts (every place, midnight to midnight). Kept apart: it changes no other number on this page ---- */
 let CO = null, TES = { w: '', h: '' };
@@ -1703,8 +1738,9 @@ function tick() { const e = $('clk'); if (e) e.textContent = nowD().toLocaleTime
 let BS = null, BSAT = 0;
 async function bestLoad() {
   if (!HUB || !window.__bestGet) return; const k = HUB + '|' + DAY; if (BS && BS.k === k && Date.now() - BSAT < 240000) return;
-  let x = null; try { const r = await window.__bestGet(HUB, DAY); x = r && !r.error && r.data; } catch (e) {}
-  if (!x || k !== HUB + '|' + DAY) return; BS = { k, x }; BSAT = Date.now(); if (D && !ALL) { D.best = x; render(); }
+  let x = null, y = null; try { const [r, q] = await Promise.all([window.__bestGet(HUB, DAY), window.__techTv ? window.__techTv(HUB, DAY) : null]); x = r && !r.error && r.data; y = q && !q.error && q.data && q.data.rows ? q.data : null; } catch (e) {}
+  if (!y && BS && BS.k === k) y = BS.y;
+  if (!x || k !== HUB + '|' + DAY) return; BS = { k, x, y }; BSAT = Date.now(); if (D && !ALL) { D.best = x; D.trep = y; render(); }
 }
 async function start() {
   if (DEMO) { $('demoTag').classList.remove('hidden'); D = DEMO_DATA; $('board').classList.remove('hidden'); render(); return; }
@@ -1725,7 +1761,7 @@ async function start() {
     }
     if (FV && data.admin) { Object.assign(data, { admin: false, can_enter: false, viewer: true }); WHO = 'Anil'; }   /* admin is looking at the founder's view */
     if (data.viewer && !WHO) { try { const { data: s } = await db.auth.getSession(), u = s.session.user, w = String((u.user_metadata || {}).name || u.email.split('@')[0]).trim().split(/[\s._\d-]+/)[0]; WHO = w.charAt(0).toUpperCase() + w.slice(1).toLowerCase(); } catch (e) {} }
-    if (BS && BS.k === HUB + '|' + DAY) data.best = BS.x;
+    if (BS && BS.k === HUB + '|' + DAY) { data.best = BS.x; data.trep = BS.y; }
     D = data; document.documentElement.classList.toggle('hubuser', !D.admin); $('login').classList.add('hidden'); $('board').classList.remove('hidden');
     if (!HUB) { const h = D.hubs || []; if (h.length === 1) HUB = h[0]; else { HUB = h[0] || ''; if (canAll()) ALL = true; return window.__load(); } }   /* no hub in the link: admins and the founder start on all hubs */
     if (ALL) {
@@ -1745,6 +1781,7 @@ async function start() {
   window.__load = load;
   window.__bestGet = (h, d) => db.rpc('hub_board_best', { p_hub: h, p_day: d || null });
   window.__bestSave = (h, pick, role, who, ph) => db.rpc('hub_board_best_save', { p_hub: h, p_pick: pick, p_role: role, p_person: who, p_photo: ph });
+  window.__techTv = (h, d) => db.rpc('hub_board_tech_tv', { p_hub: h, p_day: d || null });
   window.__techRep = () => db.rpc('hub_board_tech_repeats', { p_day: DAY || null });
   window.__scores = () => db.rpc('hub_board_scores', { p_day: DAY || null });
   window.__counter = () => db.rpc('hub_board_counter', { p_day: DAY || null });
