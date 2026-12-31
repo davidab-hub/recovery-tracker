@@ -521,6 +521,29 @@ html.tv .cards.tw .o-tec .label { white-space:nowrap; letter-spacing:-.03em; fon
 html.tv .cards.tw.opx > .rwy table { font-size:1.02rem; } html.tv .cards.tw.opx > .rwy .sv { font-size:1.05rem; padding:.05rem .35rem; } html.tv .cards.tw.opx > .rwy .rw th { font-size:.74rem !important; letter-spacing:-.03em; }
 html.tv .cards.tw.opx > .rwy .rw th:last-child, html.tv .cards.tw.opx > .rwy .rw td:last-child, html.tv .cards.tw > .rwy .rw th:nth-child(5), html.tv .cards.tw > .rwy .rw td:nth-child(5) { display:none; } html.tv .cards.tw > .rwy td b.sv { display:inline-block; } html.tv .cards.tw > .rwy .rw td, html.tv .cards.tw > .rwy .rw th { padding-left:.12rem; padding-right:.12rem; white-space:nowrap; }
 html.tv .cards.tw .ttv.many { gap:0 .7rem !important; } html.tv .cards.tw .ttv.many table { font-size:.84rem; } html.tv .cards.tw .ttv.many th { font-size:.66rem; } html.tv .cards.tw .ttv.many td:first-child { font-size:.78rem; letter-spacing:-.045em; } html.tv .cards.tw .ttv.many th:first-child { width:39%; } html.tv .cards.tw.opx .ttv.many td:first-child { font-size:.7rem; } html.tv .cards.tw.opx .o-all .ttv.many td:first-child { font-size:.66rem; letter-spacing:-.055em; } html.tv .cards.tw .o-all .ttv.many th:nth-child(3) { width:11%; } html.tv .cards.tw .ttv:not(.many) table { font-size:1.08rem; } html.tv .cards.tw .ttv:not(.many) th { font-size:.85rem; }
+
+.ttv .help td { color:var(--muted); } .ttv td.hm { text-align:left !important; font-size:.85em; padding-left:.7em !important; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } html.tv .ttv .help td { opacity:.75; } html.tv .ttv.many td.hm { font-size:.68em; padding-left:.4rem !important; letter-spacing:-.05em; text-overflow:clip; }
+
+/* technician tables, one design for the TV, laptop and phone */
+.tp { width:100%; border-collapse:collapse; table-layout:fixed; font-variant-numeric:tabular-nums; }
+.cards .tp th, html.tv .cards .tp th { font-size:.7rem !important; font-weight:700; letter-spacing:.01em !important; text-transform:none; color:var(--muted) !important; text-align:center !important; border-bottom:1px solid var(--border) !important; padding:0 .15rem .35rem !important; white-space:nowrap; }
+.cards .tp td, html.tv .cards .tp td { font-size:.88rem; font-weight:700; text-align:center !important; border-bottom:1px solid var(--border) !important; padding:.42rem .15rem !important; line-height:1.15; white-space:nowrap; color:var(--text); }
+.cards .tp th:first-child, .cards .tp td:first-child, html.tv .cards .tp th:first-child, html.tv .cards .tp td:first-child { text-align:left !important; padding-left:.1rem !important; overflow:hidden; text-overflow:ellipsis; }
+.cards .tp tbody tr:last-child td, html.tv .cards .tp tbody tr:last-child td { border-bottom:0 !important; }
+.tp th:first-child { width:38%; } .tp td.z { color:var(--muted) !important; font-weight:500 !important; opacity:.55; }
+.tp td em { font-style:normal; display:inline-block; min-width:2.7em; padding:.1em .3em; border-radius:.4em; }
+.tp .rk { font-style:normal; display:inline-block; width:1.45em; height:1.45em; line-height:1.45em; margin-right:.45em; border-radius:50%; background:var(--soft); color:var(--muted); font-size:.78em; font-weight:800; text-align:center; } .tp .r1 .rk { background:#1a9c52; color:#fff; }
+.tp .r1 td { background:rgba(26,156,82,.09); } .tp .r1 td em { background:#1a9c52; color:#fff; } .tp .pt em { background:var(--soft); font-weight:800; }
+.tp .few td, .tp .help td { color:var(--muted) !important; font-weight:600 !important; } .tp .few td:first-child, .tp .help td:first-child { font-weight:600 !important; } .tp td.hm { text-align:left !important; font-size:.76rem !important; font-weight:600 !important; padding-left:.6rem !important; overflow:hidden; text-overflow:ellipsis; }
+.tp .pad td { border-bottom-color:transparent !important; color:transparent !important; } .o-tec .tpp { float:right; margin-left:.6rem; font-weight:800; color:var(--text); }
+html:not(.tv) .o-tec .tpw { margin-top:10px; } html:not(.tv) .cards .tp td:first-child { white-space:normal; } html:not(.tv) .o-tec .tpw + .sub { margin-top:10px; font-weight:500; line-height:1.4; } html:not(.tv) .tp tbody tr[data-p] { cursor:pointer; } html:not(.tv) .tp tbody tr[data-p]:hover td { background:var(--soft); }
+@media (min-width:1181px) { html:not(.tv) .cards.t2 > .rwy { grid-column:span 7 !important; } html:not(.tv) .cards.t2 > .aud { grid-column:span 5 !important; } }
+@media (min-width:901px) { html:not(.tv) .cards.t2 > .o-tec, html:not(.tv) .cards.t2 > .o-all { grid-column:span 6 !important; } }
+@media (max-width:900px) { html:not(.tv) .cards.t2 > .o-tec { grid-column:1 / -1 !important; } }
+@media (max-width:640px) { .tp th:first-child { width:35%; } html:not(.tv) .cards .tp td { font-size:.85rem; padding:.55rem .1rem !important; } html:not(.tv) .cards .tp td:first-child { white-space:normal; } html:not(.tv) .cards .tp th { font-size:.66rem !important; } .tp td em { min-width:2.3em; padding:.1em .15em; } html:not(.tv) .tp .rk { display:none; } html:not(.tv) .tp td.hm { white-space:normal; font-size:.72rem !important; } }
+@media (max-width:380px) { html:not(.tv) .cards .tp td { font-size:.78rem; } html:not(.tv) .cards .tp th { font-size:.58rem !important; letter-spacing:-.02em !important; } }
+html.tv .o-tec .tpw { flex:1; min-height:0; margin-top:.15rem; overflow:hidden; } html.tv .o-tec .tpw > table { height:100%; } html.tv .cards .o-tec .label { font-size:1.08rem !important; }
+html.tv .cards .tp th { font-size:.8rem !important; padding:0 .1rem .1rem !important; } html.tv .cards .tp td { font-size:1.02rem; padding:0 .1rem !important; line-height:1.1; } html.tv .cards .tp.sh td { font-size:1.12rem; } html.tv .cards .tp td.hm { font-size:.82rem !important; } html.tv .cards .o-tec .sub { display:block !important; font-size:.76rem; margin-top:.15rem; font-weight:600; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 </style>
 </head>
 <body>
@@ -796,7 +819,7 @@ function render() {
     </div>
   </header>
 
-  <div class="cards${TV0 && D.trep ? ' tw' : ''}${OG ? ' opx' + (techShow.length > 6 || (TV0 && D.trep) ? ' tmany' : '') : ''}">
+  <div class="cards${D.trep ? (TV0 ? ' tw' : TV ? '' : ' t2') : ''}${OG ? ' opx' + (techShow.length > 6 || (TV0 && D.trep) ? ' tmany' : '') : ''}">
     <div class="card c3 o-rfd"${go('rfd')}><div class="label">Ready to deploy (RFD)</div><div class="big2"><div class="value xl good${rfd.tot > 99 ? ' d3' : ''}">${rfd.tot}</div>${pctB(rfd.tot)}</div>${chips(rfd, 'rfd')}</div>
     <div class="card c5${TV ? ' oo3' : d7 ? ' n4' : ''} o-oos"${go('oos')}><div class="label">Out of service (OOS)</div>
       <div class="split"><div class="oosn"><div class="value xl bad${oos.tot > 99 ? ' d3' : ''}">${oos.tot}</div>${pctB(oos.tot)}</div>
@@ -1027,23 +1050,30 @@ if (!TV0) {
     const q = new Blob(['\ufeff' + L.map((l) => l.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n')], { type: 'text/csv' }), a = document.createElement('a'); a.href = URL.createObjectURL(q); a.download = `technician-productivity-${RT.day}.csv`; a.click();
   });
 }
-/* technician productivity, two tables for the same week. 1: bikes back for a running repair or an exchange, fewest first. 2: overall = bikes back for any reason, and the score that picks the weekly best performer, best first. Under 10 bikes is not ranked */
+/* technician productivity, two tables for the same week. 1: bikes back for a running repair or an exchange, fewest first. 2: overall = bikes back for any reason, and the score that picks the weekly best performer, best first. Under 10 bikes is not ranked. Work at another hub counts at the home hub */
+const TP_N = 6, TP_S = 12000;   /* TV: 6 names at a time, the next ones after 12 seconds */
 function tvTech(x, isOff, woTag, today, go) {
-  const M = x.rows.map((r) => ({ ...r, t: 0 }));
-  today.forEach((t) => { const m = M.find((r) => r.n === t.name) || M.find((r) => likeN(r.n, t.name)); if (m) m.t += t.done; else if (t.bikes > 0) M.push({ n: t.name, d: 0, b1: 0, b7: 0, b30: 0, a1: 0, a7: 0, a30: 0, p: null, t: t.done }); });
-  const few = (r) => r.d < 10 || /^freelancer$/i.test(r.n), pc = (r) => r.d ? r.b7 / r.d : 0, k = M.length, two = TV0 && k > 6;
-  const L1 = M.slice().sort((a, b) => few(a) - few(b) || (few(a) ? 0 : pc(a) - pc(b)) || b.d - a.d || a.n.localeCompare(b.n)), L2 = M.slice().sort((a, b) => few(a) - few(b) || (b.p || 0) - (a.p || 0) || b.d - a.d || a.n.localeCompare(b.n));
-  const wk = x.now ? 'Week' : 'Last wk', per = x.now ? 'this week' : `${dayName(x.from, { weekday: undefined })} – ${dayName(x.to, { weekday: undefined })}`, halves = (L) => two ? [L.slice(0, Math.ceil(k / 2)), L.slice(Math.ceil(k / 2))] : [L];
-  const name = (r) => { const s = tvName(r.n); return `${esc(TV0 && k > 4 ? (two && s.length > 12 ? s.split(' ')[0].slice(0, 12) : s) : r.n)}${isOff(r.n) ? woTag : ''}`; };
-  const card = (cls, title, H, L, cells, sub, top) => `<div class="card c4 o-tec${cls}"${TV0 ? '' : go('tech')} style="--k:var(--indigo)"><div class="label">Technician productivity · ${title}${TV0 ? '' : ` · ${per}`}</div>${k ? `<div class="techcols ttv${k > 6 ? ' many' : k > 5 ? ' mid six' : k > 4 ? ' mid' : ''}">${halves(L).map((q) => `<div class="tblwrap"><table><thead><tr><th>Technician</th>${H}</tr></thead><tbody>${q.map((r) => `<tr class="${few(r) ? 'few' : ''}${top && r === L[0] && r.p ? ' top' : ''}"${TV0 ? '' : go('tech:' + r.n)}><td>${name(r)}</td>${cells(r)}</tr>`).join('')}</tbody></table></div>`).join('')}</div><div class="sub">${sub}</div>` : '<div class="empty">No bikes repaired yet.</div>'}</div>`;
-  const hot = (v) => `<td${v ? ' class="hot"' : ''}>${v}</td>`, any = (v) => x.all ? v : '–';
-  return card('', 'running repair &amp; exchange', `<th>${DAY ? 'Day' : 'Today'}</th><th>${wk}</th><th>24h</th><th>7d</th><th class="pc">7d %</th><th>30d</th>`, L1,
-      (r) => `<td><b>${r.t}</b></td><td><b>${r.d}</b></td>${hot(r.b1)}<td>${r.b7}</td><td class="pc">${r.d ? Math.round(100 * r.b7 / r.d) + '%' : '–'}</td><td>${r.b30}</td>`,
-      TV0 ? 'Today, Week = repaired · 24h, 7d, 30d = came back' : `${DAY ? 'Day' : 'Today'} and Week = bikes repaired · 24h, 7d, 30d = bikes back ${x.now ? 'this week' : 'in that week'} for a running repair or an exchange, that soon after his service`)
-    + card(' o-all', 'overall', `<th>${wk}</th><th>24h</th><th>7d</th><th>30d</th><th>${two ? 'Pts' : 'Score'}</th>`, L2,
-      (r) => `<td><b>${r.d}</b></td>${x.all ? hot(r.a1) : '<td>–</td>'}<td>${any(r.a7)}</td><td>${any(r.a30)}</td><td class="pts">${r.p === null || r.p === undefined ? '–' : Math.round(r.p)}</td>`,
-      TV0 ? 'Back for any reason · highest score = best performer' : `24h, 7d, 30d = bikes back for any reason: running repair, exchange, submission or recovery · Score out of 100: quality 50 (running repair and exchange within 7 days), speed 30, finished bikes 20. The highest score of the full week is the best performer. Under 10 bikes has no score`, 1);
+  const M = x.rows.map((r) => ({ ...r, t: r.t || 0 })), help = (x.help || []).map((r) => ({ ...r }));   /* helpers = technicians of another hub: only what they did here, no score */
+  today.forEach((t) => { const m = M.find((r) => r.n === t.name) || M.find((r) => likeN(r.n, t.name)); const v = m ? null : help.find((r) => r.n === t.name); if (m) m.t = Math.max(m.t, t.done); else if (v) v.t = Math.max(v.t || 0, t.done); else if (t.bikes > 0) M.push({ n: t.name, d: 0, b1: 0, b7: 0, b30: 0, a1: 0, a7: 0, a30: 0, p: null, t: t.done }); });
+  const few = (r) => r.d < 10 || /^freelancer$/i.test(r.n), pc = (r) => r.d ? r.b7 / r.d : 0;
+  const L1 = M.slice().sort((a, b) => few(a) - few(b) || (few(a) ? 0 : pc(a) - pc(b)) || b.d - a.d || a.n.localeCompare(b.n)).concat(help), L2 = M.slice().sort((a, b) => few(a) - few(b) || (b.p || 0) - (a.p || 0) || b.d - a.d || a.n.localeCompare(b.n));
+  const wk = x.now ? 'Week' : 'Last week', per = x.now ? 'this week' : `${dayName(x.from, { weekday: undefined })} – ${dayName(x.to, { weekday: undefined })}`;
+  const name = (r) => `${esc(TV0 ? r.n.replace(/\s*-\s*Freelancer$/i, '') : r.n)}${isOff(r.n) ? woTag : ''}`, num = (v, b) => `<td class="${v ? '' : 'z'}">${b && v ? `<b>${v}</b>` : v}</td>`;
+  const card = (cls, title, H, L, row, sub) => {
+    const n = TV0 ? Math.max(1, Math.ceil(L.length / TP_N)) : 1, now = Math.floor(Date.now() / TP_S) % n, cols = H.length + 1;
+    const pages = Array.from({ length: n }, (_, p) => { const q = TV0 ? L.slice(p * TP_N, (p + 1) * TP_N) : L, pad = n > 1 ? TP_N - q.length : TV0 ? Math.max(0, 5 - q.length) : 0; return `<tbody data-pg="${p}"${p === now ? '' : ' style="display:none"'}>${q.map((r) => row(r, L.indexOf(r))).join('')}${`<tr class="pad"><td colspan="${cols}">.</td></tr>`.repeat(pad)}</tbody>`; }).join('');
+    return `<div class="card c4 o-tec${cls}"${TV0 ? '' : go('tech')} style="--k:var(--indigo)"><div class="label">Technician productivity · ${title}${TV0 ? '' : ` · ${per}`}</div>${L.length ? `<div class="tpw"><table class="tp${L.length <= 6 ? ' sh' : ''}"><thead><tr><th>Technician</th>${H.map((h) => `<th>${h}</th>`).join('')}</tr></thead>${pages}</table></div><div class="sub">${n > 1 ? `<span class="tpp">${now + 1} of ${n}</span>` : ''}${sub}</div>` : '<div class="empty">No bikes repaired yet.</div>'}</div>`;
+  };
+  const tr = (r, c, inner) => `<tr class="${c}"${TV0 ? '' : go('tech:' + r.n)}>${inner}</tr>`;
+  return card('', 'running repair &amp; exchange', [DAY ? 'Day' : 'Today', wk, '24h', '7d', '7d %', '30d'], L1,
+      (r) => r.home ? tr(r, 'help', `<td>${name(r)}</td>${num(r.t || 0)}${num(r.d)}<td class="hm" colspan="4">from ${esc(r.home)}</td>`)
+        : tr(r, few(r) ? 'few' : '', `<td>${name(r)}</td>${num(r.t, 1)}${num(r.d, 1)}${num(r.b1)}${num(r.b7)}<td class="${r.d ? '' : 'z'}">${r.d ? `<em${few(r) || !r.b7 ? '' : ` style="background:rgba(211,34,42,${Math.min(.42, .06 + pc(r) * 1.1).toFixed(2)})"`}>${Math.round(100 * pc(r))}%</em>` : '–'}</td>${num(r.b30)}`),
+      TV0 ? 'Today, week = repaired · 24h, 7d, 30d = came back' : `${DAY ? 'Day' : 'Today'} and week = bikes repaired · 24h, 7d, 30d = bikes back ${x.now ? 'this week' : 'in that week'} for a running repair or an exchange, that soon after his service · Darker red = more came back`)
+    + card(' o-all', 'overall', [wk, '24h', '7d', '30d', 'Score'], L2,
+      (r, i) => tr(r, few(r) ? 'few' : i === 0 && r.p ? 'r1' : '', `<td>${few(r) || !r.p ? '' : `<i class="rk">${i + 1}</i>`}${name(r)}</td>${num(r.d, 1)}${x.all ? num(r.a1) + num(r.a7) + num(r.a30) : '<td class="z">–</td>'.repeat(3)}<td class="pt${r.p ? '' : ' z'}">${r.p === null || r.p === undefined ? '–' : `<em>${Math.round(r.p)}</em>`}</td>`),
+      TV0 ? 'Back for any reason · top score = best performer' : '24h, 7d, 30d = bikes back for any reason: running repair, exchange, submission or recovery · Score out of 100: quality 50 (running repair and exchange within 7 days), speed 30, finished bikes 20. The highest score of the full week is the best performer. Under 10 bikes has no score. Work at another hub counts at the technician’s home hub');
 }
+if (TV0) setInterval(() => document.querySelectorAll('.o-tec').forEach((c) => { const g = [...c.querySelectorAll('tbody[data-pg]')], s = c.querySelector('.tpp'); if (g.length < 2) return; const k = Math.floor(Date.now() / TP_S) % g.length; g.forEach((b, i) => { b.style.display = i === k ? '' : 'none'; }); if (s) s.textContent = `${k + 1} of ${g.length}`; }), 1000);
 /* ---- the company total, counted like the city charts (every place, midnight to midnight). Kept apart: it changes no other number on this page ---- */
 let CO = null, TES = { w: '', h: '' };
 const coAdd = (L) => L.reduce((a, r) => { ['dep', 'upg', 'rid', 'rec', 'oth'].forEach((k) => { a[k] += r[k]; }); return a; }, { dep: 0, upg: 0, rid: 0, rec: 0, oth: 0 });
