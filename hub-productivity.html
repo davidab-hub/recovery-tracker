@@ -485,6 +485,19 @@ html:not(.tv) .card.phb { display:none; }
   html:not(.tv) #flBox .flt thead th { font-size:.6rem; letter-spacing:-.02em; line-height:1.2; min-width:2.35rem; white-space:normal; }
   html:not(.tv) #flBox .flt th:first-child, html:not(.tv) #flBox .flt td:first-child { min-width:5.4rem; max-width:6.2rem; white-space:normal; line-height:1.15; padding-left:4px; box-shadow:2px 0 0 var(--border); }
 }
+
+/* repeated repairs (admins only) */
+#rpBox { margin-top:18px; } html.tv #rpBox { display:none !important; }
+#rpBox .ahd { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; } #rpBox .ahd h2 { margin:0; font-size:1.05rem; font-weight:800; letter-spacing:-.01em; } #rpBox .ahint { color:var(--muted); font-size:.78rem; margin:6px 2px 10px; }
+.rpt { width:100%; } .rpt i { font-style:normal; opacity:.55; padding:0 .25em; } .rpt td b { font-weight:800; } .rpt th:last-child, .rpt td:last-child { text-align:left; } .rpt tbody tr[data-rph] { cursor:pointer; } .rpt tbody tr[data-rph]:hover td { background:var(--soft); }
+.rpt .sw { color:var(--red); font-weight:800; } .rpt .sb { color:var(--green, #1a9c52); font-weight:800; } .rpt .sm { color:#b45309; font-weight:800; } .rpt .ss { color:var(--muted); font-weight:700; }
+.rpt tr.rpd td { text-align:left; white-space:normal; background:var(--soft); position:static; font-size:.8rem; line-height:1.7; } .rpt tr.rpd span { display:inline-block; margin:0 12px 0 0; white-space:nowrap; } .rpt .rks { color:var(--muted); font-weight:700; margin-right:.4em; }
+@media (max-width:700px) {
+  html:not(.tv) #rpBox .card { padding:6px 4px; } html:not(.tv) .rpt th, html:not(.tv) .rpt td { padding:8px 4px; font-size:.78rem; }
+  html:not(.tv) .rpt thead th { font-size:.6rem; letter-spacing:-.02em; line-height:1.2; white-space:normal; min-width:2.6rem; }
+  html:not(.tv) .rpt th:first-child, html:not(.tv) .rpt td:first-child { max-width:7rem; min-width:6.6rem; font-size:.74rem; white-space:normal; line-height:1.15; box-shadow:2px 0 0 var(--border); } html:not(.tv) .rpt i { padding:0 .1em; }
+  html:not(.tv) .rpt tr.rpd td:first-child { max-width:none; box-shadow:none; } html:not(.tv) .rpt tr.rpd div { position:sticky; left:4px; width:calc(100vw - 60px); }
+}
 </style>
 </head>
 <body>
@@ -903,6 +916,52 @@ if (!TV0) $('board').addEventListener('click', (e) => {
     const q = new Blob(['\ufeff' + L.map((l) => l.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n')], { type: 'text/csv' }), a = document.createElement('a'); a.href = URL.createObjectURL(q); a.download = `bikes-back-at-other-hubs-${A.day}.csv`; a.click();
   }
 });
+/* ---- admins only (the server refuses everyone else): repeated repairs, counted the way the service team's sheet does ---- */
+let RP = null, RPS = { p: 'd', c: 'Bangalore', o: '' };
+const rpAdd = (d, n) => { const x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+function rpData() {
+  const end = RP.live ? rpAdd(RP.day, -1) : RP.day, w = RPS.p === 'w' ? 7 : 1, b0 = rpAdd(end, 1 - w), a0 = rpAdd(b0, -w), M = {}, z = () => ({ n: 0, n1: 0, n3: 0, n7: 0 });
+  RP.rows.forEach((r) => {
+    if (RPS.c && r.c !== RPS.c) return; const s = r.d >= b0 && r.d <= end ? 'b' : r.d >= a0 && r.d < b0 ? 'a' : ''; if (!s) return;
+    const h = (D.hubs || []).includes(r.h) ? r.h : 'Other places', m = M[h] = M[h] || { h, a: z(), b: z(), l: [] };
+    ['n', 'n1', 'n3', 'n7'].forEach((k) => { m[s][k] += r[k]; });
+    if (s === 'b' && r.l) r.l.split(',').forEach((q) => { const [g, t, k] = q.split('~'); m.l.push({ d: r.d, g, t, k }); });
+  });
+  const rate = (q) => q.n ? q.n7 / q.n : null, st = (m) => {
+    const x = rate(m.a), y = rate(m.b); if (x === null || y === null) return ['ss', 'Not enough cards', 3];
+    if (Math.abs(y - x) < 5e-4) return ['ss', 'Same', 2]; if (y > x) return m.b.n7 < m.a.n7 ? ['sm', 'Count down, rate up', 1] : ['sw', 'Worse', 0];
+    return m.b.n7 > m.a.n7 ? ['sm', 'Count up, rate down', 1] : ['sb', 'Better', 2];
+  };
+  const all = Object.values(M); all.forEach((m) => { m.ra = rate(m.a); m.rb = rate(m.b); m.s = st(m); });
+  const rows = all.sort((x, y) => (x.h === 'Other places') - (y.h === 'Other places') || (RPS.p === 'w' ? 0 : x.s[2] - y.s[2]) || (y.rb ?? -1) - (x.rb ?? -1) || x.h.localeCompare(y.h));
+  const T = { h: RPS.c || 'All cities', a: z(), b: z() }; rows.forEach((m) => ['a', 'b'].forEach((s) => ['n', 'n1', 'n3', 'n7'].forEach((k) => { T[s][k] += m[s][k]; }))); T.ra = rate(T.a); T.rb = rate(T.b); T.s = st(T);
+  return { rows, T, a0, b0, end, w };
+}
+const rpPc = (v) => v === null ? '–' : (100 * v).toFixed(1) + '%';
+function rpView() {
+  if (!D.admin) return '';
+  const head = (b) => `<div class="ahd"><h2>Repeated repairs</h2>${b ? '<button class="btn" type="button" id="rpCsv">Download CSV</button>' : ''}</div><p class="ahint">Only admins see this. Counted like the service team's sheet: running repairs and exchanges, charged to the hub that did the bike's last job card. Submissions and recoveries are left out. A hub can differ from their sheet by a bike or two.</p>`;
+  if (!RP) return head() + '<div class="card"><div class="empty">This table could not be loaded. Please refresh the page.</div></div>';
+  if (!RP.rows.length) return head() + '<div class="card"><div class="empty">No data yet. It comes with the next data update after the Metabase question is saved.</div></div>';
+  const f = rpData(), sd = (d) => dayName(d, { weekday: undefined }), la = f.w > 1 ? `${sd(f.a0)} – ${sd(rpAdd(f.b0, -1))}` : sd(f.a0), lb = f.w > 1 ? `${sd(f.b0)} – ${sd(f.end)}` : sd(f.end);
+  const C = [...new Set(RP.rows.map((r) => r.c).filter(Boolean))].sort((x, y) => RP.rows.filter((r) => r.c === y).reduce((a, r) => a + r.n, 0) - RP.rows.filter((r) => r.c === x).reduce((a, r) => a + r.n, 0));
+  const bt = (k, v, l, on) => `<button type="button" class="btn${on ? ' on' : ''}" data-${k}="${esc(v)}">${esc(l)}</button>`;
+  const ctl = `<div class="flc"><div>${bt('rpp', 'd', 'Day on day', RPS.p === 'd')}${bt('rpp', 'w', 'Last 7 days', RPS.p === 'w')}</div><div>${C.map((c) => bt('rpc', c, c, RPS.c === c)).join('')}${bt('rpc', '', 'All cities', !RPS.c)}</div></div>`;
+  if (!f.rows.length) return head() + ctl + '<div class="card"><div class="empty">No running repairs or exchanges in these days.</div></div>';
+  const ar = (x, y) => `${x}<i>→</i><b>${y}</b>`, rk = f.rows.filter((m) => m.h !== 'Other places' && m.rb !== null), line = (m, i) => `<td>${RPS.p === 'w' && i >= 0 && rk.includes(m) ? `<span class="rks">${rk.length - rk.indexOf(m)}</span>` : ''}${esc(m.h)}</td>${['n', 'n1', 'n3', 'n7'].map((k) => `<td>${ar(m.a[k], m.b[k])}</td>`).join('')}<td>${ar(rpPc(m.ra), rpPc(m.rb))}</td><td class="${m.s[0]}">${m.s[1]}</td>`;
+  const det = (m) => `<tr class="rpd"><td colspan="7"><div>${m.l.length ? `<b>Bikes back within 7 days, ${lb}</b> (days since the last deployment, exchange or repair)<br>${m.l.sort((x, y) => x.t - y.t).map((q) => `<span>${esc(q.g)} · ${q.t} d · ${q.k === 'r' ? 'repair' : 'exchange'}</span>`).join('')}` : 'No bikes came back within 7 days.'}</div></td></tr>`;
+  const best = rk[rk.length - 1], bad = rk[0], say = RPS.p === 'w' && rk.length > 1 ? ` Lowest repeat rate: <b>${esc(best.h)}</b> (${rpPc(best.rb)}). Highest: <b>${esc(bad.h)}</b> (${rpPc(bad.rb)}).` : '';
+  return `${head(1)}${ctl}<p class="srcn" style="margin:0 2px 10px">${la} compared with <b>${lb}</b>.${say || ' One day is a small number, so use “Last 7 days” to judge a hub.'}</p><div class="card"><div class="tblwrap"><table class="flt rpt"><thead><tr><th>Hub</th><th>RR cards opened</th><th>Within 1 day</th><th>Within 3 days</th><th>Within 7 days</th><th>Repeat rate, 7 days</th><th>Status</th></tr></thead><tbody>${f.rows.map((m, i) => `<tr data-rph="${esc(m.h)}">${line(m, i)}</tr>${RPS.o === m.h ? det(m) : ''}`).join('')}</tbody><tfoot><tr>${line(f.T, -1)}</tr></tfoot></table></div></div><p class="ahint">Tap a hub to see its repeat bikes.</p>`;
+}
+function rpDraw() { const b = $('rpBox'); if (!b) return; const w = b.querySelector('.tblwrap'), x = w ? w.scrollLeft : 0; b.innerHTML = rpView(); const n = b.querySelector('.tblwrap'); if (n) n.scrollLeft = x; }
+if (!TV0) $('board').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-rpp], [data-rpc], [data-rph]');
+  if (b) { const d = b.dataset; if (d.rpp) RPS.p = d.rpp; else if (d.rpc !== undefined) { RPS.c = d.rpc; RPS.o = ''; } else RPS.o = RPS.o === d.rph ? '' : d.rph; rpDraw(); return; }
+  if (e.target.id !== 'rpCsv') return;
+  const f = rpData(), p = (v) => v === null ? '' : (100 * v).toFixed(1), H = ['RR cards', 'Within 1 day', 'Within 3 days', 'Within 7 days', 'Repeat rate %'], sp = (x, y) => x === y ? x : `${x} to ${y}`, A1 = sp(f.a0, rpAdd(f.b0, -1)), B1 = sp(f.b0, f.end);
+  const L = [['Hub'].concat(H.map((h) => `${h} (${A1})`), H.map((h) => `${h} (${B1})`), ['Status', `Repeat bikes (${B1})`])].concat(f.rows.concat(f.T).map((m) => [m.h, m.a.n, m.a.n1, m.a.n3, m.a.n7, p(m.ra), m.b.n, m.b.n1, m.b.n3, m.b.n7, p(m.rb), m.s[1], (m.l || []).map((q) => q.g).join(' ')]));
+  const q = new Blob(['\ufeff' + L.map((l) => l.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n')], { type: 'text/csv' }), a = document.createElement('a'); a.href = URL.createObjectURL(q); a.download = `repeated-repairs-${f.end}.csv`; a.click();
+});
 /* ---- the company total, counted like the city charts (every place, midnight to midnight). Kept apart: it changes no other number on this page ---- */
 let CO = null, TES = { w: '', h: '' };
 const coAdd = (L) => L.reduce((a, r) => { ['dep', 'upg', 'rid', 'rec', 'oth'].forEach((k) => { a[k] += r[k]; }); return a; }, { dep: 0, upg: 0, rid: 0, rec: 0, oth: 0 });
@@ -1114,7 +1173,7 @@ function allView() {
     <div class="allg">${k('Deployment', t.dep, 'handed to riders')}${k('Submission', t.sub, 'returned by riders')}${k('Exchange', t.ex, 'exchanged at the hub')}${k('Recovery', t.rec, 'brought to hubs')}${k('Net Deployment', sgnN(net), net < 0 ? 'more bikes in than out' : net > 0 ? 'more bikes out than in' : 'bikes out equals bikes in', net < 0 ? 'bad' : 'good')}${k('Running Repair', t.rr, 'in-trip issues')}${k('Back in 24 hrs', t.s24, 'after service, any hub', t.s24 ? 'bad' : '')}${k('Back in 7 days', t.s7, 'after service, any hub')}${full ? k('Prebooked', t.pre, `next day ${t.prt}`) + k('OOS over 7 days', t.old, `of ${t.oos} out of service`, t.old ? 'bad' : '') + k('PDI', t.pdi, 'pre-delivery inspection') + k('Trip end not done', t.ro, 'recovered, booking still open', t.ro ? 'bad' : '') + (t.st.n ? k('Customer Feedback', (t.st.sum / t.st.n).toFixed(1) + ' ★', `${t.st.n.toLocaleString('en-IN')} ratings this month`) : '') + (t.ptn ? k('Parts (MSL)', pcT(...ptOf(t)), `${ptOf(t)[0].toLocaleString('en-IN')} of ${ptOf(t)[1].toLocaleString('en-IN')} parts${t.ptn < H.length ? ` · ${t.ptn} hubs` : ''}`) : '') + (t.dmn ? k('Damage leakage', rs(dmOf(t)), `this month · ${t.dmn} of ${H.length} hubs have this data`, 'bad') : '') : ''}</div>
     ${lead}${rank}
     <div class="ahd"><h2>Every hub${day}</h2><button class="btn" type="button" id="allCsv">Download CSV</button></div><p class="ahint">Tap a column name to sort. Tap a hub to open its dashboard.</p>
-    <div class="card"><div class="tblwrap"><table class="allt"><thead><tr>${C.map((c) => `<th><button type="button" data-as="${c[0]}"${ASORT[0] === c[0] ? ' class="on"' : ''}>${c[1]}${ASORT[0] === c[0] ? (ASORT[1] < 0 ? ' ↓' : ' ↑') : ''}</button></th>`).join('')}</tr></thead><tbody>${allSorted().map((h) => `<tr data-ah="${esc(h.hub)}" tabindex="0" role="button">${C.map((c) => `<td>${cell(c, h)}</td>`).join('')}</tr>`).join('')}</tbody><tfoot><tr>${C.map((c) => `<td>${cell(c, t)}</td>`).join('')}</tr></tfoot></table></div></div>${ctBox()}${coView(t)}<div id="flBox">${flowTable()}</div><div id="teBox">${teView()}</div></div>`;
+    <div class="card"><div class="tblwrap"><table class="allt"><thead><tr>${C.map((c) => `<th><button type="button" data-as="${c[0]}"${ASORT[0] === c[0] ? ' class="on"' : ''}>${c[1]}${ASORT[0] === c[0] ? (ASORT[1] < 0 ? ' ↓' : ' ↑') : ''}</button></th>`).join('')}</tr></thead><tbody>${allSorted().map((h) => `<tr data-ah="${esc(h.hub)}" tabindex="0" role="button">${C.map((c) => `<td>${cell(c, h)}</td>`).join('')}</tr>`).join('')}</tbody><tfoot><tr>${C.map((c) => `<td>${cell(c, t)}</td>`).join('')}</tr></tfoot></table></div></div>${ctBox()}${coView(t)}<div id="flBox">${flowTable()}</div><div id="rpBox">${rpView()}</div><div id="teBox">${teView()}</div></div>`;
 }
 function pickHub(v) {
   ALL = v === '*'; if (!ALL) { HUB = v; A = null; } const u = new URL(location.href); u.searchParams.set('hub', ALL ? 'all' : HUB); history.replaceState(null, '', u); if (DEMO) render(); else return window.__load();
@@ -1625,8 +1684,9 @@ async function start() {
     if (ALL) {
       if (!canAll()) ALL = false;
       else {
-        const [{ data: x, error: er }, fl, co] = await Promise.all([db.rpc('hub_board_all', { p_day: DAY || null }), D.admin ? db.rpc('hub_board_flow', { p_day: DAY || null }) : {}, D.admin ? db.rpc('hub_board_company', { p_day: DAY || null }) : {}]); if (want !== DAY) return;
+        const [{ data: x, error: er }, fl, co, rp] = await Promise.all([db.rpc('hub_board_all', { p_day: DAY || null }), D.admin ? db.rpc('hub_board_flow', { p_day: DAY || null }) : {}, D.admin ? db.rpc('hub_board_company', { p_day: DAY || null }) : {}, D.admin ? db.rpc('hub_board_repeat', { p_day: DAY || null }) : {}]); if (want !== DAY) return;
         CO = co.data && co.data.rows ? co.data : (CO && A && x && A.day === x.day ? CO : null);
+        RP = rp.data && rp.data.rows ? rp.data : (RP && A && x && A.day === x.day ? RP : null);
         FL = Array.isArray(fl.data) ? fl.data : (FL && A && x && A.day === x.day ? FL : null);
         if (!er && x && x.hubs) A = x; else if (!A || (DAY && A.day !== DAY)) { ALL = false; A = null; alert('All hubs could not be loaded. Please check the internet and try again.'); }
       }
