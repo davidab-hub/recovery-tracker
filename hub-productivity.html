@@ -815,7 +815,7 @@ function render() {
     ${opsT}
     <div class="card c4 o-tec"${go('tech')} style="--k:var(--indigo)"><div class="label">Technician productivity · bikes today</div>
       ${techShow.length ? `<div class="techcols${techShow.length > 6 ? ' many' : techShow.length > 5 ? ' mid six' : techShow.length > 4 ? ' mid' : ''}">${(TV && techShow.length > 6 ? [techShow.slice(0, Math.ceil(techShow.length / 2)), techShow.slice(Math.ceil(techShow.length / 2))] : [techShow]).map((L) => `<div class="tblwrap"><table><thead><tr><th>Technician</th><th>Bikes</th><th>Done</th><th>${TV ? '24h' : '24 hrs'}</th><th>${TV ? '7d' : '7 days'}</th>${hasMo ? `<th>${TV ? 'Month' : 'This month'}</th>` : ''}</tr></thead><tbody>${L.map((t) => `<tr${t.bikes ? '' : ' class="zero"'}${go('tech:' + t.name)}><td>${esc(TV && techShow.length > 6 ? tvName(t.name) : t.name)}${isOff(t.name) ? woTag : ''}</td><td><b>${t.bikes}</b></td><td>${t.done}</td><td${t.r24 ? ' class="hot"' : ''}>${t.r24}</td><td>${t.r7}</td>${hasMo ? `<td><b>${t.mo}</b></td>` : ''}</tr>`).join('')}</tbody></table></div>`).join('')}</div><div class="sub">${TV ? (hasMo ? 'Done = repaired · 24h / 7d = came back · Month = 7d total' : 'Done = repair finished · 24h / 7d = came back after service') : 'Bikes = moved today · Done = repair finished · 24 hrs / 7 days = bikes they serviced that came back today, at any hub' + (hasMo ? ' · This month = back within 7 days, added up since the 1st' : '')}</div>` : (D.jc && D.jc.length ? `<div class="tblwrap"><table><thead><tr><th>Technician</th><th>Cards</th></tr></thead><tbody>${D.jc.slice(0, 6).map((j) => `<tr><td>${esc(j.technician)}</td><td><b>${j.cards}</b></td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">No job cards yet for this hub today.</div>')}</div>
-  </div>${TV0 ? '' : fullData(today, tomorrow) + ctBox() + srcBox()}`;
+  </div>${TV0 ? '' : rtBox() + fullData(today, tomorrow) + ctBox() + srcBox()}`;
   /* offers run from right to left; the place in the loop follows the clock, so a redraw of the board never makes them jump */
   const tk = $('board').querySelector('.tkm'); if (tk) { const rem = parseFloat(getComputedStyle(document.documentElement).fontSize), s = Math.max(8, tk.scrollWidth / 2 / (rem * 6)); tk.style.animationDuration = s + 's'; tk.style.animationDelay = -((Date.now() / 1000) % s) + 's'; }
   tick(); if (!TV && !DAY) castSend();
@@ -823,6 +823,7 @@ function render() {
   if (ALL && A) allView();
   const cb = $('csvBtn'); if (cb) cb.onclick = csvDownload;
   if ($('srcBox')) srcLoad();
+  if ($('rtBox') && !ALL) rtLoad();
   if ($('ctBox')) { ctLoad(); scLoad(); }
   const tb = $('tvBtn'); if (tb) tb.onclick = openTv;
   const rb = $('rfBtn'); if (rb) rb.onclick = () => { if (window.__refresh && !REFRESHING) window.__refresh(); };
@@ -969,26 +970,33 @@ if (!TV0) $('board').addEventListener('click', (e) => {
   const q = new Blob(['\ufeff' + L.map((l) => l.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n')], { type: 'text/csv' }), a = document.createElement('a'); a.href = URL.createObjectURL(q); a.download = `repeated-repairs-${f.end}.csv`; a.click();
 });
 /* ---- admins only: the same kind of comeback, for the technician who serviced the bike before ---- */
-let RT = null, RTS = { p: 't', h: '', by: 'b7', o: '' }; const RT_MIN = 10;
+let RT = null, RTK = '', RTT = 0, RTB = 0, RTS = { p: 't', h: '', by: 'b7', o: '' }; const RT_MIN = 10;
 const RTP = [['t', 'This week'], ['l', 'Last week'], ['m', 'Last 30 days']];
+const rtH = () => ALL ? RTS.h : HUB;   /* a hub's own page shows only that hub */
+const rtBox = () => D.admin && !ALL ? `<section class="fulldata" id="rtBox">${rtView()}</section>` : '';
+async function rtLoad() {
+  const k = DAY || 'live'; if (!window.__techRep || RTB || (RT && RTK === k && Date.now() - RTT < 240000)) return;
+  if (RTK !== k) RT = null; RTB = 1; rtDraw(); let x = null; try { const r = await window.__techRep(); x = r && r.data && r.data.rows ? r.data : null; } catch (e) {}
+  RTB = 0; if (k !== (DAY || 'live')) return rtLoad(); if (x) RT = x; RTK = k; RTT = Date.now(); rtDraw();
+}
 function rtData() {
   const v = (r, k) => k === 'd' ? r.d : r.d ? r[k] / r.d : 9, few = (r) => r.d < RT_MIN || /^freelancer$/i.test(r.n);
-  return RT.rows.filter((r) => r.k === RTS.p && (D.hubs || []).includes(r.h) && (!RTS.h || r.h === RTS.h)).sort((a, b) => few(a) - few(b) || (RTS.by === 'd' ? b.d - a.d : v(a, RTS.by) - v(b, RTS.by)) || b.d - a.d || a.n.localeCompare(b.n)).map((r) => ({ ...r, few: few(r) }));
+  return RT.rows.filter((r) => r.k === RTS.p && (D.hubs || []).includes(r.h) && (!rtH() || r.h === rtH())).sort((a, b) => few(a) - few(b) || (RTS.by === 'd' ? b.d - a.d : v(a, RTS.by) - v(b, RTS.by)) || b.d - a.d || a.n.localeCompare(b.n)).map((r) => ({ ...r, few: few(r) }));
 }
 function rtView() {
   if (!D.admin) return '';
   const head = (b) => `<div class="ahd"><h2>Technicians: bikes that came back</h2>${b ? '<button class="btn" type="button" id="rtCsv">Download CSV</button>' : ''}</div><p class="ahint">Only admins see this. Bikes that came back for a running repair or an exchange, for the technician who serviced the bike before. The % is out of the bikes he serviced in the same period. Submissions and recoveries are not counted. From the week of 28 Dec, the 7-day count is used for the weekly best performer.</p>`;
-  if (!RT) return head() + '<div class="card"><div class="empty">This table could not be loaded. Please refresh the page.</div></div>';
+  if (!RT) return head() + `<div class="card"><div class="empty">${RTB || (!ALL && !RTT) ? 'Loading…' : 'This table could not be loaded. Please refresh the page.'}</div></div>`;
   if (!RT.rows.length) return head() + '<div class="card"><div class="empty">No data yet. It comes with the next data update after the Metabase question is saved.</div></div>';
   const L = rtData(), sd = (d) => dayName(d, { weekday: undefined }), per = RTS.p === 't' ? [RT.week, RT.day] : RTS.p === 'l' ? [rpAdd(RT.week, -7), rpAdd(RT.week, -1)] : [rpAdd(RT.day, -29), RT.day];
   const H = [...new Set(RT.rows.map((r) => r.h))].filter((h) => (D.hubs || []).includes(h)).sort((a, b) => a.localeCompare(b));
-  const ctl = `<div class="flc"><div>${RTP.map(([k, l]) => `<button type="button" class="btn${RTS.p === k ? ' on' : ''}" data-rtp="${k}">${l}</button>`).join('')}</div><div><select class="btn" id="rtHub" aria-label="Hub"><option value="">All hubs</option>${H.map((h) => `<option${RTS.h === h ? ' selected' : ''}>${esc(h)}</option>`).join('')}</select></div></div>`;
+  const ctl = `<div class="flc"><div>${RTP.map(([k, l]) => `<button type="button" class="btn${RTS.p === k ? ' on' : ''}" data-rtp="${k}">${l}</button>`).join('')}</div>${ALL ? `<div><select class="btn" id="rtHub" aria-label="Hub"><option value="">All hubs</option>${H.map((h) => `<option${RTS.h === h ? ' selected' : ''}>${esc(h)}</option>`).join('')}</select></div>` : ''}</div>`;
   const say = `<p class="srcn" style="margin:0 2px 10px">${sd(per[0])} – ${sd(per[1])}.${RTS.p === 't' && RT.day !== rpAdd(RT.week, 6) ? ' The week is not over, so this can still change.' : ''}${RTS.p === 'm' ? ' Some hubs have technician records only from 8 to 11 Dec.' : ''}</p>`;
   if (!L.length) return head() + ctl + say + '<div class="card"><div class="empty">No bikes serviced in this period.</div></div>';
   const th = (k, l) => `<th><button type="button" data-rtb="${k}"${RTS.by === k ? ' class="on"' : ''}>${l}${RTS.by === k ? ' ↓' : ''}</button></th>`, c = (r, k) => `<td><b>${r[k]}</b><small>${r.d ? Math.round(100 * r[k] / r.d) + '%' : '–'}</small></td>`;
   const det = (r) => { const q = r.l ? r.l.split(',').map((x) => x.split('~')).sort((a, b) => a[1] - b[1]) : []; return `<tr class="rpd"><td colspan="5"><div>${q.length ? `<b>${RTS.p === 'm' ? 'Bikes back within 7 days' : 'Bikes that came back'}</b> (days after he serviced it and the rider had it)<br>${q.map((x) => `<span>${esc(x[0])} · ${(+x[1]).toFixed(1)} d · ${x[2] === 'r' ? 'repair' : 'exchange'}</span>`).join('')}` : 'No bikes came back.'}</div></td></tr>`; };
   const T = L.reduce((a, r) => { ['d', 'b1', 'b7', 'b30'].forEach((k) => { a[k] += r[k]; }); return a; }, { d: 0, b1: 0, b7: 0, b30: 0 });
-  return `${head(1)}${ctl}${say}<div class="card"><div class="tblwrap rtsc"><table class="flt rpt rtt"><thead><tr><th>Technician</th>${th('d', 'Bikes serviced')}${th('b1', 'Back in 24 hours')}${th('b7', 'Back in 7 days')}${th('b30', 'Back in 30 days')}</tr></thead><tbody>${L.map((r) => { const id = r.h + '|' + r.n; return `<tr data-rtn="${esc(id)}"${r.few ? ' class="few"' : ''}><td><b>${esc(r.n)}</b>${RTS.h ? '' : `<small>${esc(r.h)}</small>`}</td><td>${r.d}</td>${c(r, 'b1')}${c(r, 'b7')}${c(r, 'b30')}</tr>${RTS.o === id ? det(r) : ''}`; }).join('')}</tbody><tfoot><tr><td>Total</td><td>${T.d}</td>${c(T, 'b1')}${c(T, 'b7')}${c(T, 'b30')}</tr></tfoot></table></div></div><p class="ahint">Fewest comebacks first. Grey names are not ranked: under ${RT_MIN} bikes, or no real name. Tap a name to see the bikes. A bike can come back because of a bad part or the rider, so check before you judge anyone.</p>`;
+  return `${head(1)}${ctl}${say}<div class="card"><div class="tblwrap rtsc"><table class="flt rpt rtt"><thead><tr><th>Technician</th>${th('d', 'Bikes serviced')}${th('b1', 'Back in 24 hours')}${th('b7', 'Back in 7 days')}${th('b30', 'Back in 30 days')}</tr></thead><tbody>${L.map((r) => { const id = r.h + '|' + r.n; return `<tr data-rtn="${esc(id)}"${r.few ? ' class="few"' : ''}><td><b>${esc(r.n)}</b>${rtH() ? '' : `<small>${esc(r.h)}</small>`}</td><td>${r.d}</td>${c(r, 'b1')}${c(r, 'b7')}${c(r, 'b30')}</tr>${RTS.o === id ? det(r) : ''}`; }).join('')}</tbody><tfoot><tr><td>Total</td><td>${T.d}</td>${c(T, 'b1')}${c(T, 'b7')}${c(T, 'b30')}</tr></tfoot></table></div></div><p class="ahint">Fewest comebacks first. Grey names are not ranked: under ${RT_MIN} bikes, or no real name. Tap a name to see the bikes. A bike can come back because of a bad part or the rider, so check before you judge anyone.</p>`;
 }
 function rtDraw() { const b = $('rtBox'); if (!b) return; const w = b.querySelector('.tblwrap'), x = w ? w.scrollLeft : 0, y = w ? w.scrollTop : 0; b.innerHTML = rtView(); const n = b.querySelector('.tblwrap'); if (n) { n.scrollLeft = x; n.scrollTop = y; } }
 if (!TV0) {
@@ -1725,7 +1733,7 @@ async function start() {
       else {
         const [{ data: x, error: er }, fl, co, rp, rt] = await Promise.all([db.rpc('hub_board_all', { p_day: DAY || null }), D.admin ? db.rpc('hub_board_flow', { p_day: DAY || null }) : {}, D.admin ? db.rpc('hub_board_company', { p_day: DAY || null }) : {}, D.admin ? db.rpc('hub_board_repeat', { p_day: DAY || null }) : {}, D.admin ? db.rpc('hub_board_tech_repeats', { p_day: DAY || null }) : {}]); if (want !== DAY) return;
         CO = co.data && co.data.rows ? co.data : (CO && A && x && A.day === x.day ? CO : null);
-        RT = rt.data && rt.data.rows ? rt.data : (RT && A && x && A.day === x.day ? RT : null);
+        RT = rt.data && rt.data.rows ? rt.data : (RT && A && x && A.day === x.day ? RT : null); RTK = DAY || 'live'; RTT = Date.now();
         RP = rp.data && rp.data.rows ? rp.data : (RP && A && x && A.day === x.day ? RP : null);
         FL = Array.isArray(fl.data) ? fl.data : (FL && A && x && A.day === x.day ? FL : null);
         if (!er && x && x.hubs) A = x; else if (!A || (DAY && A.day !== DAY)) { ALL = false; A = null; alert('All hubs could not be loaded. Please check the internet and try again.'); }
@@ -1737,6 +1745,7 @@ async function start() {
   window.__load = load;
   window.__bestGet = (h, d) => db.rpc('hub_board_best', { p_hub: h, p_day: d || null });
   window.__bestSave = (h, pick, role, who, ph) => db.rpc('hub_board_best_save', { p_hub: h, p_pick: pick, p_role: role, p_person: who, p_photo: ph });
+  window.__techRep = () => db.rpc('hub_board_tech_repeats', { p_day: DAY || null });
   window.__scores = () => db.rpc('hub_board_scores', { p_day: DAY || null });
   window.__counter = () => db.rpc('hub_board_counter', { p_day: DAY || null });
   window.__bikes = (h) => DAY ? db.rpc('hub_board_bikes_day', { p_hub: h, p_day: DAY }) : db.rpc('hub_board_bikes', { p_hub: h });
