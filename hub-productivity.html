@@ -498,6 +498,12 @@ html:not(.tv) .card.phb { display:none; }
   html:not(.tv) .rpt th:first-child, html:not(.tv) .rpt td:first-child { max-width:7rem; min-width:6.6rem; font-size:.74rem; white-space:normal; line-height:1.15; box-shadow:2px 0 0 var(--border); } html:not(.tv) .rpt i { padding:0 .1em; }
   html:not(.tv) .rpt tr.rpd td:first-child { max-width:none; box-shadow:none; } html:not(.tv) .rpt tr.rpd div { position:sticky; left:4px; width:calc(100vw - 60px); }
 }
+
+/* technicians: bikes that came back (admins only) */
+#rtBox { margin-top:18px; } html.tv #rtBox { display:none !important; } #rtBox .ahd { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; } #rtBox .ahd h2 { margin:0; font-size:1.05rem; font-weight:800; letter-spacing:-.01em; } #rtBox .ahint { color:var(--muted); font-size:.78rem; margin:6px 2px 10px; }
+#rtBox select { max-width:100%; } .rtt th:last-child, .rtt td:last-child { text-align:center; } .rtt td small { color:var(--muted); font-weight:600; margin-left:.35em; font-size:.85em; } .rtt .few td { color:var(--muted); } .rtt tbody tr[data-rtn] td:first-child b { display:block; } .rtt tbody tr[data-rtn] td:first-child small { margin-left:0; display:block; }
+#rtBox .rtsc { max-height:640px; overflow:auto; } #rtBox .rtsc thead th { position:sticky; top:0; background:var(--card); z-index:2; } #rtBox .rtsc thead th:first-child { z-index:3; }
+@media (max-width:700px) { html:not(.tv) #rtBox .card { padding:6px 4px; } html:not(.tv) .rtt th, html:not(.tv) .rtt td { padding:8px 3px; } html:not(.tv) .rtt td small { display:block; margin-left:0; } html:not(.tv) .rtt thead th { min-width:2.4rem; } }
 </style>
 </head>
 <body>
@@ -962,6 +968,39 @@ if (!TV0) $('board').addEventListener('click', (e) => {
   const L = [['Hub'].concat(H.map((h) => `${h} (${A1})`), H.map((h) => `${h} (${B1})`), ['Status', `Repeat bikes (${B1})`])].concat(f.rows.concat(f.T).map((m) => [m.h, m.a.n, m.a.n1, m.a.n3, m.a.n7, p(m.ra), m.b.n, m.b.n1, m.b.n3, m.b.n7, p(m.rb), m.s[1], (m.l || []).map((q) => q.g).join(' ')]));
   const q = new Blob(['\ufeff' + L.map((l) => l.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n')], { type: 'text/csv' }), a = document.createElement('a'); a.href = URL.createObjectURL(q); a.download = `repeated-repairs-${f.end}.csv`; a.click();
 });
+/* ---- admins only: the same kind of comeback, for the technician who serviced the bike before ---- */
+let RT = null, RTS = { p: 't', h: '', by: 'b7', o: '' }; const RT_MIN = 10;
+const RTP = [['t', 'This week'], ['l', 'Last week'], ['m', 'Last 30 days']];
+function rtData() {
+  const v = (r, k) => k === 'd' ? r.d : r.d ? r[k] / r.d : 9, few = (r) => r.d < RT_MIN || /^freelancer$/i.test(r.n);
+  return RT.rows.filter((r) => r.k === RTS.p && (D.hubs || []).includes(r.h) && (!RTS.h || r.h === RTS.h)).sort((a, b) => few(a) - few(b) || (RTS.by === 'd' ? b.d - a.d : v(a, RTS.by) - v(b, RTS.by)) || b.d - a.d || a.n.localeCompare(b.n)).map((r) => ({ ...r, few: few(r) }));
+}
+function rtView() {
+  if (!D.admin) return '';
+  const head = (b) => `<div class="ahd"><h2>Technicians: bikes that came back</h2>${b ? '<button class="btn" type="button" id="rtCsv">Download CSV</button>' : ''}</div><p class="ahint">Only admins see this. Bikes that came back for a running repair or an exchange, for the technician who serviced the bike before. The % is out of the bikes he serviced in the same period. Submissions and recoveries are not counted. From the week of 28 Dec, the 7-day count is used for the weekly best performer.</p>`;
+  if (!RT) return head() + '<div class="card"><div class="empty">This table could not be loaded. Please refresh the page.</div></div>';
+  if (!RT.rows.length) return head() + '<div class="card"><div class="empty">No data yet. It comes with the next data update after the Metabase question is saved.</div></div>';
+  const L = rtData(), sd = (d) => dayName(d, { weekday: undefined }), per = RTS.p === 't' ? [RT.week, RT.day] : RTS.p === 'l' ? [rpAdd(RT.week, -7), rpAdd(RT.week, -1)] : [rpAdd(RT.day, -29), RT.day];
+  const H = [...new Set(RT.rows.map((r) => r.h))].filter((h) => (D.hubs || []).includes(h)).sort((a, b) => a.localeCompare(b));
+  const ctl = `<div class="flc"><div>${RTP.map(([k, l]) => `<button type="button" class="btn${RTS.p === k ? ' on' : ''}" data-rtp="${k}">${l}</button>`).join('')}</div><div><select class="btn" id="rtHub" aria-label="Hub"><option value="">All hubs</option>${H.map((h) => `<option${RTS.h === h ? ' selected' : ''}>${esc(h)}</option>`).join('')}</select></div></div>`;
+  const say = `<p class="srcn" style="margin:0 2px 10px">${sd(per[0])} – ${sd(per[1])}.${RTS.p === 't' && RT.day !== rpAdd(RT.week, 6) ? ' The week is not over, so this can still change.' : ''}${RTS.p === 'm' ? ' Some hubs have technician records only from 8 to 11 Dec.' : ''}</p>`;
+  if (!L.length) return head() + ctl + say + '<div class="card"><div class="empty">No bikes serviced in this period.</div></div>';
+  const th = (k, l) => `<th><button type="button" data-rtb="${k}"${RTS.by === k ? ' class="on"' : ''}>${l}${RTS.by === k ? ' ↓' : ''}</button></th>`, c = (r, k) => `<td><b>${r[k]}</b><small>${r.d ? Math.round(100 * r[k] / r.d) + '%' : '–'}</small></td>`;
+  const det = (r) => { const q = r.l ? r.l.split(',').map((x) => x.split('~')).sort((a, b) => a[1] - b[1]) : []; return `<tr class="rpd"><td colspan="5"><div>${q.length ? `<b>${RTS.p === 'm' ? 'Bikes back within 7 days' : 'Bikes that came back'}</b> (days after he serviced it and the rider had it)<br>${q.map((x) => `<span>${esc(x[0])} · ${(+x[1]).toFixed(1)} d · ${x[2] === 'r' ? 'repair' : 'exchange'}</span>`).join('')}` : 'No bikes came back.'}</div></td></tr>`; };
+  const T = L.reduce((a, r) => { ['d', 'b1', 'b7', 'b30'].forEach((k) => { a[k] += r[k]; }); return a; }, { d: 0, b1: 0, b7: 0, b30: 0 });
+  return `${head(1)}${ctl}${say}<div class="card"><div class="tblwrap rtsc"><table class="flt rpt rtt"><thead><tr><th>Technician</th>${th('d', 'Bikes serviced')}${th('b1', 'Back in 24 hours')}${th('b7', 'Back in 7 days')}${th('b30', 'Back in 30 days')}</tr></thead><tbody>${L.map((r) => { const id = r.h + '|' + r.n; return `<tr data-rtn="${esc(id)}"${r.few ? ' class="few"' : ''}><td><b>${esc(r.n)}</b>${RTS.h ? '' : `<small>${esc(r.h)}</small>`}</td><td>${r.d}</td>${c(r, 'b1')}${c(r, 'b7')}${c(r, 'b30')}</tr>${RTS.o === id ? det(r) : ''}`; }).join('')}</tbody><tfoot><tr><td>Total</td><td>${T.d}</td>${c(T, 'b1')}${c(T, 'b7')}${c(T, 'b30')}</tr></tfoot></table></div></div><p class="ahint">Fewest comebacks first. Grey names are not ranked: under ${RT_MIN} bikes, or no real name. Tap a name to see the bikes. A bike can come back because of a bad part or the rider, so check before you judge anyone.</p>`;
+}
+function rtDraw() { const b = $('rtBox'); if (!b) return; const w = b.querySelector('.tblwrap'), x = w ? w.scrollLeft : 0, y = w ? w.scrollTop : 0; b.innerHTML = rtView(); const n = b.querySelector('.tblwrap'); if (n) { n.scrollLeft = x; n.scrollTop = y; } }
+if (!TV0) {
+  $('board').addEventListener('change', (e) => { if (e.target.id === 'rtHub') { RTS.h = e.target.value; RTS.o = ''; rtDraw(); } });
+  $('board').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-rtp], [data-rtb], [data-rtn]');
+    if (b) { const d = b.dataset; if (d.rtp) { RTS.p = d.rtp; RTS.o = ''; } else if (d.rtb) RTS.by = d.rtb; else RTS.o = RTS.o === d.rtn ? '' : d.rtn; rtDraw(); return; }
+    if (e.target.id !== 'rtCsv') return;
+    const p = (r, k) => r.d ? Math.round(1000 * r[k] / r.d) / 10 : '', L = [['Technician', 'Hub', 'Period', 'Bikes serviced', 'Back in 24 hours', '%', 'Back in 7 days', '%', 'Back in 30 days', '%', 'Ranked', 'Bikes']].concat(rtData().map((r) => [r.n, r.h, RTP.find((x) => x[0] === RTS.p)[1], r.d, r.b1, p(r, 'b1'), r.b7, p(r, 'b7'), r.b30, p(r, 'b30'), r.few ? 'No' : 'Yes', r.l ? r.l.split(',').map((x) => x.split('~')[0]).join(' ') : '']));
+    const q = new Blob(['\ufeff' + L.map((l) => l.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n')], { type: 'text/csv' }), a = document.createElement('a'); a.href = URL.createObjectURL(q); a.download = `technician-comebacks-${RT.day}.csv`; a.click();
+  });
+}
 /* ---- the company total, counted like the city charts (every place, midnight to midnight). Kept apart: it changes no other number on this page ---- */
 let CO = null, TES = { w: '', h: '' };
 const coAdd = (L) => L.reduce((a, r) => { ['dep', 'upg', 'rid', 'rec', 'oth'].forEach((k) => { a[k] += r[k]; }); return a; }, { dep: 0, upg: 0, rid: 0, rec: 0, oth: 0 });
@@ -1062,7 +1101,7 @@ const scView = () => {
   if (!SC) return `<div class="ahd"><h2>${t}</h2></div><p class="ahint">Only admins see this.</p><div class="card"><div class="empty">${SCS === 2 ? 'This could not be loaded. Please refresh the page.' : 'Loading scores…'}</div></div>`;
   return `<div class="ahd"><h2>${t} · ${dd(SC.from)} – ${dd(SC.to)}</h2><button class="btn" type="button" id="scCsv">Download CSV</button></div><p class="ahint">Only admins see this. Out of 100. Compare people inside the same hub only.${SC.from < '2026-12-28' ? ' <b>Trial week:</b> most hubs have ops numbers only from 23 Dec, and RR Nagar’s ops logins were shared until 28 Dec.' : ''}</p>
     ${scT('o')}<div style="margin-top:12px">${scT('t')}</div>
-    <details class="scd"><summary>How the score is worked out</summary><p><b>Ops Executives:</b> 50 points for riders who came to start a booking, and walk-ins, who got a bike, out of those who came. 30 for riders attended per day; full points at the hub’s average or above. 20 for riders finished within 10 minutes, repairs not counted. Needs at least 20 riders in the week, 5 of them for a new booking or walk-in.</p><p><b>Technicians:</b> 50 points for quality: bikes repaired, minus bikes that came back in that week within 7 days of their repair. 30 for bikes repaired per working day; full points at the hub’s average or above. 20 for bikes finished, out of the bikes they worked on. Needs at least 10 bikes repaired in the week.</p><p>If only one person at a hub is scored, there is nobody to compare with, so they get the full 30. A rider may leave without a bike because none was ready: check before you judge anyone.</p></details>`;
+    <details class="scd"><summary>How the score is worked out</summary><p><b>Ops Executives:</b> 50 points for riders who came to start a booking, and walk-ins, who got a bike, out of those who came. 30 for riders attended per day; full points at the hub’s average or above. 20 for riders finished within 10 minutes, repairs not counted. Needs at least 20 riders in the week, 5 of them for a new booking or walk-in.</p><p><b>Technicians:</b> 50 points for quality: bikes repaired, minus bikes that came back in that week within 7 days of their repair. From the week of 28 Dec, only bikes back for a running repair or an exchange count; submissions and recoveries do not. 30 for bikes repaired per working day; full points at the hub’s average or above. 20 for bikes finished, out of the bikes they worked on. Needs at least 10 bikes repaired in the week.</p><p>If only one person at a hub is scored, there is nobody to compare with, so they get the full 30. A rider may leave without a bike because none was ready: check before you judge anyone.</p></details>`;
 };
 async function scLoad() {   /* the last full week, or the week before the chosen day; asked at most every 10 minutes */
   const day = DAY; if (!window.__scores || (SC && SC.want === day && Date.now() - scAt < 600000)) return;
@@ -1173,7 +1212,7 @@ function allView() {
     <div class="allg">${k('Deployment', t.dep, 'handed to riders')}${k('Submission', t.sub, 'returned by riders')}${k('Exchange', t.ex, 'exchanged at the hub')}${k('Recovery', t.rec, 'brought to hubs')}${k('Net Deployment', sgnN(net), net < 0 ? 'more bikes in than out' : net > 0 ? 'more bikes out than in' : 'bikes out equals bikes in', net < 0 ? 'bad' : 'good')}${k('Running Repair', t.rr, 'in-trip issues')}${k('Back in 24 hrs', t.s24, 'after service, any hub', t.s24 ? 'bad' : '')}${k('Back in 7 days', t.s7, 'after service, any hub')}${full ? k('Prebooked', t.pre, `next day ${t.prt}`) + k('OOS over 7 days', t.old, `of ${t.oos} out of service`, t.old ? 'bad' : '') + k('PDI', t.pdi, 'pre-delivery inspection') + k('Trip end not done', t.ro, 'recovered, booking still open', t.ro ? 'bad' : '') + (t.st.n ? k('Customer Feedback', (t.st.sum / t.st.n).toFixed(1) + ' ★', `${t.st.n.toLocaleString('en-IN')} ratings this month`) : '') + (t.ptn ? k('Parts (MSL)', pcT(...ptOf(t)), `${ptOf(t)[0].toLocaleString('en-IN')} of ${ptOf(t)[1].toLocaleString('en-IN')} parts${t.ptn < H.length ? ` · ${t.ptn} hubs` : ''}`) : '') + (t.dmn ? k('Damage leakage', rs(dmOf(t)), `this month · ${t.dmn} of ${H.length} hubs have this data`, 'bad') : '') : ''}</div>
     ${lead}${rank}
     <div class="ahd"><h2>Every hub${day}</h2><button class="btn" type="button" id="allCsv">Download CSV</button></div><p class="ahint">Tap a column name to sort. Tap a hub to open its dashboard.</p>
-    <div class="card"><div class="tblwrap"><table class="allt"><thead><tr>${C.map((c) => `<th><button type="button" data-as="${c[0]}"${ASORT[0] === c[0] ? ' class="on"' : ''}>${c[1]}${ASORT[0] === c[0] ? (ASORT[1] < 0 ? ' ↓' : ' ↑') : ''}</button></th>`).join('')}</tr></thead><tbody>${allSorted().map((h) => `<tr data-ah="${esc(h.hub)}" tabindex="0" role="button">${C.map((c) => `<td>${cell(c, h)}</td>`).join('')}</tr>`).join('')}</tbody><tfoot><tr>${C.map((c) => `<td>${cell(c, t)}</td>`).join('')}</tr></tfoot></table></div></div>${ctBox()}${coView(t)}<div id="flBox">${flowTable()}</div><div id="rpBox">${rpView()}</div><div id="teBox">${teView()}</div></div>`;
+    <div class="card"><div class="tblwrap"><table class="allt"><thead><tr>${C.map((c) => `<th><button type="button" data-as="${c[0]}"${ASORT[0] === c[0] ? ' class="on"' : ''}>${c[1]}${ASORT[0] === c[0] ? (ASORT[1] < 0 ? ' ↓' : ' ↑') : ''}</button></th>`).join('')}</tr></thead><tbody>${allSorted().map((h) => `<tr data-ah="${esc(h.hub)}" tabindex="0" role="button">${C.map((c) => `<td>${cell(c, h)}</td>`).join('')}</tr>`).join('')}</tbody><tfoot><tr>${C.map((c) => `<td>${cell(c, t)}</td>`).join('')}</tr></tfoot></table></div></div>${ctBox()}${coView(t)}<div id="flBox">${flowTable()}</div><div id="rpBox">${rpView()}</div><div id="rtBox">${rtView()}</div><div id="teBox">${teView()}</div></div>`;
 }
 function pickHub(v) {
   ALL = v === '*'; if (!ALL) { HUB = v; A = null; } const u = new URL(location.href); u.searchParams.set('hub', ALL ? 'all' : HUB); history.replaceState(null, '', u); if (DEMO) render(); else return window.__load();
@@ -1684,8 +1723,9 @@ async function start() {
     if (ALL) {
       if (!canAll()) ALL = false;
       else {
-        const [{ data: x, error: er }, fl, co, rp] = await Promise.all([db.rpc('hub_board_all', { p_day: DAY || null }), D.admin ? db.rpc('hub_board_flow', { p_day: DAY || null }) : {}, D.admin ? db.rpc('hub_board_company', { p_day: DAY || null }) : {}, D.admin ? db.rpc('hub_board_repeat', { p_day: DAY || null }) : {}]); if (want !== DAY) return;
+        const [{ data: x, error: er }, fl, co, rp, rt] = await Promise.all([db.rpc('hub_board_all', { p_day: DAY || null }), D.admin ? db.rpc('hub_board_flow', { p_day: DAY || null }) : {}, D.admin ? db.rpc('hub_board_company', { p_day: DAY || null }) : {}, D.admin ? db.rpc('hub_board_repeat', { p_day: DAY || null }) : {}, D.admin ? db.rpc('hub_board_tech_repeats', { p_day: DAY || null }) : {}]); if (want !== DAY) return;
         CO = co.data && co.data.rows ? co.data : (CO && A && x && A.day === x.day ? CO : null);
+        RT = rt.data && rt.data.rows ? rt.data : (RT && A && x && A.day === x.day ? RT : null);
         RP = rp.data && rp.data.rows ? rp.data : (RP && A && x && A.day === x.day ? RP : null);
         FL = Array.isArray(fl.data) ? fl.data : (FL && A && x && A.day === x.day ? FL : null);
         if (!er && x && x.hubs) A = x; else if (!A || (DAY && A.day !== DAY)) { ALL = false; A = null; alert('All hubs could not be loaded. Please check the internet and try again.'); }
